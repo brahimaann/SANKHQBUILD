@@ -1,6 +1,6 @@
 # SANKTUARY HQ
 
-A walkable 3D warehouse: the agency's hideout. War room, studio, the wall, rec corner, the dock, graffiti everywhere. Separate from the 2D Sanktuary OS, which it links into.
+A photoreal 3D warehouse you look around from six focus points: the agency's hideout. War room, studio, the wall, rec corner, the dock, graffiti everywhere. Separate from the 2D Sanktuary OS, which it links into.
 
 ![Title](docs/shot-0-title.png)
 
@@ -19,13 +19,13 @@ Optional env (in `.env.local`):
 
 ## Layout
 
-- `src/world.ts` the warehouse, zones, hotspots and props
-- `src/player.ts` the operative, controller and follow camera
-- `src/main.ts` boot, title, HUD, input, interactions, the loop
+- `src/focus.ts` the six focus points, cube face layout and every marker
+- `src/main.ts` boot, title, 360° viewer, markers, interactions, the loop
+- `public/cubes/<focus>/` pre-rendered 360° faces from Blender
 - `src/screens.ts` live screens (map, ops, radar, clocks, studio, scoreboard, manifest)
 - `src/tvgame.ts` SIGNAL RUN, the TV cartridge
 - `src/audio.ts` room tone, studio music, headphones, sound effects
 - `src/textures.ts` everything drawn in code (concrete, brick, posters, tags, the pixel S)
 - `src/data.ts` stations, operations, posters, tags, tracks
-- `blender/` greybox .blend, its build script and the exported .glb
+- `blender/build_real.py` builds the photoreal scene; `blender/render_cubes.py` renders the faces; `build_shell.py` is the old greybox
 - `docs/PLAN.md` the plan: zones, interactions, stack, asset pipeline, phases

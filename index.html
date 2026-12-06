@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <title>SANKTUARY HQ</title>
-    <meta name="description" content="Sanktuary HQ: the warehouse. A private agency for artists. Walk in, listen, play, look around." />
+    <meta name="description" content="Sanktuary HQ: the warehouse. A private agency for artists. Step in, look around, listen, play." />
     <meta property="og:title" content="SANKTUARY HQ" />
     <meta property="og:description" content="Step inside the warehouse: the war room, the studio, the dock, the wall." />
     <meta name="theme-color" content="#000000" />
@@ -26,31 +26,23 @@
         <p class="sub">A private agency for artists. The warehouse is open.</p>
         <div class="title-actions">
           <button id="enter" class="btn primary">[ ENTER HQ ]</button>
-          <button id="customize" class="btn">[ CUSTOMIZE ]</button>
           <a id="terminal" class="btn" target="_blank" rel="noopener">[ 2D TERMINAL ]</a>
         </div>
-        <p class="hint">WASD / arrows to walk · Shift to run · drag to look · E to use · Esc to step back</p>
+        <p class="hint">Drag to look around · click a green marker to look closer · 1-6 to move · Esc to step back</p>
       </div>
     </div>
 
     <!-- HUD -->
     <div id="hud" hidden>
       <div id="zone">HQ // ENTRANCE</div>
-      <div id="prompt" hidden></div>
+      <div id="marks"></div>
       <div id="toast" hidden></div>
       <div id="meter" hidden><div id="meter-sweet"></div><div id="meter-needle"></div></div>
       <nav id="bar">
-        <button data-jump="warroom">WAR ROOM</button>
-        <button data-jump="studio">STUDIO</button>
-        <button data-jump="posters">WALL</button>
-        <button data-jump="rec">REC</button>
-        <button data-jump="dock">DOCK</button>
         <span class="sep"></span>
         <button id="mute" title="Sound">SND ON</button>
         <a id="os-link" target="_blank" rel="noopener">2D OS</a>
       </nav>
-      <button id="back" hidden>[ESC] BACK</button>
-      <div id="stick"><div id="nub"></div></div>
       <button id="use" hidden>USE</button>
       <div id="pad" hidden>
         <button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><button data-d="1,0">▶</button><button data-d="0,1">▼</button>
@@ -61,11 +53,6 @@
     <div id="panel" hidden>
       <div class="panel-head"><span id="panel-title"></span><button id="panel-close">[X]</button></div>
       <div id="panel-body"></div>
-    </div>
-
-    <div id="custom" hidden>
-      <div class="panel-head"><span>LOCKER // YOUR LOOK</span><button id="custom-close">[X]</button></div>
-      <div id="custom-body"></div>
     </div>
 
     <noscript>Sanktuary HQ needs JavaScript and WebGL. Visit https://sanktuary.studio for the 2D version.</noscript>
