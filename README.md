@@ -2,7 +2,7 @@
 
 A photoreal 3D warehouse you look around from six focus points: the agency's hideout. War room, studio, the wall, rec corner, the dock, graffiti everywhere. Separate from the 2D Sanktuary OS, which it links into.
 
-![Title](docs/shot-0-title.png)
+![Entrance](docs/v02-entrance.png)
 
 ## Run it
 

@@ -580,15 +580,24 @@ function frame() {
   // markers follow the view
   const showMarks = mode === 'look' && !moving;
   const W = innerWidth, H = innerHeight;
-  const place = (el: HTMLElement, p: THREE.Vector3, show: boolean) => {
+  const taken: [number, number][] = [];
+  const place = (el: HTMLElement, p: THREE.Vector3, show: boolean, stack = false) => {
     if (!show) return void (el.style.display = 'none');
     tmp.copy(p).project(camera);
     const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.02 && Math.abs(tmp.y) < 1.02;
     el.style.display = vis ? '' : 'none';
-    if (vis) el.style.transform = `translate(${((tmp.x + 1) / 2) * W}px, ${((1 - tmp.y) / 2) * H}px)`;
+    if (!vis) return;
+    const x = ((tmp.x + 1) / 2) * W;
+    let y = ((1 - tmp.y) / 2) * H;
+    // place chips that would sit on top of each other one under the other
+    if (stack) {
+      while (taken.some(([tx, ty]) => Math.abs(tx - x) < 150 && Math.abs(ty - y) < 34)) y += 36;
+      taken.push([x, y]);
+    }
+    el.style.transform = `translate(${x}px, ${y}px)`;
   };
   for (const [id, el] of markEls) place(el, SPOTS[id].at, showMarks && FOCUS[here].spots.includes(id));
-  for (const [id, el] of goEls) place(el, tmp.copy(FOCUS[id].pos).setY(1.1).clone(), showMarks && id !== here);
+  for (const [id, el] of goEls) place(el, tmp.copy(FOCUS[id].pos).setY(1.1).clone(), showMarks && id !== here, true);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

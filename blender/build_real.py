@@ -176,7 +176,6 @@ M = {
     "tube": flat("tube", (1, 1, 1), 0.3, 0, (0.85, 0.95, 1.0), 25),
     "led_green": flat("led_green", (0, 0, 0), 0.3, 0, (0.3, 1.0, 0.45), 15),
     "night": flat("night", (0, 0, 0), 1, 0, (0.02, 0.03, 0.06), 0.12),
-    "far_window": flat("far_window", (0, 0, 0), 1, 0, (1.0, 0.78, 0.5), 2.5),
 }
 
 
@@ -366,10 +365,6 @@ for nm, w, x, z, rot in (("plinth_n", RX * 2, 0, -RZ + 0.1, 0), ("plinth_w", RZ 
 # night outside the bay door
 plane("night", 8, 6, -3.5, 3, RZ + 2.5, "n", M["night"], S)
 plane("street", 8, 6, -3.5, -0.01, RZ + 3, "up", M["floor"], S)
-# lit windows across the street, just in front of the night backdrop
-rng = random.Random(4)
-for i in range(14):
-    plane(f"far_window_{i}", 0.35, 0.5, -7 + rng.random() * 7 + 0.17, 1.75 + rng.random() * 4.5, RZ + 2.4, "n", M["far_window"], S)
 # columns (I-beams on footings) and roof trusses
 for x in (-7.5, 7.5):
     for z in (-6, 2, 8.5):
