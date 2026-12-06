@@ -10,6 +10,16 @@ import { DEFAULT_LOOK, Player, type Look } from './player';
 import { canvas, drawMark } from './textures';
 import { ROOM, buildWorld, type Hotspot, type World, type Zone } from './world';
 
+// Some embeds block storage: fall back to memory so the HQ still runs (nothing is kept between visits then).
+try {
+  localStorage.getItem('hq:probe');
+} catch {
+  const mem = new Map<string, string>();
+  Object.defineProperty(window, 'localStorage', {
+    value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, String(v)), removeItem: (k: string) => mem.delete(k) },
+  });
+}
+
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
 const touch = matchMedia('(pointer: coarse)').matches;
 if (touch) document.body.classList.add('touch');
