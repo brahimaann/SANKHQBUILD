@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Sanktuary HQ: game UI prototypes</title>
+    <link rel="stylesheet" href="./proto.css" />
+  </head>
+  <body data-ui="a">
+    <canvas id="gl"></canvas>
+
+    <div id="load"><div class="load-in"><b>SANKTUARY HQ</b><span id="load-pct">LOADING 0%</span></div></div>
+
+    <!-- picker: always on top, small -->
+    <nav id="pick">
+      <span class="pick-label">UI PROTOTYPE</span>
+      <button data-ui="a">A · Cinematic</button>
+      <button data-ui="b">B · In-world</button>
+      <button data-ui="c">C · Tactical</button>
+    </nav>
+
+    <!-- shared -->
+    <div id="dot"></div>
+    <div id="nav"></div>
+
+    <!-- A: cinematic -->
+    <div id="a-prompt" class="a-only"><i>E</i><span></span></div>
+    <div id="a-place" class="a-only"><small>SANKTUARY HQ</small><b></b></div>
+    <div id="a-inspect" class="a-only" hidden>
+      <div class="a-card"><small id="a-kind"></small><h2 id="a-title"></h2><p id="a-desc"></p><a id="a-link" target="_blank" rel="noopener" hidden></a></div>
+      <div class="a-keys"><span><i>Drag</i> Rotate</span><span><i>Esc</i> Put back</span></div>
+    </div>
+
+    <!-- C: tactical -->
+    <div id="c-brackets" class="c-only"><i></i><i></i><i></i><i></i><span id="c-tag"></span></div>
+    <div id="c-obj" class="c-only"><small>CURRENT OBJECTIVE</small><b id="c-obj-text">Check in at the war room desk</b><span id="c-obj-sub">Press Q to scan the room</span></div>
+    <div id="c-compass" class="c-only"><div id="c-strip"></div><i></i></div>
+    <div id="c-status" class="c-only"><span>STATIONS <b>7/7</b> LIVE</span><span>CRATES <b id="c-crates">0</b> OUT</span><span id="c-place"></span></div>
+    <div id="c-labels" class="c-only"></div>
+    <div id="c-panel" class="c-only" hidden><div class="c-head"><span id="c-ptitle"></span><button id="c-close">ESC</button></div><p id="c-pdesc"></p><a id="c-plink" target="_blank" rel="noopener" hidden></a></div>
+
+    <div id="help">Drag to look · click things · 1-5 move · Esc back</div>
+    <script type="module" src="./proto.ts"></script>
+  </body>
+</html>
