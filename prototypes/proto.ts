@@ -264,19 +264,64 @@ const FOCUS: Record<FocusId, { label: string; pos: THREE.Vector3; look: THREE.Ve
 };
 const ORDER = Object.keys(FOCUS) as FocusId[];
 
+// the places menu lives on a screen in the wall: click a row to go there
+const menuCanvas = document.createElement('canvas');
+menuCanvas.width = 760;
+menuCanvas.height = 460;
+const menuTex = new THREE.CanvasTexture(menuCanvas);
+menuTex.colorSpace = THREE.SRGBColorSpace;
+let menuMesh: THREE.Mesh | null = null;
+let menuHover = -1;
+const MENU_TOP = 92, MENU_ROW = 70;
+function drawMenu() {
+  const g = menuCanvas.getContext('2d')!;
+  g.fillStyle = '#020a05';
+  g.fillRect(0, 0, 760, 460);
+  g.fillStyle = '#7df59b';
+  g.font = 'bold 30px "Courier New", monospace';
+  g.fillText('SANKTUARY // PLACES', 30, 54);
+  g.fillRect(30, 68, 700, 2);
+  ORDER.forEach((id, i) => {
+    const y = MENU_TOP + i * MENU_ROW;
+    const on = id === here, hov = i === menuHover;
+    if (on || hov) {
+      g.fillStyle = on ? '#7df59b' : 'rgba(125,245,155,0.22)';
+      g.fillRect(24, y + 6, 712, MENU_ROW - 10);
+    }
+    g.fillStyle = on ? '#020a05' : '#7df59b';
+    g.font = 'bold 36px "Courier New", monospace';
+    g.fillText(`${i + 1}  ${FOCUS[id].label.toUpperCase()}`, 44, y + 48);
+    if (on) {
+      g.font = '24px "Courier New", monospace';
+      g.fillText('YOU ARE HERE', 520, y + 46);
+    }
+  });
+  for (let y = 0; y < 460; y += 4) {
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(0, y, 760, 1);
+  }
+  menuTex.needsUpdate = true;
+}
+function menuRow(uv: THREE.Vector2) {
+  const py = (1 - uv.y) * 460;
+  const i = Math.floor((py - MENU_TOP) / MENU_ROW);
+  return i >= 0 && i < ORDER.length ? i : -1;
+}
+
 async function build() {
   // screen wall over the desk
   const frame = new THREE.MeshStandardMaterial({ color: '#111312', roughness: 0.5, metalness: 0.6 });
   box(8.6, 3.5, 0.18, frame, 0.9, 3.75, -RZ + 0.12);
   const screens: [string, number, number, number, number][] = [
     ['screen_map', 0.9, 3.75, 4.2, 2.6],
-    ['screen_ops', -2.35, 4.45, 1.9, 1.15],
     ['screen_radar', -2.35, 3.05, 1.9, 1.15],
     ['screen_clocks', 4.15, 4.45, 1.9, 1.15],
     ['screen_logo', 4.15, 3.05, 1.9, 1.15],
   ];
   const screenMeshes: THREE.Mesh[] = [];
   for (const [n, x, y, w, h] of screens) screenMeshes.push(plane(w, h, screenMat(n), x, y, -RZ + 0.22));
+  menuMesh = plane(1.9, 1.15, new THREE.MeshBasicMaterial({ map: menuTex, color: new THREE.Color(3.2, 3.2, 3.2), toneMapped: false }), -2.35, 4.45, -RZ + 0.22);
+  drawMenu();
   const wallGlow = new THREE.RectAreaLight('#9df5b5', 2.2, 8, 3);
   wallGlow.position.set(0.9, 3.75, -RZ + 0.3);
   wallGlow.lookAt(0.9, 3.75, 0);
@@ -392,51 +437,53 @@ const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.012, c
 scene.add(dust);
 
 // ---------------- B: things that live in the room ----------------
-function cardTexture(kind: string, title: string, body = '', w = 512, h = 300) {
+function cardTexture(kind: string, title: string, body = '', w = 1024, h = 300) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#ece5d2';
+  g.fillStyle = '#efe8d6';
   g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1400; i++) {
+  for (let i = 0; i < 2600; i++) {
     g.fillStyle = `rgba(80,60,30,${Math.random() * 0.05})`;
     g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
   g.fillStyle = '#2f6b43';
-  g.fillRect(0, 0, w, 10);
-  g.fillStyle = '#1a1a18';
-  g.font = '600 22px "Courier New", monospace';
-  g.fillText(kind, 26, 52);
-  g.font = 'bold 46px "Helvetica Neue", Arial, sans-serif';
-  g.fillText(title, 24, 110);
-  g.font = '22px "Courier New", monospace';
-  g.fillStyle = '#33302a';
-  const words = body.split(' ');
-  let line = '', y = 152;
-  for (const wd of words) {
-    if (g.measureText(line + wd).width > w - 50) {
-      g.fillText(line, 26, y);
+  g.fillRect(0, 0, w, 14);
+  g.fillStyle = '#2f6b43';
+  g.font = 'bold 34px "Courier New", monospace';
+  g.fillText(kind, 44, 74);
+  g.fillStyle = '#141412';
+  g.font = 'bold 84px "Helvetica Neue", Arial, sans-serif';
+  g.fillText(title, 40, 164);
+  g.font = '36px "Courier New", monospace';
+  g.fillStyle = '#2c2924';
+  let line = '', y = 232;
+  for (const wd of body.split(' ')) {
+    if (g.measureText(line + wd).width > w - 90) {
+      g.fillText(line, 44, y);
       line = '';
-      y += 30;
-      if (y > h - 20) break;
+      y += 48;
+      if (y > h - 30) break;
     }
     line += wd + ' ';
   }
-  if (y <= h - 20) g.fillText(line, 26, y);
+  if (y <= h - 30) g.fillText(line, 44, y);
   // tape
-  g.fillStyle = 'rgba(230,220,180,0.7)';
+  g.fillStyle = 'rgba(225,214,170,0.75)';
   g.save();
-  g.translate(w / 2, 4);
-  g.rotate(-0.04);
-  g.fillRect(-60, -10, 120, 26);
+  g.translate(w / 2, 6);
+  g.rotate(-0.03);
+  g.fillRect(-90, -14, 180, 40);
   g.restore();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
   return t;
 }
-const tagMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.25), new THREE.MeshStandardMaterial({ color: '#8f8a80', roughness: 0.95, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+const tagMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#a39d90', emissive: '#ffffff', emissiveIntensity: 0.28, roughness: 0.95, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false }));
+tagMesh.renderOrder = 10;
+let tagAspect = 0.3;
 const tagLight = new THREE.SpotLight('#fff4dc', 0, 3, 0.35, 0.8, 2);
 scene.add(tagMesh, tagLight, tagLight.target);
 let tagFor: Item | null = null;
@@ -446,9 +493,11 @@ function showTag(it: Item | null, open = false) {
   if (it && (it !== tagFor || open !== tagOpen)) {
     const mat = tagMesh.material as THREE.MeshStandardMaterial;
     mat.map?.dispose();
-    mat.map = open ? cardTexture(it.kind, it.label, it.desc + (it.link ? '  >> sanktuary.studio' : ''), 640, 400) : cardTexture(it.kind, it.label, 'click to read', 512, 200);
+    const h = open ? 600 : 270;
+    mat.map = open ? cardTexture(it.kind, it.label, it.desc + (it.link ? '  >> sanktuary.studio' : ''), 1024, h) : cardTexture(it.kind, it.label, 'click to read', 1024, h);
+    mat.emissiveMap = mat.map;
     mat.needsUpdate = true;
-    tagMesh.scale.set(open ? 1.25 : 1, open ? 1.25 * (400 / 640) / (0.25 / 0.42) : (200 / 512) / (0.25 / 0.42), 1);
+    tagAspect = h / 1024;
   }
   tagFor = it;
   tagOpen = open;
@@ -512,7 +561,7 @@ for (let d = -360; d <= 720; d += 15) {
 }
 
 // ---------------- state ----------------
-let ui: UI = (localStorage.getItem('hqp-ui') as UI) || 'a';
+let ui: UI = (localStorage.getItem('hqp-ui2') as UI) || 'b';
 let here: FocusId = 'overview';
 const camPos = new THREE.Vector3();
 const camQuat = new THREE.Quaternion();
@@ -539,13 +588,14 @@ function goTo(id: FocusId) {
 function setUI(u: UI) {
   ui = u;
   document.body.dataset.ui = u;
-  localStorage.setItem('hqp-ui', u);
+  localStorage.setItem('hqp-ui2', u);
   document.querySelectorAll('#pick button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.ui === u));
   closeAll();
   film.uniforms.scan.value = u === 'c' ? 1 : 0;
   updateNav();
 }
 function updateNav() {
+  drawMenu();
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.go === here));
   ($('a-place').querySelector('b') as HTMLElement).textContent = FOCUS[here].label;
   $('c-place').textContent = '// ' + FOCUS[here].label.toUpperCase();
@@ -698,15 +748,33 @@ function pick(): { item?: Item; go?: FocusId } | null {
   ray.setFromCamera(ndc, camera);
   const targets: THREE.Object3D[] = items.map((i) => i.obj);
   if (ui === 'b') targets.push(...arrows.filter((a) => a.visible));
+  if (menuMesh) targets.push(menuMesh);
   const hits = ray.intersectObjects(targets, true);
+  let row = -1;
+  let out: { item?: Item; go?: FocusId } | null = null;
   for (const h of hits) {
-    if (h.distance > 9) break;
-    if (h.object.userData.go) return { go: h.object.userData.go };
+    if (h.object === menuMesh) {
+      row = h.uv ? menuRow(h.uv) : -1;
+      if (row >= 0) out = { go: ORDER[row] };
+      break;
+    }
+    if (h.distance > 14) break;
+    if (h.object.userData.go) {
+      out = { go: h.object.userData.go };
+      break;
+    }
     let o: THREE.Object3D | null = h.object;
     while (o && !itemOf.has(o)) o = o.parent;
-    if (o) return { item: itemOf.get(o)! };
+    if (o) {
+      out = { item: itemOf.get(o)! };
+      break;
+    }
   }
-  return null;
+  if (row !== menuHover) {
+    menuHover = row;
+    drawMenu();
+  }
+  return out;
 }
 
 // ---------------- loop ----------------
@@ -801,10 +869,23 @@ function frame() {
     tagMesh.visible = tagAlpha > 0.01;
     tagLight.intensity = tagAlpha * 1.2;
     if (tagFor) {
-      const toCam = tmp.copy(camera.position).sub(tagFor.at).setY(0).normalize();
-      tagMesh.position.copy(tagFor.at).addScaledVector(toCam, 0.35).add(new THREE.Vector3(0, tagOpen ? 0.25 : 0.18, 0));
-      tagMesh.lookAt(camera.position.x, tagMesh.position.y, camera.position.z);
-      tagMesh.rotation.z = Math.sin(t * 1.3) * 0.012;
+      // held up in front of you, near the thing on screen, always readable and never off-screen
+      const d = 1.2;
+      const halfH = d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const halfW = halfH * camera.aspect;
+      const w = 2 * halfW * (tagOpen ? 0.4 : 0.24) * (camera.aspect < 1 ? 2 : 1);
+      const h = w * tagAspect;
+      const ndc = tmp.copy(tagFor.at).project(camera);
+      let x = tagOpen ? 0 : ndc.x * halfW;
+      let y = tagOpen ? -0.08 * halfH : ndc.y * halfH + h * 0.5 + 0.06;
+      const mx = halfW * 0.94 - w / 2, my = halfH * 0.86 - h / 2;
+      x = THREE.MathUtils.clamp(x, -mx, mx);
+      y = THREE.MathUtils.clamp(y, -my, Math.max(-my, my - 0.04));
+      tagMesh.position.set(x, y, -d).applyMatrix4(camera.matrixWorld);
+      tagMesh.quaternion.copy(camera.quaternion);
+      tagMesh.scale.set(w, h, 1);
+      tagMesh.rotateZ(Math.sin(t * 1.3) * 0.01);
+      const toCam = new THREE.Vector3().subVectors(camera.position, tagMesh.position).normalize();
       tagLight.position.copy(tagMesh.position).add(new THREE.Vector3(0, 0.9, 0)).addScaledVector(toCam, 0.6);
       tagLight.target.position.copy(tagMesh.position);
     }
