@@ -91,3 +91,10 @@ body[data-ui="c"] #c-brackets.show { display: block; }
 
 body.inspecting #nav, body.inspecting #a-place, body.inspecting #help, body.inspecting #dot { opacity: 0; pointer-events: none; }
 #nav, #a-place, #help { transition: opacity 0.4s; }
+
+#load.ready { cursor: pointer; }
+#load.ready #load-pct { color: var(--ink); animation: blink 1.6s steps(2) infinite; }
+#load-pct small { display: block; margin-top: 10px; font-size: 10px; color: #8a857a; letter-spacing: 0.3em; animation: none; }
+@keyframes blink { 50% { opacity: 0.35; } }
+#sound { position: fixed; left: 14px; top: 14px; z-index: 40; font: 600 10px/1 "IBM Plex Mono", Menlo, monospace; letter-spacing: 0.2em; color: #cfc9b9; padding: 8px 10px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.14); border-radius: 4px; }
+#sound.off { color: #6d6a62; }
