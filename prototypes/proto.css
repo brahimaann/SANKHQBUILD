@@ -41,6 +41,15 @@ body[data-ui="a"] #a-prompt.show { display: flex; }
 #a-place small { display: block; font-size: 10px; letter-spacing: 0.32em; color: rgba(236,230,214,0.55); }
 #a-place b { font-size: 22px; font-weight: 300; letter-spacing: 0.04em; }
 #a-inspect { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+/* hero objects: pixel-font keys anchored under the object, nothing else on screen */
+#hero-keys { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 70vw; }
+#hero-keys[hidden] { display: none; }
+#hero-keys button { background: none; border: 0; padding: 4px; cursor: pointer; opacity: 0.85; }
+#hero-keys button:hover:not(:disabled) { opacity: 1; filter: drop-shadow(0 0 6px rgba(125,245,155,0.7)); }
+#hero-keys button:disabled { opacity: 0.25; cursor: default; }
+#hero-keys canvas.px { height: 22px; image-rendering: pixelated; display: block; }
+#hero-desc { flex-basis: 100%; margin: 0 0 6px; text-align: center; font: 12px/1.5 "Courier New", monospace; color: rgba(232,228,218,0.85); text-shadow: 0 1px 0 #000; }
+body.hero #a-inspect { display: none; }
 .a-card { position: absolute; left: 56px; bottom: 90px; max-width: 380px; }
 .a-card small { font-size: 10px; letter-spacing: 0.32em; color: var(--phos); }
 .a-card h2 { margin: 6px 0 10px; font-size: 34px; font-weight: 300; letter-spacing: 0.01em; }

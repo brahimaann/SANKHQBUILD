@@ -56,3 +56,34 @@ Caveats:
   and shadows, uses box proxies for picking, and loads in two batches.
 
 The .blend file, the raw Poly Haven downloads and the build scripts stay on the build PC and are not committed here.
+
+## clutter-grime.glb (made/)
+
+14 small props in one file. They share a single 1024 px photo atlas, a 4x4 grid of 256 px tiles.
+The atlas is built from crops of the Poly Haven photos already downloaded (crate wood, book paper, metal plate,
+rusty paint, plaster, linen, leather), with original print art drawn on top: pizza lid, cans, cigarette pack,
+lighter, magazine, CD, game case, VHS label, cleaner label, phone screen, flyers and masking tape.
+No brand names or third-party artwork are used. The sampler is NEAREST, and three.js uses LinearMipmapNearest
+when the texture is shrunk.
+
+| node | tris |
+|---|---:|
+| pizza_box | 12 |
+| can_crushed_red | 44 |
+| can_crushed_green | 44 |
+| lighter | 12 |
+| cig_pack | 12 |
+| magazine | 12 |
+| magazine_open | 4 |
+| cd_stack | 48 |
+| game_stack | 36 |
+| vhs_stack | 36 |
+| spray_bottle | 72 |
+| burner_phone | 12 |
+| flyer_a | 12 |
+| flyer_b | 12 |
+
+368 tris in total, 67 KB (WebP atlas plus meshopt). Every node has its origin at its own bottom-centre.
+`gpiece()` in `proto.ts` takes a node by name and keeps the node's own transform, because that transform holds
+meshopt's dequantisation. The file was compressed with `--join false`, so the nodes stay separate.
+All 21 .glb files come to 6.14 MB.
