@@ -18,6 +18,7 @@ import { stationWall, type HQData } from './station';
 import { dossiers } from './dossier';
 import { sprayWall, CANS } from './spray';
 import { library, type Read } from './library';
+import { merchRack, type Merch } from './merch';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -793,7 +794,8 @@ const mapScreens: THREE.Mesh[] = [];
 let spray: ReturnType<typeof sprayWall> | null = null;
 let spraying = false, sprayT = 0;
 let lib: ReturnType<typeof library> | null = null;
-let hqData: (HQData & { reads: Read[] }) | null = null;
+let rack: ReturnType<typeof merchRack> | null = null;
+let hqData: (HQData & { reads: Read[]; merch: Merch[] }) | null = null;
 let menuHover = -1;
 const MENU_TOP = 92, MENU_ROW = 60;
 function drawMenu() {
@@ -2053,7 +2055,7 @@ async function build() {
     return m;
   };
   const screenMeshes: THREE.Mesh[] = [];
-  const data: HQData & { reads: Read[] } = await fetch(`${A}data/hq.json`).then((r) => r.json());
+  const data: HQData & { reads: Read[]; merch: Merch[] } = await fetch(`${A}data/hq.json`).then((r) => r.json());
   hqData = data;
   lib = library(data.reads);
   doss = dossiers(data, { flyers: [0, 1, 2, 3, 4, 5].map((i) => `${A}decals/poster_${i}.png`), station: (id) => { goTo('desk'); stWall?.open(id); } });
@@ -2278,6 +2280,12 @@ async function build() {
   const wall = await tvWall(ORX - 0.75, -4.0);
   item({ id: 'tvwall', label: 'Footage wall', kind: 'FOOTAGE', desc: 'Every shoot lands here first. In the full build these screens play the newest Shot footage from each project.', obj: wall, focus: 'artist' });
   neonSign(ORX - 0.08, 3.6, -1.9);
+
+  // ======== THE RACK (south wall, between the lounge and the court): merch to pull and inspect ========
+  rack = merchRack(hqData!.merch);
+  rack.rack.position.set(4.7, 0, ORZ - 0.55);
+  scene.add(rack.rack);
+  rack.garments.forEach((x, i) => item({ id: 'merch-' + i, label: x.m.name, kind: 'THE RACK', desc: `${x.m.gsm} GSM · ${x.m.edition}. Click to pull it off the rail.`, obj: x.g, focus: 'athlete' }));
 
   // ======== THE ATHLETE (south east): hoop, heavy bag, court tape, tyre ========
   const hoop = await buildHoop();
@@ -2640,6 +2648,19 @@ document.querySelectorAll<HTMLButtonElement>('#pick button').forEach((b) => (b.o
 
 // ---------------- using things ----------------
 function use(it: Item) {
+  if (it.id.startsWith('merch-') && rack) {
+    // lift it off the rail, float it into the inspect view, Polaroids left, hangtag right
+    const i = Number(it.id.slice(6));
+    rack.pull(i);
+    // inspect a loose copy at the origin (the rail one stays in the rack's own space), front to camera
+    const loose = new THREE.Group();
+    const body = it.obj.children.find((c) => (c as THREE.Mesh).geometry?.type === 'ExtrudeGeometry') as THREE.Mesh;
+    loose.add(new THREE.Mesh(body.geometry, body.material));
+    inspect({ ...it, obj: loose });
+    document.body.classList.add('merch');
+    $('a-inspect').hidden = true;
+    return;
+  }
   if (it.id.startsWith('read-') && lib) {
     const b = lib.books.find((x) => x.mesh === it.obj);
     if (b) {
@@ -2707,8 +2728,13 @@ function inspect(it: Item) {
   if (it.id.startsWith('poster') || it.id === 'tag') wrap.rotation.y = -Math.PI / 2;
   if (it.id === 'screens') wrap.rotation.y = 0;
   holder.position.set(0.22, 0.02, 0);
+  if (it.id.startsWith('merch-')) {
+    // garments: front to camera, centred between the Polaroids and the hangtag
+    wrap.rotation.y = 0;
+    holder.position.set(0, 0.02, 0);
+  }
   inspectScene.add(holder);
-  inspecting = { it, clone: holder, rx: 0.15, ry: 0 };
+  inspecting = { it, clone: holder, rx: it.id.startsWith('merch-') ? 0.05 : 0.15, ry: 0 };
   bokeh.enabled = true;
   document.body.classList.add('inspecting');
   ($('a-kind') as HTMLElement).textContent = it.kind;
@@ -2724,6 +2750,8 @@ function inspect(it: Item) {
   $('a-prompt').classList.remove('show');
 }
 function closeAll() {
+  rack?.putBack();
+  document.body.classList.remove('merch');
   if (inspecting) {
     inspectScene.remove(inspecting.clone);
     inspecting = null;
@@ -2926,6 +2954,8 @@ function frame() {
   }
   stWall?.tick();
   spray?.tick(dt);
+  rack?.tick(dt);
+  rack?.hover(hovered?.id.startsWith('merch-') ? Number(hovered.id.slice(6)) : -1);
   lib?.hover(hovered?.id.startsWith('read-') ? lib.books.find((b) => b.mesh === hovered!.obj)?.read ?? null : null, dt);
   // holding still keeps the can going: stamp in place so drips can build
   if (spraying) {

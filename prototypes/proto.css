@@ -156,3 +156,30 @@ body.inspecting #nav, body.inspecting #a-place, body.inspecting #help, body.insp
 #spread li::before { content: '✎ '; }
 #spread a { display: inline-block; margin-top: 16px; font: bold 14px var(--mono); color: #1d5a33; }
 #spread .exit { position: absolute; right: 22px; bottom: 18px; font: bold 12px var(--mono); background: none; border: 0; color: #5c5242; cursor: pointer; }
+
+/* ---------- merch: Polaroid strip + hangtag beside the pulled garment ---------- */
+#merch { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+#merch > * { pointer-events: auto; }
+#merch .strip { position: absolute; left: 3vw; top: 52%; transform: translate(-130%, -50%); transition: transform .35s cubic-bezier(.2,.8,.25,1); display: flex; flex-direction: column; gap: 14px; }
+#merch.up .strip { transform: translate(0, -50%); }
+#merch figure { margin: 0; width: min(150px, 21vh); padding: 8px 8px 30px; background: #f4f1ea; box-shadow: 1px 3px 8px rgba(0,0,0,.5); transform: rotate(var(--r)); cursor: zoom-in; position: relative; }
+#merch figure::before { content: ''; position: absolute; top: -8px; left: 50%; width: 46px; height: 16px; margin-left: -23px; background: rgba(214,196,150,.85); transform: rotate(-4deg); }
+#merch figure img { width: 100%; display: block; aspect-ratio: 1; object-fit: cover; }
+#merch figcaption { position: absolute; bottom: 6px; left: 10px; font: 15px 'Comic Sans MS', 'Bradley Hand', cursive; color: #2b3f6b; }
+#merch .tag { position: absolute; right: 4vw; top: 50%; width: 250px; transform: translate(140%, -50%) rotate(4deg); transition: transform .35s cubic-bezier(.2,.8,.25,1); background: #e7dcc4; color: #1b1a17; padding: 34px 22px 22px; border-radius: 4px 4px 4px 4px; box-shadow: 2px 4px 10px rgba(0,0,0,.5); font: 13px/1.4 var(--mono); clip-path: polygon(14% 0, 86% 0, 100% 8%, 100% 100%, 0 100%, 0 8%); }
+#merch.up .tag { transform: translate(0, -50%) rotate(2deg); }
+#merch .hole { position: absolute; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #111; box-shadow: 0 0 0 3px #b9a988; }
+#merch .tag small { font: bold 10px var(--mono); letter-spacing: .18em; color: #8a6d3b; }
+#merch .tag h3 { font: bold 22px/1.1 var(--mono); margin: 6px 0 12px; }
+#merch dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+#merch dt { font-size: 10px; letter-spacing: .15em; color: #6b5a3a; padding-top: 2px; }
+#merch dd { margin: 0; }
+#merch .sizes span { display: inline-block; border: 1px solid #1b1a17; padding: 0 5px; margin: 0 3px 3px 0; }
+#merch .sizes span.out { opacity: .35; text-decoration: line-through; }
+#merch .stampbtn { display: inline-block; margin-top: 16px; font: bold 15px var(--mono); color: #a2311f; border: 2px solid #a2311f; padding: 5px 9px; transform: rotate(-3deg); text-decoration: none; }
+#merch .stampbtn:hover { background: #a2311f; color: #e7dcc4; }
+#merch .hint { display: block; margin-top: 12px; font-size: 10px; color: #6b5a3a; }
+#merch .full { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; z-index: 30; }
+#merch .full img { max-width: 86vw; max-height: 86vh; border: 14px solid #f4f1ea; border-bottom-width: 48px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+#merch .full button { position: absolute; top: 20px; right: 24px; font: bold 13px var(--mono); color: #ece6d6; background: none; border: 0; cursor: pointer; }
+body.merch #a-inspect { display: none; }

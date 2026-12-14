@@ -1,5 +1,5 @@
 {
- "_note": "One feed for the whole HQ. Every entry marked sample is a stand-in until the OS public feed (CORS) is open. Positions x/y are fractions of the station map. reads: the scholar's shelf (notes are drafts for the collective to rewrite).",
+ "_note": "One feed for the whole HQ. Every entry marked sample is a stand-in until the OS public feed (CORS) is open. Positions x/y are fractions of the station map. reads: the scholar's shelf (notes are drafts for the collective to rewrite). merch: the rack (photos[] takes real editorial / fit / macro image URLs; checkout stays in the Shop).",
  "stations": [
   {
    "id": "msp",
@@ -426,6 +426,148 @@
    "tags": [
     "essays"
    ]
+  }
+ ],
+ "merch": [
+  {
+   "id": "m-station",
+   "sample": true,
+   "name": "Station tee",
+   "kind": "tee",
+   "color": "#e9e4d8",
+   "ink": "#4b9560",
+   "print": "S",
+   "gsm": 240,
+   "fit": "Boxy, dropped shoulder. Size down for a regular fit.",
+   "sizes": {
+    "S": true,
+    "M": true,
+    "L": true,
+    "XL": false
+   },
+   "edition": "Open run",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-signal",
+   "sample": true,
+   "name": "Signal hoodie",
+   "kind": "hoodie",
+   "color": "#1d1f1c",
+   "ink": "#7df59b",
+   "print": "SANKTUARY",
+   "gsm": 420,
+   "fit": "Heavyweight, cropped body, long sleeves.",
+   "sizes": {
+    "S": false,
+    "M": true,
+    "L": true,
+    "XL": true
+   },
+   "edition": "Edition of 50",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-cities",
+   "sample": true,
+   "name": "CITIES long sleeve",
+   "kind": "longsleeve",
+   "color": "#2b3a5c",
+   "ink": "#f1ede4",
+   "print": "CITIES",
+   "gsm": 220,
+   "fit": "Regular fit.",
+   "sizes": {
+    "S": true,
+    "M": true,
+    "L": false,
+    "XL": false
+   },
+   "edition": "Vol. 2 drop",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-field",
+   "sample": true,
+   "name": "Field jacket",
+   "kind": "jacket",
+   "color": "#5a5236",
+   "ink": "#e2c044",
+   "print": "OPS",
+   "gsm": 310,
+   "fit": "Workwear cut, roomy through the chest.",
+   "sizes": {
+    "S": false,
+    "M": true,
+    "L": true,
+    "XL": false
+   },
+   "edition": "Edition of 25",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-keep",
+   "sample": true,
+   "name": "KEEP GOING tee",
+   "kind": "tee",
+   "color": "#111111",
+   "ink": "#ff8fa3",
+   "print": "KEEP GOING",
+   "gsm": 240,
+   "fit": "Boxy, dropped shoulder.",
+   "sizes": {
+    "S": true,
+    "M": false,
+    "L": true,
+    "XL": true
+   },
+   "edition": "Tour run",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-651",
+   "sample": true,
+   "name": "651 tee",
+   "kind": "tee",
+   "color": "#c4452f",
+   "ink": "#f1ede4",
+   "print": "651",
+   "gsm": 240,
+   "fit": "Boxy, dropped shoulder.",
+   "sizes": {
+    "S": true,
+    "M": true,
+    "L": true,
+    "XL": true
+   },
+   "edition": "Open run",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
+  },
+  {
+   "id": "m-mrnd",
+   "sample": true,
+   "name": "MRND hoodie",
+   "kind": "hoodie",
+   "color": "#8b7b5e",
+   "ink": "#1b1a17",
+   "print": "MRND",
+   "gsm": 420,
+   "fit": "Heavyweight, relaxed.",
+   "sizes": {
+    "S": true,
+    "M": true,
+    "L": false,
+    "XL": true
+   },
+   "edition": "Edition of 40",
+   "url": "https://sanktuary.studio/shop",
+   "photos": []
   }
  ]
 }
