@@ -14,6 +14,9 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+import { stationWall, type HQData } from './station';
+import { dossiers } from './dossier';
+import { sprayWall, CANS } from './spray';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -768,7 +771,7 @@ const FOCUS: Record<FocusId, { label: string; pos: THREE.Vector3; look: THREE.Ve
   overview: { label: 'War room', pos: new THREE.Vector3(0.6, 2.35, 7.6), look: new THREE.Vector3(0.3, 1.1, -3.2) },
   desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.7, -0.1), look: new THREE.Vector3(0.9, 1.55, -6) },
   scholar: { label: 'The scholar', pos: new THREE.Vector3(-1.6, 1.7, -1.4), look: new THREE.Vector3(-8, 1.2, -5.2) },
-  painter: { label: 'The painter', pos: new THREE.Vector3(-1.6, 1.7, 0.4), look: new THREE.Vector3(-7.6, 1.2, 2.6) },
+  painter: { label: 'The painter', pos: new THREE.Vector3(-1.4, 1.7, 0.9), look: new THREE.Vector3(-8.2, 1.35, 0.4) },
   artist: { label: 'The artist', pos: new THREE.Vector3(2.4, 1.7, -1.6), look: new THREE.Vector3(7.4, 1.15, -5.0) },
   athlete: { label: 'The athlete', pos: new THREE.Vector3(1.0, 1.7, -0.4), look: new THREE.Vector3(8.6, 1.9, 4.6) },
 };
@@ -782,6 +785,12 @@ menuCanvas.height = 460;
 const menuTex = new THREE.CanvasTexture(menuCanvas);
 menuTex.colorSpace = THREE.SRGBColorSpace;
 let menuMesh: THREE.Mesh | null = null;
+// the live station index on the 3 x 2 wall, and the dossier folders it opens
+let stWall: ReturnType<typeof stationWall> | null = null;
+let doss: ReturnType<typeof dossiers> | null = null;
+const mapScreens: THREE.Mesh[] = [];
+let spray: ReturnType<typeof sprayWall> | null = null;
+let spraying = false, sprayT = 0;
 let menuHover = -1;
 const MENU_TOP = 92, MENU_ROW = 60;
 function drawMenu() {
@@ -2038,12 +2047,17 @@ async function build() {
     return m;
   };
   const screenMeshes: THREE.Mesh[] = [];
-  const mapMat = screenMat('screen_map');
+  const data: HQData = await fetch(`${A}data/hq.json`).then((r) => r.json());
+  doss = dossiers(data, { flyers: [0, 1, 2, 3, 4, 5].map((i) => `${A}decals/poster_${i}.png`), station: (id) => { goTo('desk'); stWall?.open(id); } });
+  stWall = stationWall(data, { artist: (id) => doss!.artist(id), venue: (id) => doss!.venue(id) });
+  const mapMat = new THREE.MeshBasicMaterial({ map: stWall.tex, color: new THREE.Color(2.4, 2.4, 2.4), toneMapped: false });
   const cols = 3, rows2 = 2, mw = 1.36, mh = 1.24, gx = 1.5, gy = 1.38;
   for (let r = 0; r < rows2; r++)
     for (let c = 0; c < cols; c++) {
       const x = 0.9 + (c - 1) * gx, y = 3.75 + (0.5 - r) * gy;
-      screenMeshes.push(monitor(x, y, mw, mh, mapMat, [c / cols, (c + 1) / cols, (rows2 - 1 - r) / rows2, (rows2 - r) / rows2]));
+      const m = monitor(x, y, mw, mh, mapMat, [c / cols, (c + 1) / cols, (rows2 - 1 - r) / rows2, (rows2 - r) / rows2]);
+      screenMeshes.push(m);
+      mapScreens.push(m);
     }
   screenMeshes.push(monitor(-2.4, 3.05, 1.7, 1.05, screenMat('screen_radar')));
   screenMeshes.push(monitor(4.2, 4.45, 1.7, 1.05, screenMat('screen_clocks')));
@@ -2073,6 +2087,25 @@ async function build() {
   item({ id: 'radio', label: 'Shortwave radio', kind: 'RENAISSANCE RADIO', desc: 'Tune in to music from the people in the cities. In the full build this plays the Library stations.', obj: radio, focus: 'desk' });
   const clip = await prop('clipboard', 0.05, 0.79, -3.4, Math.PI + 0.4);
   item({ id: 'brief', label: 'Tonight’s brief', kind: 'OPERATIONS', desc: 'OP-01 Keep Going: footage due. OP-02 CITIES Vol. 2: three profiles left. OP-03 Open verses: two slots open.', obj: clip, focus: 'desk' });
+  // a stack of manila dossiers, paper-clipped, papers poking out: opens the file index
+  const folders = new THREE.Group();
+  const manila = new THREE.MeshStandardMaterial({ color: '#c9a96b', roughness: 0.9 });
+  const paperM = new THREE.MeshStandardMaterial({ color: '#ece6d6', roughness: 0.95 });
+  for (let i = 0; i < 5; i++) {
+    const f = mk(new THREE.BoxGeometry(0.235, 0.008, 0.31), manila, (rnd() - 0.5) * 0.02, 0.005 + i * 0.011, (rnd() - 0.5) * 0.02);
+    f.rotation.y = (rnd() - 0.5) * 0.25;
+    folders.add(f);
+    if (i % 2) {
+      const p = mk(new THREE.BoxGeometry(0.2, 0.003, 0.27), paperM, 0.03, 0.01 + i * 0.011, -0.02);
+      p.rotation.y = f.rotation.y + 0.12;
+      folders.add(p);
+    }
+  }
+  folders.add(mk(new THREE.TorusGeometry(0.012, 0.0015, 4, 12), new THREE.MeshStandardMaterial({ color: '#9aa0a3', metalness: 0.8, roughness: 0.3 }), -0.06, 0.062, -0.155));
+  folders.position.set(1.95, 0.79, -3.45);
+  folders.rotation.y = 0.3;
+  scene.add(folders);
+  item({ id: 'folders', label: 'Culture dossiers', kind: 'WAR TABLE', desc: 'Every operative and location on file. Click a name on the station wall to pull theirs.', obj: folders, focus: 'desk' });
   await gprop('desk_lamp_arm_01', -0.25, 0.79, -3.85, Math.PI - 0.6);
   const deskLamp = new THREE.SpotLight('#ffc98a', 7, 3, 0.8, 0.7, 2);
   deskLamp.position.set(-0.1, 1.45, -3.6);
@@ -2118,6 +2151,65 @@ async function build() {
   item({ id: 'globe', label: 'Seven stations', kind: 'THE SCHOLAR', desc: 'Twin Cities, Seattle, Philadelphia, London, Riyadh, Houston, Atlanta. The diaspora, one network.', obj: globe, focus: 'scholar' });
 
   // ======== THE PAINTER (south west): easel, canvases against the wall, drop cloth ========
+  // the live tagging bay: a buffed patch of brick between the shelves and the poster run
+  // (between the bookshelf and the first poster, above the armchair; sizes are real metres, positions old coords)
+  const sb = pbr('red_brick_03', 1.15 / 1.9, 1.3 / 2.08, { metalness: 0 });
+  spray = sprayWall({ map: sb.map!, normalMap: sb.normalMap!, aoMap: sb.aoMap! }, 1.15, 1.3);
+  spray.mesh.position.set(-ORX + 0.012 / S, 1.55, -2.0);
+  spray.mesh.rotation.y = Math.PI / 2;
+  scene.add(spray.mesh);
+  // a caged bulkhead sconce over the bay, the way the stairwell refs light their tags
+  {
+    const sc = new THREE.Group();
+    sc.add(mk(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 12), new THREE.MeshStandardMaterial({ color: '#2a2a28', roughness: 0.6 }), 0, 0, 0));
+    (sc.children[0] as THREE.Mesh).rotation.z = Math.PI / 2;
+    sc.add(mk(new THREE.SphereGeometry(0.055, 12, 8, 0, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc477').multiplyScalar(4), toneMapped: false }), 0.02, 0, 0));
+    (sc.children[1] as THREE.Mesh).rotation.y = Math.PI / 2;
+    for (let i = 0; i < 4; i++) {
+      const bar = mk(new THREE.TorusGeometry(0.065, 0.004, 4, 12, Math.PI), new THREE.MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.5 }), 0.02, 0, 0);
+      bar.rotation.set(0, Math.PI / 2, (i / 4) * Math.PI);
+      sc.add(bar);
+    }
+    sc.position.set(-ORX + 0.03 / S, 2.42, -2.0);
+    scene.add(sc);
+    const sl = new THREE.SpotLight('#ffbf7a', 9, 3.2, 1.0, 0.75, 2);
+    sl.position.set(-ORX + 0.22 / S, 2.4, -2.0);
+    sl.target.position.set(-ORX, 1.3, -2.0);
+    scene.add(sl, sl.target);
+  }
+  item({ id: 'spraywall', label: 'The buffed bay', kind: 'TAG WALL', desc: 'Pick a can off the drop cloth, then hold the mouse on the wall to paint. Hold still and it drips. Your wall stays when you come back.', obj: spray.mesh, focus: 'painter' });
+  const tagCard = (txt: string, z: number, y: number, id: string, desc: string) => {
+    const t = cnv(256, 96, (c) => {
+      c.fillStyle = '#ece6d6';
+      c.fillRect(0, 0, 256, 96);
+      c.fillStyle = '#1b1a17';
+      c.font = 'bold 44px "Courier New", monospace';
+      c.textAlign = 'center';
+      c.fillText(txt, 128, 62);
+      c.fillStyle = 'rgba(214,196,150,.85)'; // masking tape
+      c.fillRect(-6, -4, 70, 22);
+      c.fillRect(200, 78, 70, 22);
+    });
+    const m = plane(0.32, 0.12, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), -ORX + 0.02 / S, y, z, Math.PI / 2);
+    m.rotation.z = (rnd() - 0.5) * 0.08;
+    item({ id, label: txt, kind: 'TAG WALL', desc, obj: m, focus: 'painter' });
+  };
+  tagCard('[CLEAR]', -2.62, 2.32, 'spray-clear', 'Buff the bay back to primer.');
+  tagCard('[SAVE]', -2.1, 2.34, 'spray-save', 'Keep this wall for your next visit.');
+  CANS.forEach((cn, i) => {
+    const g = new THREE.Group();
+    const body = new THREE.MeshStandardMaterial({ color: cn.color, roughness: 0.35, metalness: 0.4 });
+    g.add(mk(new THREE.CylinderGeometry(0.033, 0.033, 0.17, 14), body, 0, 0.085, 0));
+    g.add(mk(new THREE.CylinderGeometry(0.0335, 0.0335, 0.05, 14), new THREE.MeshStandardMaterial({ color: '#d8d4ca', roughness: 0.6 }), 0, 0.1, 0));
+    g.add(mk(new THREE.CylinderGeometry(0.026, 0.031, 0.03, 14), new THREE.MeshStandardMaterial({ color: '#c8c8c8', roughness: 0.3, metalness: 0.8 }), 0, 0.185, 0));
+    g.add(mk(new THREE.CylinderGeometry(cn.cap === 'fat' ? 0.012 : 0.007, 0.01, 0.016, 8), new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.5 }), 0, 0.207, 0));
+    if (i === 3) g.rotation.set(0, 0.4, Math.PI / 2 - 0.05), g.position.y = 0.033;
+    g.position.x = -5.55 + (i % 3) * 0.24 + (i > 2 ? 0.1 : 0);
+    g.position.z = 3.15 + (i > 2 ? 0.3 : 0) + (i % 2) * 0.06;
+    g.position.y += 0.008;
+    scene.add(g);
+    item({ id: 'can-' + i, label: cn.name, kind: 'SPRAY CAN', desc: 'Picked up. Hold the mouse on the buffed bay to paint.', obj: g, focus: 'painter' });
+  });
   for (let i = 0; i < 6; i++) {
     const z = -0.5 + i * 0.98 + (i % 2) * 0.1;
     const y = 2.25 + (i % 2) * 0.3 + (i % 3) * 0.06;
@@ -2529,6 +2621,19 @@ document.querySelectorAll<HTMLButtonElement>('#pick button').forEach((b) => (b.o
 
 // ---------------- using things ----------------
 function use(it: Item) {
+  if (it.id.startsWith('can-') && spray) {
+    // no card over the wall: the can is in hand, the hint line says so
+    spray.setCan(Number(it.id.slice(4)));
+    if (here !== 'painter') goTo('painter');
+    $('help').textContent = `${spray.can.name} in hand · hold on the grey bay to paint · hold still to drip`;
+    return;
+  }
+  if (it.id === 'spray-clear') spray?.clear();
+  if (it.id === 'spray-save') spray?.save();
+  if (it.id === 'folders' && doss) {
+    if (here !== 'desk') goTo('desk');
+    return doss.index();
+  }
   if (it.id === 'bag') bagVel += 0.9;
   if (it.kind === 'SECRET') markFound(it);
   if (it.id === 'crates') {
@@ -2611,13 +2716,35 @@ $('c-close').onclick = closeAll;
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2(9, 9);
 let drag: { x: number; y: number; moved: number } | null = null;
+const sprayHit = () => {
+  if (!spray || here !== 'painter' || inspecting || doss?.open) return null;
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObject(spray.mesh)[0]?.uv ?? null;
+};
 canvas.addEventListener('pointerdown', (e) => {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const uv = sprayHit();
+  if (uv) {
+    // painting, not looking around
+    spraying = true;
+    sprayT = performance.now();
+    spray!.spray(uv, 0);
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
   drag = { x: e.clientX, y: e.clientY, moved: 0 };
   canvas.setPointerCapture(e.pointerId);
   canvas.style.cursor = 'grabbing';
 });
 canvas.addEventListener('pointermove', (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (spraying) {
+    const uv = sprayHit();
+    const now = performance.now();
+    if (uv) spray!.spray(uv, (now - sprayT) / 1000);
+    sprayT = now;
+    return;
+  }
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -2633,24 +2760,35 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   canvas.style.cursor = '';
+  if (spraying) {
+    spraying = false;
+    spray!.stop();
+    return;
+  }
   const wasClick = drag && drag.moved < 6;
   drag = null;
   if (!wasClick || inspecting) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (doss?.open) return;
   const hit = pick();
+  if (hit?.wall) {
+    if (here !== 'desk') goTo('desk');
+    stWall!.click(hit.wall);
+    return;
+  }
   if (hit?.go) return goTo(hit.go);
   if (hit?.item) use(hit.item);
   else closeAll();
 });
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'escape') return closeAll();
+  if (k === 'escape') return doss?.close() || closeAll();
   if (/^[1-6]$/.test(k)) return goTo(ORDER[Number(k) - 1]);
   if (k === 'e' && hovered) return use(hovered);
   if (k === 'q' && ui === 'c') scanT = 0;
   if (k === 'a' && e.shiftKey) setUI('a');
 });
-function pick(): { item?: Item; go?: FocusId } | null {
+function pick(): { item?: Item; go?: FocusId; wall?: THREE.Vector2 } | null {
   ray.setFromCamera(ndc, camera);
   // props with a proxy are tested against that box alone, never their full geometry
   const proxies: THREE.Object3D[] = [];
@@ -2658,10 +2796,21 @@ function pick(): { item?: Item; go?: FocusId } | null {
   for (const i of items) (i.proxy ? proxies : targets).push(i.proxy ?? i.obj);
   if (ui === 'b') targets.push(...arrows.filter((a) => a.visible));
   if (menuMesh) targets.push(menuMesh);
+  targets.push(...mapScreens);
   const hits = [...ray.intersectObjects(targets, true), ...ray.intersectObjects(proxies, true)].sort((a, b) => a.distance - b.distance);
   let row = -1;
-  let out: { item?: Item; go?: FocusId } | null = null;
+  let out: { item?: Item; go?: FocusId; wall?: THREE.Vector2 } | null = null;
+  let wallUv: THREE.Vector2 | null = null;
   for (const h of hits) {
+    if (mapScreens.includes(h.object as THREE.Mesh)) {
+      // the station wall takes its own clicks: a node, an operative, an event
+      if (h.uv && stWall?.hover(h.uv)) {
+        wallUv = h.uv;
+        out = { wall: h.uv };
+        break;
+      }
+      continue;
+    }
     if (h.object === menuMesh) {
       row = h.uv ? menuRow(h.uv) : -1;
       if (row >= 0) out = { go: ORDER[row] };
@@ -2679,6 +2828,7 @@ function pick(): { item?: Item; go?: FocusId } | null {
       break;
     }
   }
+  if (!wallUv) stWall?.hover(null);
   if (row !== menuHover) {
     menuHover = row;
     drawMenu();
@@ -2743,6 +2893,13 @@ function frame() {
     const inside = THREE.MathUtils.smoothstep(Math.hypot(dx, dz), 1.6, 3.4);
     (l.cone.material as THREE.ShaderMaterial).uniforms.k.value = k * inside;
   }
+  stWall?.tick();
+  spray?.tick(dt);
+  // holding still keeps the can going: stamp in place so drips can build
+  if (spraying) {
+    const uv = sprayHit();
+    if (uv) spray!.spray(uv, dt);
+  }
   // dust drifts
   const p = dustGeo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < dustN; i++) {
@@ -2756,7 +2913,7 @@ function frame() {
   const prev = hovered;
   hovered = null;
   let hotGo: FocusId | null = null;
-  if (!move && !inspecting && !drag && started) {
+  if (!move && !inspecting && !drag && started && !doss?.open) {
     const h = pick();
     hovered = h?.item ?? null;
     hotGo = h?.go ?? null;
@@ -3022,4 +3179,4 @@ function jump(id: FocusId) {
   baseQuat.copy(quatFor(id));
   updateNav();
 }
-(window as unknown as { hqp: unknown }).hqp = { goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS } : {}) };
+(window as unknown as { hqp: unknown }).hqp = { paint: (pts: [number, number][]) => { for (const [u, v] of pts) spray?.spray(new THREE.Vector2(u, v), 0.05); spray?.stop(); }, station: (id: string) => stWall?.open(id), artist: (id: string) => doss?.artist(id), venue: (id: string) => doss?.venue(id), goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS } : {}) };

@@ -1,0 +1,33 @@
+{
+  "_note": "One feed for the whole HQ. Every entry marked sample is a stand-in until the OS public feed (CORS) is open. Positions x/y are fractions of the station map.",
+  "stations": [
+    { "id": "msp", "code": "MSP", "name": "Twin Cities", "tz": "America/Chicago", "x": 0.223, "y": 0.34, "status": "ACTIVE", "dispatch": "Home station. Studio nights Tue and Thu.", "hood": "Northeast Minneapolis" },
+    { "id": "sea", "code": "SEA", "name": "Seattle", "tz": "America/Los_Angeles", "x": 0.084, "y": 0.287, "status": "ACTIVE", "dispatch": "Field op scouting in the Central District.", "hood": "Central District" },
+    { "id": "phl", "code": "PHL", "name": "Philadelphia", "tz": "America/New_York", "x": 0.309, "y": 0.441, "status": "STANDBY", "dispatch": "Waiting on the next listening party date.", "hood": "West Philly" },
+    { "id": "atl", "code": "ATL", "name": "Atlanta", "tz": "America/New_York", "x": 0.265, "y": 0.564, "status": "ACTIVE", "dispatch": "Two shoots booked this month.", "hood": "West End" },
+    { "id": "hou", "code": "HOU", "name": "Houston", "tz": "America/Chicago", "x": 0.212, "y": 0.645, "status": "STANDBY", "dispatch": "Crate of prints in transit.", "hood": "Third Ward" },
+    { "id": "ldn", "code": "LDN", "name": "London", "tz": "Europe/London", "x": 0.666, "y": 0.209, "status": "ACTIVE", "dispatch": "Open verse call is live.", "hood": "Peckham" },
+    { "id": "ruh", "code": "RUH", "name": "Riyadh", "tz": "Asia/Riyadh", "x": 0.889, "y": 0.746, "status": "QUIET", "dispatch": "Station opening. Looking for a first contact.", "hood": "Al Olaya" }
+  ],
+  "artists": [
+    { "id": "op-01", "sample": true, "name": "Operative 01", "station": "msp", "craft": "Producer", "status": "IN SESSION", "bio": "Builds beats from field recordings around the Mississippi. Runs the Tuesday studio night.", "tracks": [{ "title": "River Static (demo)", "url": "" }], "ops": ["Keep Going rollout", "Listening party, Vol. 1"], "links": ["op-02", "op-04"] },
+    { "id": "op-02", "sample": true, "name": "Operative 02", "station": "msp", "craft": "Painter", "status": "IN THE FIELD", "bio": "Large canvases, house paint and spray. Works the painter's wall in the HQ.", "tracks": [], "ops": ["CITIES Vol. 2 cover"], "links": ["op-01"] },
+    { "id": "op-03", "sample": true, "name": "Operative 03", "station": "sea", "craft": "Photographer", "status": "ACTIVE", "bio": "Shoots on 35 mm. Every portrait in the dossiers is theirs.", "tracks": [], "ops": ["Field op: Central District"], "links": ["op-05"] },
+    { "id": "op-04", "sample": true, "name": "Operative 04", "station": "atl", "craft": "Vocalist", "status": "RECORDING", "bio": "Writes verses on open contracts from other stations.", "tracks": [{ "title": "Open Verse #3", "url": "" }], "ops": ["Open verse #3"], "links": ["op-01"] },
+    { "id": "op-05", "sample": true, "name": "Operative 05", "station": "ldn", "craft": "Director", "status": "ACTIVE", "bio": "Short films and music videos. Edits in the Darkroom.", "tracks": [], "ops": ["Peckham screening"], "links": ["op-03"] },
+    { "id": "op-06", "sample": true, "name": "Operative 06", "station": "hou", "craft": "Designer", "status": "STANDBY", "bio": "Prints, garments and the hangtags on the rack.", "tracks": [], "ops": ["Rack drop 01"], "links": ["op-02"] }
+  ],
+  "venues": [
+    { "id": "v-loft", "sample": true, "name": "The Loft", "station": "msp", "hood": "Northeast Minneapolis", "report": "Third-floor studio over an old print shop. Freight elevator, one window, the best acoustics in the district.", "artists": ["op-01", "op-02"] },
+    { "id": "v-yard", "sample": true, "name": "The Yard", "station": "atl", "hood": "West End", "report": "Backyard stage with string lights. Sound check runs until the neighbours call.", "artists": ["op-04"] },
+    { "id": "v-arch", "sample": true, "name": "Railway Arch 9", "station": "ldn", "hood": "Peckham", "report": "Brick arch under the line. Screenings pause every time a train passes.", "artists": ["op-05"] },
+    { "id": "v-lab", "sample": true, "name": "Lab 206", "station": "sea", "hood": "Central District", "report": "A darkroom and a gallery wall in a converted garage.", "artists": ["op-03"] }
+  ],
+  "events": [
+    { "id": "e-1", "sample": true, "station": "msp", "venue": "v-loft", "title": "Listening party", "kind": "SHOW", "date": "2027-01-09", "radius": "2 km" },
+    { "id": "e-2", "sample": true, "station": "msp", "venue": "v-loft", "title": "Open studio night", "kind": "ART LAB", "date": "2026-12-17", "radius": "2 km" },
+    { "id": "e-3", "sample": true, "station": "atl", "venue": "v-yard", "title": "Backyard set", "kind": "SHOW", "date": "2026-12-20", "radius": "5 km" },
+    { "id": "e-4", "sample": true, "station": "ldn", "venue": "v-arch", "title": "Short film night", "kind": "SCREENING", "date": "2027-01-15", "radius": "1 km" },
+    { "id": "e-5", "sample": true, "station": "sea", "venue": "v-lab", "title": "Contact sheet pop-up", "kind": "POP-UP", "date": "2026-12-28", "radius": "3 km" }
+  ]
+}
