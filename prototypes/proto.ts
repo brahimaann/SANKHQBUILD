@@ -202,7 +202,8 @@ function normalizeProp(root: THREE.Object3D, name: string) {
 const glbCache = new Map<string, Promise<THREE.Group | null>>();
 function glb(name: string) {
   if (!glbCache.has(name)) {
-    const url = `${A}props/${MADE.includes(name) ? 'made' : 'polyhaven'}/${name}.glb`;
+    // artifact hosting can't serve .glb, so that build sets VITE_PROP_EXT=json and ships the same files as .json
+    const url = `${A}props/${MADE.includes(name) ? 'made' : 'polyhaven'}/${name}.${import.meta.env.VITE_PROP_EXT ?? 'glb'}`;
     glbCache.set(name, gltfLoader.loadAsync(url).then((g) => (normalizeProp(g.scene, name), g.scene)).catch((e) => (console.warn('prop failed', name, e), null)));
   }
   return glbCache.get(name)!;
