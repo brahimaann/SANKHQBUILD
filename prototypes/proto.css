@@ -136,3 +136,23 @@ body.inspecting #nav, body.inspecting #a-place, body.inspecting #help, body.insp
 #dossier .flyers img { width: 100%; transform: rotate(var(--r)); box-shadow: 1px 2px 5px rgba(0,0,0,.3); }
 #dossier .exit { position: absolute; right: 18px; top: 36px; z-index: 3; font: bold 12px var(--mono); background: none; border: 0; color: #3b2f1c; cursor: pointer; }
 #dossier .exit:hover { color: #a2311f; }
+
+/* ---------- open book spread (scholar) ---------- */
+#spread { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; }
+#spread.up { background: rgba(0,0,0,.5); }
+#spread .book { display: flex; width: min(860px, 94vw); height: min(560px, 80vh); transform: translateY(30px) scale(.94) rotateX(18deg); opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.25,1), opacity .25s; filter: drop-shadow(0 20px 30px rgba(0,0,0,.6)); perspective: 1200px; }
+#spread.up .book { transform: none; opacity: 1; }
+#spread .page { flex: 1; position: relative; overflow-y: auto; padding: 38px 40px; background: #efe6cf; color: #1d1a14; font: 16px/1.55 Georgia, 'Times New Roman', serif; user-select: text; -webkit-user-select: text; }
+#spread .page.l { border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #efe6cf 85%, #d9ceb2); }
+#spread .page.r { border-radius: 0 6px 6px 0; background: linear-gradient(270deg, #efe6cf 85%, #d9ceb2); }
+#spread small { font: bold 11px var(--mono); letter-spacing: .2em; color: #8a6d3b; }
+#spread h2 { font: italic bold 30px/1.15 Georgia, serif; margin: 10px 0 6px; }
+#spread .by { font: 13px var(--mono); color: #5c5242; margin: 0 0 18px; }
+#spread .note { font-size: 18px; }
+#spread .tags span { font: 12px var(--mono); color: #1d5a33; }
+#spread blockquote { margin: 16px 0; padding-left: 14px; border-left: 3px solid #a2311f; font-style: italic; text-decoration: underline; text-decoration-color: rgba(162,49,31,.5); text-underline-offset: 4px; }
+#spread ul { padding-left: 0; list-style: none; }
+#spread li { padding: 6px 0; font: 14px 'Comic Sans MS', 'Bradley Hand', cursive; color: #2b3f6b; transform: rotate(-.6deg); }
+#spread li::before { content: '✎ '; }
+#spread a { display: inline-block; margin-top: 16px; font: bold 14px var(--mono); color: #1d5a33; }
+#spread .exit { position: absolute; right: 22px; bottom: 18px; font: bold 12px var(--mono); background: none; border: 0; color: #5c5242; cursor: pointer; }

@@ -17,6 +17,7 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { stationWall, type HQData } from './station';
 import { dossiers } from './dossier';
 import { sprayWall, CANS } from './spray';
+import { library, type Read } from './library';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -791,6 +792,8 @@ let doss: ReturnType<typeof dossiers> | null = null;
 const mapScreens: THREE.Mesh[] = [];
 let spray: ReturnType<typeof sprayWall> | null = null;
 let spraying = false, sprayT = 0;
+let lib: ReturnType<typeof library> | null = null;
+let hqData: (HQData & { reads: Read[] }) | null = null;
 let menuHover = -1;
 const MENU_TOP = 92, MENU_ROW = 60;
 function drawMenu() {
@@ -985,7 +988,7 @@ const SHELF_TOPS = [0.11, 0.39, 0.67, 0.96, 1.28, 1.66, 2.06];
 const SET_ROW = 3, SHELF_W = 1.22, SHELF_BACK = -0.27;
 const bookGeo = rbox(1, 1, 1);
 const bookMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
-async function bookshelf(x: number, z: number, rotY: number) {
+async function bookshelf(x: number, z: number, rotY: number, catalog?: { rows: number[]; width: number }) {
   const g = await gprop('wooden_bookshelf_worn', x, 0, z, rotY, true, shelfGroup);
   const pal = ['#5b2a22', '#2c3a2e', '#1f2b3d', '#7a6a4a', '#3a2d24', '#8b7b5e', '#1c1c1c', '#6b3b2a', '#40483a', '#b8a888'];
   const inst = new THREE.InstancedMesh(bookGeo, bookMat, 300);
@@ -994,6 +997,7 @@ async function bookshelf(x: number, z: number, rotY: number) {
   for (let r = 0; r < SHELF_TOPS.length - 1; r++) {
     const y0 = SHELF_TOPS[r], gap = SHELF_TOPS[r + 1] - y0;
     let bx = -SHELF_W / 2 + 0.02;
+    if (catalog?.rows.includes(r)) bx += catalog.width + 0.03; // the catalog reads stand here
     const end = r === SET_ROW ? SHELF_W / 2 - 0.6 : SHELF_W / 2 - 0.04;
     while (bx < end && n < 300) {
       if (rnd() < 0.06) { bx += 0.1 + rnd() * 0.15; continue; }
@@ -1011,6 +1015,8 @@ async function bookshelf(x: number, z: number, rotY: number) {
   inst.castShadow = false; // the shelf itself carries the silhouette
   inst.receiveShadow = true;
   g.add(inst);
+  // catalog reads from hq.json, with real spines, on the reserved rows
+  if (catalog && lib) catalog.rows.forEach((row, k) => lib!.place(g, -SHELF_W / 2 + 0.02, SHELF_TOPS[row], SHELF_BACK, catalog.width, k * 4, 4));
   return g;
 }
 function bookStack(x: number, y: number, z: number, n: number, rot: number) {
@@ -2047,7 +2053,9 @@ async function build() {
     return m;
   };
   const screenMeshes: THREE.Mesh[] = [];
-  const data: HQData = await fetch(`${A}data/hq.json`).then((r) => r.json());
+  const data: HQData & { reads: Read[] } = await fetch(`${A}data/hq.json`).then((r) => r.json());
+  hqData = data;
+  lib = library(data.reads);
   doss = dossiers(data, { flyers: [0, 1, 2, 3, 4, 5].map((i) => `${A}decals/poster_${i}.png`), station: (id) => { goTo('desk'); stWall?.open(id); } });
   stWall = stationWall(data, { artist: (id) => doss!.artist(id), venue: (id) => doss!.venue(id) });
   const mapMat = new THREE.MeshBasicMaterial({ map: stWall.tex, color: new THREE.Color(2.4, 2.4, 2.4), toneMapped: false });
@@ -2121,7 +2129,17 @@ async function build() {
   scene.add(shelfGroup);
   await bookshelf(-ORX + 0.46, -5.9, Math.PI / 2);
   await bookshelf(-ORX + 0.46, -3.85, Math.PI / 2);
-  await bookshelf(-7.0, -ORZ + 0.46, 0);
+  await bookshelf(-7.0, -ORZ + 0.46, 0, { rows: [4, 5], width: 0.32 }); // faces the scholar's view: the titled reads live here
+  {
+    // a brass picture light over the reading list
+    const pl = new THREE.SpotLight('#ffcf8f', 6, 2.6, 0.75, 0.6, 2);
+    pl.position.set(-7.25, 2.55, -ORZ + 0.95);
+    pl.target.position.set(-7.25, 1.45, -ORZ + 0.3);
+    scene.add(pl, pl.target);
+    const bar = mk(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 10), new THREE.MeshStandardMaterial({ color: '#8a6a32', metalness: 0.8, roughness: 0.35 }), -7.25, 2.3, -ORZ + 0.62);
+    bar.rotation.z = Math.PI / 2;
+    scene.add(bar);
+  }
   const desk2 = new THREE.Group();
   desk2.add(mk(new THREE.BoxGeometry(1.7, 0.06, 0.85), wood, 0, 0.76, 0));
   for (const [lx, lz] of [[-0.78, -0.36], [0.78, -0.36], [-0.78, 0.36], [0.78, 0.36]]) desk2.add(mk(new THREE.BoxGeometry(0.06, 0.73, 0.06), darkWood, lx, 0.365, lz));
@@ -2146,7 +2164,8 @@ async function build() {
   await gprop('WoodenChair_01', -5.9, 0, -4.4, Math.PI, true); // the scholar's high-backed reading chair
   await prop('ArmChair_01', -7.7, 0, -2.4, Math.PI / 2);
   const board = await prop('standing_chalkboard_01', -3.9, 0, -6.2, -0.25);
-  item({ id: 'books', label: 'The library', kind: 'THE SCHOLAR', desc: 'Essays, manifestos and the CITIES archive. In the full build every spine opens a piece from /essays.', obj: shelfGroup, focus: 'scholar', proxy: 'perChild' });
+  item({ id: 'books', label: 'The library', kind: 'THE SCHOLAR', desc: 'Essays, manifestos and the CITIES archive. The titled spines at eye level are the reading list: pull one.', obj: shelfGroup, focus: 'scholar', proxy: 'perChild' });
+  for (const b of lib?.books ?? []) item({ id: 'read-' + b.read.id, label: `[PULL: ${b.read.title.toUpperCase()}]`, kind: 'READING LIBRARY', desc: b.read.note, obj: b.mesh, focus: 'scholar' });
   item({ id: 'board', label: 'Strategy board', kind: 'THE SCHOLAR', desc: 'The plan in chalk: who is recording, who is shooting, which station is next. Wiped every Monday.', obj: board, focus: 'scholar' });
   item({ id: 'globe', label: 'Seven stations', kind: 'THE SCHOLAR', desc: 'Twin Cities, Seattle, Philadelphia, London, Riyadh, Houston, Atlanta. The diaspora, one network.', obj: globe, focus: 'scholar' });
 
@@ -2621,6 +2640,13 @@ document.querySelectorAll<HTMLButtonElement>('#pick button').forEach((b) => (b.o
 
 // ---------------- using things ----------------
 function use(it: Item) {
+  if (it.id.startsWith('read-') && lib) {
+    const b = lib.books.find((x) => x.mesh === it.obj);
+    if (b) {
+      if (here !== 'scholar') goTo('scholar');
+      return lib.open(b.read);
+    }
+  }
   if (it.id.startsWith('can-') && spray) {
     // no card over the wall: the can is in hand, the hint line says so
     spray.setCan(Number(it.id.slice(4)));
@@ -2769,7 +2795,7 @@ canvas.addEventListener('pointerup', (e) => {
   drag = null;
   if (!wasClick || inspecting) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  if (doss?.open) return;
+  if (doss?.open || lib?.isOpen) return;
   const hit = pick();
   if (hit?.wall) {
     if (here !== 'desk') goTo('desk');
@@ -2782,7 +2808,7 @@ canvas.addEventListener('pointerup', (e) => {
 });
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'escape') return doss?.close() || closeAll();
+  if (k === 'escape') return lib?.close() || doss?.close() || closeAll();
   if (/^[1-6]$/.test(k)) return goTo(ORDER[Number(k) - 1]);
   if (k === 'e' && hovered) return use(hovered);
   if (k === 'q' && ui === 'c') scanT = 0;
@@ -2797,6 +2823,11 @@ function pick(): { item?: Item; go?: FocusId; wall?: THREE.Vector2 } | null {
   if (ui === 'b') targets.push(...arrows.filter((a) => a.visible));
   if (menuMesh) targets.push(menuMesh);
   targets.push(...mapScreens);
+  const spine = lib ? ray.intersectObjects(lib.books.map((b) => b.mesh), false)[0] : undefined;
+  if (spine && spine.distance < 14 && itemOf.has(spine.object)) {
+    stWall?.hover(null);
+    return { item: itemOf.get(spine.object)! };
+  }
   const hits = [...ray.intersectObjects(targets, true), ...ray.intersectObjects(proxies, true)].sort((a, b) => a.distance - b.distance);
   let row = -1;
   let out: { item?: Item; go?: FocusId; wall?: THREE.Vector2 } | null = null;
@@ -2895,6 +2926,7 @@ function frame() {
   }
   stWall?.tick();
   spray?.tick(dt);
+  lib?.hover(hovered?.id.startsWith('read-') ? lib.books.find((b) => b.mesh === hovered!.obj)?.read ?? null : null, dt);
   // holding still keeps the can going: stamp in place so drips can build
   if (spraying) {
     const uv = sprayHit();
@@ -2913,7 +2945,7 @@ function frame() {
   const prev = hovered;
   hovered = null;
   let hotGo: FocusId | null = null;
-  if (!move && !inspecting && !drag && started && !doss?.open) {
+  if (!move && !inspecting && !drag && started && !doss?.open && !lib?.isOpen) {
     const h = pick();
     hovered = h?.item ?? null;
     hotGo = h?.go ?? null;
