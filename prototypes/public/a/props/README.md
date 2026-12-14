@@ -51,7 +51,8 @@ Caveats:
 - `WoodenChair_01`: the source file is 2.27 m tall, and it is left as it came.
 - Poly Haven has no easel, mic, hoop, punching bag, rug, curtains, headphones or pallet.
   The boombox stands in for speakers and the crate for a pallet.
-- Vite serves `prototypes/public/` as static files. For files in this folder, import them
-  with `?url` or move them to `public/` so they end up in `dist`.
+- These files live in `prototypes/public/a/props/`, so Vite copies them into `dist` as they are. `proto.ts` loads them
+  through `glb()` / `gprop()`. That code shares one GLTFLoader with MeshoptDecoder, normalizes the materials
+  and shadows, uses box proxies for picking, and loads in two batches.
 
 The .blend file, the raw Poly Haven downloads and the build scripts stay on the build PC and are not committed here.
