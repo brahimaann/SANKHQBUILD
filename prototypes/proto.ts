@@ -21,6 +21,7 @@ import { library, type Read } from './library';
 import { merchRack, type Merch } from './merch';
 import { posterTexture, scrapTexture, curledPlane, pasteMat, flatPlane, tapeMat, tagTexture, wearCanvas, type WallMap, type TagStyle } from './distress';
 import { hoopGame } from './hoop';
+import { building, sinkPit, CUT } from './building';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -55,6 +56,13 @@ scene.environment = envTex;
 scene.environmentIntensity = 0.05; // almost no fill: unlit corners should fall to near black
 
 const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.05, 80);
+// the cutaway clip: everything above CUT disappears while the camera is over the roof
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+let cutCaps: THREE.Object3D | null = null;
+// a soft fill that only comes up in the cutaway, so the rooms read from above
+const mapFill = new THREE.HemisphereLight('#d9d4c4', '#2a2622', 0);
+scene.add(mapFill);
+renderer.clippingPlanes = [clipPlane];
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -364,7 +372,7 @@ function buildShell() {
 const darkSteel = pbr('rusty_metal_02', 1, 3, { color: '#4a4440', roughness: 0.8 });
 const galv = new THREE.MeshStandardMaterial({ color: '#7d8287', metalness: 0.8, roughness: 0.5 });
 const conduitMat = new THREE.MeshStandardMaterial({ color: '#8c8f92', metalness: 0.75, roughness: 0.45 });
-const dadoMat = pbr('concrete_floor_worn_001', 4, 0.6, { metalness: 0, roughness: 1, color: '#6b6760' });
+const dadoMat = pbr('concrete_floor_worn_001', 4, 0.6, { metalness: 0, roughness: 1, color: '#56604f' }); // painted green-grey, like the refs
 // poured concrete dado, 1.2 m, on the three walls
 box(RX * 2, 1.2, 0.08, dadoMat, 0, 0.6, -RZ + 0.04, false);
 box(0.08, 1.2, RZ * 2 + 6, dadoMat, -RX + 0.04, 0.6, 1, false);
@@ -774,10 +782,13 @@ function item(i: Omit<Item, 'at' | 'proxy'> & { at?: THREE.Vector3; proxy?: bool
 }
 
 // ---------------- focus points ----------------
-type FocusId = 'overview' | 'desk' | 'scholar' | 'painter' | 'artist' | 'athlete';
+type FocusId = 'map' | 'overview' | 'desk' | 'scholar' | 'painter' | 'artist' | 'athlete';
 const FOCUS: Record<FocusId, { label: string; pos: THREE.Vector3; look: THREE.Vector3 }> = {
-  overview: { label: 'War room', pos: new THREE.Vector3(0.6, 2.35, 7.6), look: new THREE.Vector3(0.3, 1.1, -3.2) },
-  desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.7, -0.1), look: new THREE.Vector3(0.9, 1.55, -6) },
+  // the cutaway: above the roof, everything over the cut is clipped, like the drawings
+  map: { label: 'Cutaway', pos: new THREE.Vector3(5.2, 9.6, 12.4), look: new THREE.Vector3(0.2, 0.0, -0.9) },
+  // the war room from the loft rail
+  overview: { label: 'The loft', pos: new THREE.Vector3(0.9, 4.25, 4.85), look: new THREE.Vector3(0.9, 0.6, -5.0) },
+  desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.8, -1.2), look: new THREE.Vector3(0.9, 1.1, -6) },
   scholar: { label: 'The scholar', pos: new THREE.Vector3(-1.6, 1.7, -1.4), look: new THREE.Vector3(-8, 1.2, -5.2) },
   painter: { label: 'The painter', pos: new THREE.Vector3(-1.4, 1.7, 0.9), look: new THREE.Vector3(-8.2, 1.35, 0.4) },
   artist: { label: 'The artist', pos: new THREE.Vector3(2.4, 1.7, -1.6), look: new THREE.Vector3(7.4, 1.15, -5.0) },
@@ -812,7 +823,7 @@ let wallGlowRef: THREE.Light | null = null;
 let lighter: { flame: THREE.Mesh; light: THREE.PointLight; on: boolean; obj: THREE.Object3D } | null = null;
 let hqData: (HQData & { reads: Read[]; merch: Merch[] }) | null = null;
 let menuHover = -1;
-const MENU_TOP = 92, MENU_ROW = 60;
+const MENU_TOP = 88, MENU_ROW = 52;
 function drawMenu() {
   const g = menuCanvas.getContext('2d')!;
   g.fillStyle = '#020a05';
@@ -2043,6 +2054,7 @@ function heroInspect(it: Item) {
 async function build() {
   const batch1 = loadBatch(PROPS_1); // furniture and hero props: fetched in parallel behind the entry screen
   buildShell();
+  cutCaps = building({ scene, pbr, floor, floorMat, RX, RZ, H }).caps;
   await batch1;
   const startIdx = scene.children.length;
   // screen wall over the desk (built full size, then scaled with the room as one piece)
@@ -2408,6 +2420,44 @@ async function build() {
 
   await clutter();
 
+  // ======== v2 building: dress the loft, the space under the stair and the pit ========
+  {
+    const w = (x: number) => x / S; // world metres -> the old layout coords the shrink expects
+    const LY = 2.6;
+    // the loft: a mattress on pallets, a TV on a crate with the console, boxes of records
+    const mattress = new THREE.Group();
+    mattress.add(mk(rbox(1.9, 0.16, 0.92), new THREE.MeshStandardMaterial({ color: '#b9b3a3', roughness: 0.95 }), 0, 0.21, 0));
+    mattress.add(mk(rbox(1.92, 0.13, 1.0), new THREE.MeshStandardMaterial({ color: '#8a6b45', roughness: 0.95 }), 0, 0.065, 0));
+    const blanket = mk(rbox(1.2, 0.05, 0.96), new THREE.MeshStandardMaterial({ map: rugTexture('kilim'), roughness: 0.95 }), 0.3, 0.31, 0.02);
+    blanket.rotation.y = 0.08;
+    mattress.add(blanket);
+    mattress.add(mk(rbox(0.5, 0.12, 0.34), new THREE.MeshStandardMaterial({ color: '#d8d2c2', roughness: 0.95 }), -0.68, 0.34, 0));
+    mattress.position.set(w(-1.3), LY, w(4.25));
+    scene.add(mattress);
+    await prop('plastic_crate_01', w(1.7), LY, w(4.35), Math.PI);
+    await prop('Television_01', w(1.7), LY + 0.33, w(4.35), Math.PI, 0.9);
+    await prop('gaming_console', w(1.2), LY, w(4.1), 2.6);
+    await prop('gamepad', w(0.8), LY, w(3.7), 0.9);
+    await prop('cardboard_box_01', w(2.25), LY, w(4.45), 0.3);
+    await prop('wooden_crate_01', w(-2.1), LY, w(3.45), 0.1);
+    await prop('cassette_player', w(-2.1), LY + 0.35, w(3.45), 1.2);
+    // posters on the south wall over the loft
+    for (const [x, y, i, rz] of [[-0.4, 3.65, 4, 0.03], [0.55, 3.55, 1, -0.05], [2.0, 3.7, 0, 0.02]] as [number, number, number, number][]) {
+      const pp = plane(0.62, 0.86, decal(`poster_${i}`, { side: THREE.FrontSide, alphaTest: 0.3 }), w(x), y, w(RZ - 0.02), Math.PI);
+      pp.rotation.z = rz;
+    }
+    // under the stair: boxes, a bike tyre, a drum of rags
+    await prop('cardboard_box_01', w(-4.7), 0, w(4.3), 0.2);
+    await prop('cardboard_box_01', w(-4.7), 0.42, w(4.3), -0.3, 0.85);
+    await prop('cardboard_box_01', w(-4.05), 0, w(4.4), 0.6, 0.9);
+    await prop('old_tyre', w(-3.4), 0, w(4.35), 0.4, 0.8);
+    // the pit: a field crate, a rug under the table, cable spools and paper on the floor
+    await prop('old_military_crate', w(2.2), 0, w(-3.3), 0.15);
+    rug(1.4, -3.7, 3.2, 2.0, 0.02, 'persian');
+    papers(w(1.8), 0.005, w(-1.8), 6, 0.5);
+    await prop('metal_trash_can', w(-1.25), 0, w(-1.45), 0.4);
+  }
+
   // pull everything in, then the screen wall shrinks as one piece
   const shrink = (o: THREE.Object3D) => {
     if (o.userData.noShrink) return;
@@ -2424,6 +2474,8 @@ async function build() {
   };
   scene.children.slice(startIdx).forEach(shrink);
   wallG.scale.setScalar(S);
+  scene.updateMatrixWorld(true);
+  sinkPit(scene.children.slice(startIdx));
   scene.updateMatrixWorld(true);
   for (const it of items) new THREE.Box3().setFromObject(it.obj).getCenter(it.at);
   // the rim, for the hoop game's parabola
@@ -2505,9 +2557,12 @@ async function grimeClutter() {
 }
 
 async function lateClutter() {
+  const lateStart = scene.children.length;
   const grimeDone = loadBatch([GRIME]).then(grimeClutter);
   await loadBatch(PROPS_2);
   await grimeDone;
+  scene.updateMatrixWorld(true);
+  sinkPit(scene.children.slice(lateStart));
   const lt = scene.getObjectByName('lighter');
   if (lt) {
     const b = new THREE.Box3().setFromObject(lt);
@@ -2619,7 +2674,8 @@ function showTag(it: Item | null, open = false) {
 // [Go to ...] labels hanging in the room where each place is, like a game's waypoint
 const arrows: THREE.Mesh[] = [];
 const ANCHOR: Record<string, THREE.Vector3> = {
-  overview: new THREE.Vector3(0.6, 2.6, 3.4),
+  map: new THREE.Vector3(0.9, 4.6, 0),
+  overview: new THREE.Vector3(0.6, 3.95, 5.4),
   desk: new THREE.Vector3(0.9, 2.15, -3.2),
   scholar: new THREE.Vector3(-6.2, 2.9, -4.6),
   painter: new THREE.Vector3(-6.4, 2.6, 2.4),
@@ -2729,7 +2785,7 @@ function updateNav() {
   // B: a [Go to] label over every other place
   arrows.forEach((m) => {
     const id = m.userData.go as FocusId;
-    m.visible = ui === 'b' && id !== here;
+    m.visible = ui === 'b' && id !== here && id !== 'map';
     m.position.copy(ANCHOR[id]);
   });
 }
@@ -3112,6 +3168,11 @@ function frame() {
   eul.x += lookY + Math.sin(t * 0.53) * 0.004;
   camQuat.setFromEuler(eul);
   camera.position.copy(camPos).add(tmp.set(0, Math.sin(t * 1.1) * 0.006, 0));
+  // above the roof: slice the building at the cut height
+  const cut = camera.position.y > H + 0.3;
+  clipPlane.constant = cut ? CUT : 1000;
+  if (cutCaps) cutCaps.visible = cut;
+  mapFill.intensity += ((cut ? 1.6 : 0) - mapFill.intensity) * 0.08;
   camera.quaternion.copy(camQuat);
 
   // lamps
@@ -3387,14 +3448,14 @@ function startSound() {
 void audio;
 
 // ---------------- go ----------------
-camPos.copy(FOCUS.overview.pos).add(new THREE.Vector3(1.2, 0.1, 3));
-baseQuat.copy(quatFor('overview'));
+camPos.copy(FOCUS.map.pos).add(new THREE.Vector3(1.2, 2, 3));
+baseQuat.copy(quatFor('map'));
 camQuat.copy(baseQuat);
 setUI(ui);
 build()
   .then(async () => {
     const hash = location.hash.slice(1) as FocusId;
-    goTo(FOCUS[hash] ? hash : 'overview');
+    goTo(FOCUS[hash] ? hash : 'map');
     if (/[?&]ui=([abc])/.test(location.search)) setUI(location.search.match(/ui=([abc])/)![1] as UI);
     // compile every shader now, so the first move between viewpoints does not hitch
     $('load-pct').textContent = 'WARMING UP';
