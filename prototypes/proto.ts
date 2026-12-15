@@ -19,6 +19,7 @@ import { dossiers } from './dossier';
 import { sprayWall, CANS } from './spray';
 import { library, type Read } from './library';
 import { merchRack, type Merch } from './merch';
+import { hoopGame } from './hoop';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -795,6 +796,15 @@ let spray: ReturnType<typeof sprayWall> | null = null;
 let spraying = false, sprayT = 0;
 let lib: ReturnType<typeof library> | null = null;
 let rack: ReturnType<typeof merchRack> | null = null;
+let hoopG: ReturnType<typeof hoopGame> | null = null;
+let hoopObj: THREE.Object3D | null = null;
+// circuits on the breaker panel: each switch cuts one family of practicals
+const power = { lamps: true, string: true, neon: true, screens: true };
+const stringParts: { light: THREE.Light; bulb: THREE.MeshBasicMaterial; base: THREE.Color; i: number }[] = [];
+const wallGlowBase = 3.2;
+let wallGlowRef: THREE.Light | null = null;
+// the lounge lighter: hold to strike
+let lighter: { flame: THREE.Mesh; light: THREE.PointLight; on: boolean; obj: THREE.Object3D } | null = null;
 let hqData: (HQData & { reads: Read[]; merch: Merch[] }) | null = null;
 let menuHover = -1;
 const MENU_TOP = 92, MENU_ROW = 60;
@@ -1297,8 +1307,8 @@ function dumbbells(x: number, z: number) {
     scene.add(g);
   }
 }
-function scoreboard() {
-  const tex = cnv(512, 288, (c) => {
+function scoreboard(live?: THREE.Texture) {
+  const tex = live ?? cnv(512, 288, (c) => {
     c.fillStyle = '#0a0705';
     c.fillRect(0, 0, 512, 288);
     c.fillStyle = '#ff7a2f';
@@ -1481,6 +1491,7 @@ function stringLights(a: THREE.Vector3, b: THREE.Vector3, n: number, sag: number
   }
   // a warm pool under the string, not an all-round point
   const l = new THREE.SpotLight('#ffad5e', 9, 6, 1.0, 0.8, 2);
+  stringParts.push({ light: l, bulb: bulbMat, base: bulbMat.color.clone(), i: l.intensity });
   l.position.copy(curve.getPoint(0.5)).add(new THREE.Vector3(0.4 * Math.sign(-a.x || 1), -0.2, 0));
   l.target.position.copy(l.position).add(new THREE.Vector3(0.9 * Math.sign(-a.x || 1), -3, 0));
   scene.add(l, l.target);
@@ -2075,6 +2086,7 @@ async function build() {
   menuMesh = monitor(-2.4, 4.45, 1.7, 1.05, new THREE.MeshBasicMaterial({ map: menuTex, color: new THREE.Color(2.6, 2.6, 2.6), toneMapped: false }));
   drawMenu();
   const wallGlow = new THREE.RectAreaLight('#4b9560', 3.2, 8, 3);
+  wallGlowRef = wallGlow;
   wallGlow.position.set(0.9, 3.75, -ORZ + 0.3);
   wallGlow.lookAt(0.9, 3.75, 0);
   scene.add(wallGlow);
@@ -2288,7 +2300,21 @@ async function build() {
   rack.garments.forEach((x, i) => item({ id: 'merch-' + i, label: x.m.name, kind: 'THE RACK', desc: `${x.m.gsm} GSM · ${x.m.edition}. Click to pull it off the rail.`, obj: x.g, focus: 'athlete' }));
 
   // ======== THE ATHLETE (south east): hoop, heavy bag, court tape, tyre ========
+  // breaker panel switches (the panel box is part of the shell on the east wall, world z 0.6)
+  (['lamps', 'string', 'neon', 'screens'] as const).forEach((circ, i) => {
+    const g = new THREE.Group();
+    g.add(mk(new THREE.BoxGeometry(0.02, 0.07, 0.05), new THREE.MeshStandardMaterial({ color: '#2b2b2b', roughness: 0.6 }), 0, 0, 0));
+    const lever = mk(new THREE.BoxGeometry(0.03, 0.035, 0.02), new THREE.MeshStandardMaterial({ color: i === 0 ? '#a2311f' : '#d8d4ca', roughness: 0.5 }), -0.02, 0.012, 0);
+    lever.name = 'lever';
+    g.add(lever);
+    const lab = plane(0.1, 0.03, new THREE.MeshBasicMaterial({ map: cnv(256, 64, (c) => { c.fillStyle = '#e9e2cf'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#111'; c.font = 'bold 36px "Courier New", monospace'; c.fillText(circ.toUpperCase(), 10, 46); }) }), -0.011, -0.055, 0, -Math.PI / 2);
+    g.add(lab);
+    g.position.set(ORX - 0.125 / S, 1.88 - i * 0.15, 0.6 / S);
+    scene.add(g);
+    item({ id: 'breaker-' + circ, label: `Breaker: ${circ}`, kind: 'BREAKER PANEL', desc: 'Click to throw it. Each breaker cuts one circuit in the HQ.', obj: g, focus: 'athlete' });
+  });
   const hoop = await buildHoop();
+  hoopObj = hoop;
   hoop.position.set(ORX, 0, 3.7);
   scene.add(hoop);
   court(ORX, 3.7);
@@ -2300,11 +2326,11 @@ async function build() {
   ball(6.8, 4.8);
   ball(8.5, 1.6);
   dumbbells(8.55, 5.6);
-  const score = scoreboard();
-  score.position.set(ORX - 0.03, 3.6, 5.3);
+  const score = scoreboard(hoopG!.tex);
+  score.position.set(ORX - 0.03, 3.3, 1.5);
   score.rotation.y = -Math.PI / 2;
   scene.add(score);
-  item({ id: 'hoop', label: 'Hoop', kind: 'THE ATHLETE', desc: 'Shoot around between sessions. In the full build: 24 seconds on the clock, high scores by code name.', obj: hoop, focus: 'athlete', proxy: true });
+  item({ id: 'hoop', label: 'Hoop', kind: 'THE ATHLETE', desc: '24 seconds on the clock. Click the hoop when the meter on the scoreboard is in the green. Three in a row is worth three.', obj: hoop, focus: 'athlete', proxy: true });
   // steel shelving against the east wall, the boombox on its second shelf
   await gprop('steel_frame_shelves_01', ORX - 0.4, 0, 0.3, -Math.PI / 2, true);
   const boombox = await gprop('boombox', ORX - 0.4, 0.64, 0.3, -Math.PI / 2);
@@ -2355,6 +2381,16 @@ async function build() {
   wallG.scale.setScalar(S);
   scene.updateMatrixWorld(true);
   for (const it of items) new THREE.Box3().setFromObject(it.obj).getCenter(it.at);
+  // the rim, for the hoop game's parabola
+  let rimMesh: THREE.Object3D | null = null;
+  hoopObj?.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+    if (m && !Array.isArray(m) && m.name === 'rim_orange') rimMesh = o;
+  });
+  if (rimMesh) {
+    const rb = new THREE.Box3().setFromObject(rimMesh);
+    hoopG?.setRim(rb.getCenter(new THREE.Vector3()).setY(rb.max.y + 0.05));
+  } else if (hoopObj) hoopG?.setRim(new THREE.Vector3(RX - 0.9, 3.1, 3.7 * S));
   if (import.meta.env.DEV) {
     // the Poly Haven furniture should sit flush on y = 0 at real-world height
     for (const n of ['wooden_bookshelf_worn', 'metal_office_desk', 'WoodenChair_01', 'steel_frame_shelves_01', 'WoodenTable_01']) {
@@ -2427,6 +2463,19 @@ async function lateClutter() {
   const grimeDone = loadBatch([GRIME]).then(grimeClutter);
   await loadBatch(PROPS_2);
   await grimeDone;
+  const lt = scene.getObjectByName('lighter');
+  if (lt) {
+    const b = new THREE.Box3().setFromObject(lt);
+    const top = b.getCenter(new THREE.Vector3()).setY(b.max.y);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.035, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb347').multiplyScalar(4), toneMapped: false }));
+    flame.position.copy(top).add(new THREE.Vector3(0, 0.02, 0));
+    flame.visible = false;
+    const light = new THREE.PointLight('#ff9a3c', 0, 1.6, 2);
+    light.position.copy(flame.position);
+    scene.add(flame, light);
+    lighter = { flame, light, on: false, obj: lt };
+    item({ id: 'lighter', label: 'Lighter', kind: 'THE LOUNGE', desc: 'Hold to strike.', obj: lt, focus: 'overview' });
+  }
   const at = (name: string, x: number, y: number, z: number, rotY = 0) => gprop(name, x * S, y, z * S, rotY);
   await Promise.all([
     at('spray_paint_bottles', -4.4, 0.92, 3.7, 0.2), // on the tool cart
@@ -2439,6 +2488,9 @@ async function lateClutter() {
     ...shelfGroup.children.map((shelf) => gprop('book_encyclopedia_set_01', SHELF_W / 2 - 0.31, SHELF_TOPS[SET_ROW], SHELF_BACK + 0.1, 0, false, shelf)),
   ]);
 }
+
+// the hoop game's ball lives outside the room shrink, so it is made here, before build()
+hoopG = hoopGame(scene);
 
 // dust in the light
 const dustN = lowPower ? 250 : 700;
@@ -2647,7 +2699,58 @@ ORDER.forEach((id, i) => {
 document.querySelectorAll<HTMLButtonElement>('#pick button').forEach((b) => (b.onclick = () => setUI(b.dataset.ui as UI)));
 
 // ---------------- using things ----------------
+function setCircuit(c: keyof typeof power, on: boolean) {
+  power[c] = on;
+  // intensity, never visible: toggling a light's visibility makes every material recompile
+  if (c === 'string') for (const p of stringParts) {
+    p.light.intensity = on ? p.i : 0;
+    p.bulb.color.copy(p.base).multiplyScalar(on ? 1 : 0.03);
+  }
+  if (c === 'screens') {
+    for (const m of mapScreens) m.visible = on;
+    if (menuMesh) menuMesh.visible = on;
+    if (wallGlowRef) wallGlowRef.intensity = on ? wallGlowBase : 0;
+  }
+}
+// a breaker: a heavy clunk with a click on top
+function clunk() {
+  try {
+    const a = new AudioContext();
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, a.currentTime);
+    o.frequency.exponentialRampToValueAtTime(50, a.currentTime + 0.12);
+    g.gain.setValueAtTime(0.5, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.18);
+    o.connect(g).connect(a.destination);
+    o.start();
+    o.stop(a.currentTime + 0.2);
+    setTimeout(() => a.close(), 400);
+  } catch {
+    /* no audio */
+  }
+}
 function use(it: Item) {
+  if (it.id.startsWith('breaker-')) {
+    const c = it.id.slice(8) as keyof typeof power;
+    setCircuit(c, !power[c]);
+    const lever = it.obj.getObjectByName('lever');
+    if (lever) lever.position.y = power[c] ? 0.012 : -0.012;
+    clunk();
+    it.label = `Breaker: ${c} · ${power[c] ? 'ON' : 'OFF'}`;
+    if (here !== 'athlete') goTo('athlete');
+    return;
+  }
+  if (it.id === 'hoop' && hoopG) {
+    if (here !== 'athlete') goTo('athlete');
+    if (!hoopG.active) hoopG.start();
+    else {
+      // release from chest height just in front of the camera
+      const from = camera.position.clone().add(new THREE.Vector3(0, -0.35, -0.6).applyQuaternion(camera.quaternion));
+      hoopG.shoot(from);
+    }
+    return;
+  }
   if (it.id.startsWith('merch-') && rack) {
     // lift it off the rail, float it into the inspect view, Polaroids left, hangtag right
     const i = Number(it.id.slice(6));
@@ -2775,8 +2878,32 @@ const sprayHit = () => {
   ray.setFromCamera(ndc, camera);
   return ray.intersectObject(spray.mesh)[0]?.uv ?? null;
 };
+function strike() {
+  // flint wheel: a burst of clicks
+  try {
+    const a = new AudioContext();
+    const n = Math.floor(a.sampleRate * 0.09), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (i % 400 < 30 ? 1 : 0.15) * (1 - i / n);
+    const src = a.createBufferSource();
+    src.buffer = b;
+    src.connect(a.destination);
+    src.start();
+    setTimeout(() => a.close(), 300);
+  } catch {
+    /* no audio */
+  }
+}
 canvas.addEventListener('pointerdown', (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (lighter && !inspecting && !doss?.open) {
+    ray.setFromCamera(ndc, camera);
+    if (ray.intersectObject(lighter.obj, true).length) {
+      lighter.on = true;
+      strike();
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+  }
   const uv = sprayHit();
   if (uv) {
     // painting, not looking around
@@ -2814,6 +2941,10 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   canvas.style.cursor = '';
+  if (lighter?.on) {
+    lighter.on = false;
+    return;
+  }
   if (spraying) {
     spraying = false;
     spray!.stop();
@@ -2945,6 +3076,7 @@ function frame() {
       const n = Math.sin(t * 23) * Math.sin(t * 7.3) * Math.sin(t * 1.7);
       k = n > 0.55 ? 0.08 : n > 0.4 ? 0.6 : 1;
     }
+    if (!power.lamps) k = 0;
     l.light.intensity = l.base * k;
     l.bulb.color.setRGB(4 * k, 3.3 * k, 2.4 * k);
     // the light beam fades out when you stand inside it
@@ -2955,6 +3087,12 @@ function frame() {
   stWall?.tick();
   spray?.tick(dt);
   rack?.tick(dt);
+  hoopG?.tick(dt, t);
+  if (lighter) {
+    lighter.flame.visible = lighter.on;
+    lighter.light.intensity = lighter.on ? 0.35 + Math.sin(t * 37) * 0.06 + Math.sin(t * 11) * 0.05 : 0;
+    if (lighter.on) lighter.flame.scale.set(1, 1 + Math.sin(t * 29) * 0.12, 1);
+  }
   rack?.hover(hovered?.id.startsWith('merch-') ? Number(hovered.id.slice(6)) : -1);
   lib?.hover(hovered?.id.startsWith('read-') ? lib.books.find((b) => b.mesh === hovered!.obj)?.read ?? null : null, dt);
   // holding still keeps the can going: stamp in place so drips can build
@@ -3116,8 +3254,9 @@ function frame() {
   if (neon) {
     // the word buzzes and drops out now and then, the S holds
     const drop = Math.sin(t * 0.9) > 0.985 || (Math.sin(t * 13.1) > 0.97 && Math.sin(t * 0.37) > 0.6);
-    neon.word.opacity = drop ? 0.15 : 1;
-    neon.light.intensity = 6 + Math.sin(t * 50) * 0.25 - (drop ? 1.5 : 0);
+    neon.word.opacity = !power.neon ? 0 : drop ? 0.15 : 1;
+    neon.light.intensity = power.neon ? 6 + Math.sin(t * 50) * 0.25 - (drop ? 1.5 : 0) : 0;
+    neon.mat.visible = power.neon;
   }
   if (started) fade = Math.min(1, fade + dt * 0.6);
   film.uniforms.fade.value = fade;
@@ -3241,4 +3380,4 @@ function jump(id: FocusId) {
   baseQuat.copy(quatFor(id));
   updateNav();
 }
-(window as unknown as { hqp: unknown }).hqp = { paint: (pts: [number, number][]) => { for (const [u, v] of pts) spray?.spray(new THREE.Vector2(u, v), 0.05); spray?.stop(); }, station: (id: string) => stWall?.open(id), artist: (id: string) => doss?.artist(id), venue: (id: string) => doss?.venue(id), goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS } : {}) };
+(window as unknown as { hqp: unknown }).hqp = { lighter: (on: boolean) => lighter && (lighter.on = on), paint: (pts: [number, number][]) => { for (const [u, v] of pts) spray?.spray(new THREE.Vector2(u, v), 0.05); spray?.stop(); }, station: (id: string) => stWall?.open(id), artist: (id: string) => doss?.artist(id), venue: (id: string) => doss?.venue(id), goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS, camera } : {}) };
