@@ -22,6 +22,7 @@ import { merchRack, type Merch } from './merch';
 import { posterTexture, scrapTexture, curledPlane, pasteMat, flatPlane, tapeMat, tagTexture, wearCanvas, type WallMap, type TagStyle } from './distress';
 import { hoopGame } from './hoop';
 import { building, relayout, CUT } from './building';
+import { archivePiece, SPOTS, type Archive } from './archive';
 
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -286,6 +287,9 @@ async function gprop(name: string, x: number, y: number, z: number, rotY = 0, ca
 
 // ---------------- the room ----------------
 // the room was laid out at 18 x 14 m; S pulls every position in so it feels like basement.studio, close and full
+// 2026-12-15 Brahima: start as a warehouse studio we just moved into, then fill it with our own things.
+// ?full brings back the old fully dressed room.
+const FULL = new URLSearchParams(location.search).has('full');
 const S = 0.78; // 2026-12-15: ~14 x 11 m, so every zone gets clearance (was 0.68)
 const ORX = 9, ORZ = 7;
 const RX = ORX * S, RZ = ORZ * S, H = 5.4; // half width, half depth, height
@@ -309,7 +313,7 @@ const plane = (w: number, h: number, mat: THREE.Material, x: number, y: number, 
 const floorMat = pbr('concrete_floor_worn_001', 6, 5, { metalness: 0, roughness: 1, color: '#9a9389' });
 const brick = pbr('red_brick_03', 6, 2.6, { metalness: 0 });
 const brickSide = pbr('red_brick_03', 5, 2.6, { metalness: 0 });
-const roof = pbr('corrugated_iron_02', 8, 6, { color: '#55504a' });
+const roof = pbr('roof_planks', 9, 8, { color: '#9a8a76' }); // mill-building plank deck, like the Northeast Minneapolis arts warehouses
 const rust = pbr('rusty_metal_02', 1, 3);
 const plaster = pbr('plastered_wall_04', 2, 1, { metalness: 0, color: '#3a3a36' });
 
@@ -373,41 +377,27 @@ function buildShell() {
 const darkSteel = pbr('rusty_metal_02', 1, 3, { color: '#4a4440', roughness: 0.8 });
 const galv = new THREE.MeshStandardMaterial({ color: '#7d8287', metalness: 0.8, roughness: 0.5 });
 const conduitMat = new THREE.MeshStandardMaterial({ color: '#8c8f92', metalness: 0.75, roughness: 0.45 });
-const dadoMat = pbr('peeling_painted_wall', 5, 0.8, { metalness: 0, roughness: 1, color: '#b9b9b0' }); // real peeling paint (Poly Haven)
+const dadoMat = pbr('whitewashed_brick', 10, 0.9, { metalness: 0, roughness: 1, color: '#d6d0c4' }); // whitewashed lower brick, the way artist studios paint them
 // poured concrete dado, 1.2 m, on the three walls
 box(RX * 2, 1.2, 0.08, dadoMat, 0, 0.6, -RZ + 0.04, false);
 box(0.08, 1.2, RZ * 2 + 6, dadoMat, -RX + 0.04, 0.6, 1, false);
 box(0.08, 1.2, RZ * 2 + 6, dadoMat, RX - 0.04, 0.6, 1, false);
 for (const x of [-RX + 0.1, RX - 0.1]) box(0.06, 1.2, 0.06, galv, x, 0.6, -RZ + 0.1, false); // corner guards
-// steel I-beam columns with bolted base plates
+// heavy timber mill construction: square posts with cast-iron caps, timber girders, joists under a plank deck
+const timberPost = pbr('rough_wood', 1, 5, { metalness: 0, color: '#d2b08a' });
+const timberLong = pbr('rough_wood', 9, 1, { metalness: 0, color: '#c4a27c' });
+const castIron = new THREE.MeshStandardMaterial({ color: '#1d1c1a', roughness: 0.55, metalness: 0.6 });
 const iBeam = (x: number, z: number) => {
-  box(0.2, H, 0.018, darkSteel, x, H / 2, z - 0.1);
-  box(0.2, H, 0.018, darkSteel, x, H / 2, z + 0.1);
-  box(0.014, H, 0.2, darkSteel, x, H / 2, z);
-  box(0.42, 0.025, 0.42, darkSteel, x, 0.012, z);
-  for (const [bx, bz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 6), galv);
-    b.position.set(x + bx, 0.035, z + bz);
-    scene.add(b);
-  }
-  box(0.36, 0.02, 0.36, darkSteel, x, H - 0.92, z); // cap plate under the joist
+  box(0.32, H - 0.64, 0.32, timberPost, x, (H - 0.64) / 2, z);
+  box(0.42, 0.14, 0.42, castIron, x, H - 0.71, z); // pintle cap
+  box(0.36, 0.05, 0.36, castIron, x, 0.025, z); // base shoe
+  box(0.34, 0.1, 0.9, timberPost, x, H - 0.69, z); // bolster under the girder
 };
 for (const x of [-4.5 * S, 4.5 * S]) iBeam(x, -1.5 * S);
-// open-web bar joists: top + bottom chords and a zigzag web
-for (const z of [-5.2, -1.5, 2.2]) {
-  const zz = z * S;
-  box(RX * 2, 0.06, 0.12, darkSteel, 0, H - 0.12, zz);
-  box(RX * 2, 0.06, 0.12, darkSteel, 0, H - 0.9, zz);
-  const n = Math.round((RX * 2) / 0.7);
-  for (let i = 0; i < n; i++) {
-    const x0 = -RX + i * 0.7, up = i % 2 === 0;
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.03, 6), darkSteel);
-    rod.position.set(x0 + 0.35, H - 0.51, zz);
-    rod.rotation.z = up ? -0.73 : 0.73;
-    scene.add(rod);
-  }
-}
-for (const x of [-6, -2, 2, 6]) box(0.08, 0.14, RZ * 2 + 6, darkSteel, x * S, H - 0.2, 1, false); // purlins under the deck
+// the south girder line spans wall to wall: posts there would stand in the lane and the painter's view
+// girders on the post lines, joists across them every 0.8 m
+for (const z of [-5.2, -1.5, 2.2]) box(RX * 2, 0.42, 0.3, timberLong, 0, H - 0.43, z * S);
+for (let x = -RX + 0.4; x < RX; x += 0.8) box(0.09, 0.22, RZ * 2 + 6, timberLong, x, H - 0.11, 1, false);
 // galvanised round duct with seams, hung from the joists
 {
   const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, RX * 2, 28, 1, true), galv);
@@ -547,7 +537,7 @@ for (const x of [-6, -2, 2, 6]) box(0.08, 0.14, RZ * 2 + 6, darkSteel, x * S, H 
     new THREE.ShaderMaterial({
       fog: false,
       toneMapped: true,
-      uniforms: { sky: { value: sky }, size: { value: new THREE.Vector2(ww, wh) } },
+      uniforms: { sky: { value: sky }, size: { value: new THREE.Vector2(ww, wh) }, off: { value: 0 } },
       vertexShader: `varying vec3 vLocal, vView; varying vec2 vUv;
         void main(){
           vUv = uv; vLocal = position;
@@ -555,12 +545,12 @@ for (const x of [-6, -2, 2, 6]) box(0.08, 0.14, RZ * 2 + 6, darkSteel, x * S, H 
           vView = position - camLocal;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
         }`,
-      fragmentShader: `uniform sampler2D sky; uniform vec2 size; varying vec3 vLocal, vView; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D sky; uniform vec2 size; uniform float off; varying vec3 vLocal, vView; varying vec2 vUv;
         void main(){
           vec3 d = normalize(vView);
           vec2 hit = vLocal.xy + d.xy * (6. / max(-d.z, .05));   // backdrop 6 m behind the glass
           // the windows sit 3 m above eye level, so the horizon is pulled down: from the floor you see the tower tops
-          vec2 uv = hit / vec2(size.x * 3., 8.) + vec2(.5, .1);
+          vec2 uv = hit / vec2(size.x * 3., 8.) + vec2(.5, .1 + off);
           vec3 col = texture2D(sky, uv).rgb * 1.1;
           gl_FragColor = vec4(col, 1.);
           #include <tonemapping_fragment>
@@ -597,6 +587,50 @@ for (const x of [-6, -2, 2, 6]) box(0.08, 0.14, RZ * 2 + 6, darkSteel, x * S, H 
   spill.position.set(RX + 0.5, 5.0, 0.2);
   spill.target.position.set(RX - 3.5, 0, 0.6);
   scene.add(spill, spill.target);
+
+  // tall multi-pane factory windows down the west wall, the bay rhythm of a Northeast Minneapolis mill building:
+  // segmental brick arch, concrete sill, deep brick reveals, a hopper sash that's propped open
+  const revealMat = pbr('red_brick_03', 0.35, 2.2, { metalness: 0 });
+  const archMat = pbr('red_brick_03', 1.2, 0.3, { metalness: 0, color: '#8a6a5a' });
+  const sash = new THREE.MeshStandardMaterial({ color: '#1f2622', roughness: 0.7, metalness: 0.3 });
+  const sillMat = new THREE.MeshStandardMaterial({ color: '#8d877c', roughness: 0.95 });
+  const tw = 1.45, th = 2.7, y0 = 1.3, yc = y0 + th / 2, X = -RX;
+  for (const z of [-3.0, 0.3, 3.6]) {
+    const m = (win.material as THREE.ShaderMaterial).clone();
+    m.uniforms.sky.value = sky;
+    m.uniforms.size.value = new THREE.Vector2(tw, th);
+    m.uniforms.off.value = 0.12;
+    const wnd = new THREE.Mesh(new THREE.PlaneGeometry(tw, th), m);
+    wnd.rotation.y = Math.PI / 2;
+    wnd.position.set(X + 0.015, yc, z);
+    scene.add(wnd);
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(tw, th), pane.material);
+    gl.rotation.y = Math.PI / 2;
+    gl.position.set(X + 0.03, yc, z);
+    scene.add(gl);
+    // sash grid: 4 x 6 panes
+    for (let i = 0; i <= 4; i++) box(0.04, th, 0.035, sash, X + 0.04, yc, z - tw / 2 + (i * tw) / 4, false);
+    for (let j = 0; j <= 6; j++) box(0.04, 0.035, tw, sash, X + 0.04, y0 + (j * th) / 6, z, false);
+    // a hopper pane tipped in at the top
+    const hop = new THREE.Group();
+    hop.position.set(X + 0.05, y0 + th * (5 / 6), z);
+    hop.rotation.z = -0.35;
+    const hp = new THREE.Mesh(new THREE.BoxGeometry(0.03, th / 6, tw - 0.06), sash);
+    hp.position.y = th / 12;
+    hop.add(hp);
+    scene.add(hop);
+    // reveals: the wall is 0.3 m of brick, so the window sits back in a deep opening
+    box(0.3, th + 0.1, 0.12, revealMat, X + 0.15, yc, z - tw / 2 - 0.06);
+    box(0.3, th + 0.1, 0.12, revealMat, X + 0.15, yc, z + tw / 2 + 0.06);
+    box(0.34, 0.07, tw + 0.3, sillMat, X + 0.17, y0 - 0.035, z);
+    const arch = box(0.3, 0.26, tw + 0.3, archMat, X + 0.15, y0 + th + 0.13, z);
+    arch.castShadow = false;
+    // cold street light through the glass
+    const sl = new THREE.SpotLight('#8fa2c4', 4, 8, 0.55, 0.9, 2);
+    sl.position.set(X - 1.5, 3.4, z);
+    sl.target.position.set(X + 3.5, 0, z + 0.4);
+    scene.add(sl, sl.target);
+  }
 }
 // floor: expansion joints, hairline cracks, dirt along every wall and column base
 {
@@ -1565,21 +1599,21 @@ function markFound(it: Item) {
 async function clutter() {
   // rugs (old room coordinates: everything is pulled in after)
   await gprop('rug_persian', 0.9, 0.003, 2.4, -0.04); // simulated rug, 3 mm off the slab
-  rug(-6.3, -4.6, 2.5, 1.8, -0.08, 'kilim');
-  rug(5.8, -4.9, 2.0, 2.0, 0, 'round');
+  if (FULL) rug(-6.3, -4.6, 2.5, 1.8, -0.08, 'kilim');
+  if (FULL) rug(5.8, -4.9, 2.0, 2.0, 0, 'round');
   // the sofa facing the screens, a low wooden table in front of it (top at 0.55 m)
   await prop('sofa_03', 0.9, 0, 3.7, Math.PI);
   await gprop('WoodenTable_01', 0.9, 0, 1.75, 0.08);
   mug(0.75, 0.55, 1.7, '#4b9560');
   can(1.15, 0.55, 1.85, '#b0b6bb');
-  can(1.6, 0, 2.6, '#c4452f', true);
-  papers(1.0, 0.55, 1.72, 3, 0.25);
+  if (FULL) can(1.6, 0, 2.6, '#c4452f', true);
+  if (FULL) papers(1.0, 0.55, 1.72, 3, 0.25);
   // paper on the war table and around it
   papers(0.9, 0.795, -3.55, 5, 0.6);
-  papers(1.2, 0, -2.6, 7, 1.6);
+  if (FULL) papers(1.2, 0, -2.6, 7, 1.6);
   mug(0.35, 0.79, -3.35);
   await prop('metal_trash_can', 2.3, 0, -6.4, 0.4);
-  crumples(2.4, -5.7, 6);
+  if (FULL) crumples(2.4, -5.7, 6);
   cable([[1.4, -3.9], [2.0, -4.6], [2.6, -5.9], [3.0, -6.8]]);
   // BNC and power bundle: from under the monitor wall, down the brick, across the floor, up the back of the war table
   for (const [dx, col] of [[0, '#0d0d0d'], [0.05, '#2b2b2b'], [0.1, '#0d0d0d'], [0.15, '#3a3a3a']] as const) {
@@ -1589,18 +1623,18 @@ async function clutter() {
   cable([[0.4, -3.9], [-0.6, -4.8], [-1.2, -6.85]]);
   // scholar: notes everywhere
   papers(-5.9, 0.795, -5.4, 4, 0.5);
-  papers(-6.0, 0, -4.2, 9, 1.8);
-  papers(-7.4, 0, -2.0, 3, 0.6);
+  if (FULL) papers(-6.0, 0, -4.2, 9, 1.8);
+  if (FULL) papers(-7.4, 0, -2.0, 3, 0.6);
   mug(-6.3, 0.79, -5.15, '#2b2b2b');
   stringLights(new THREE.Vector3(-ORX + 0.05, 3.3, -6.8), new THREE.Vector3(-ORX + 0.05, 3.3, -1.0), 14, 0.35);
   // painter: sketches on the floor
-  papers(-4.8, 0, 1.4, 6, 1.4);
-  stringLights(new THREE.Vector3(-ORX + 0.05, 3.5, -0.4), new THREE.Vector3(-ORX + 0.05, 3.5, 4.6), 14, 0.4);
+  if (FULL) papers(-4.8, 0, 1.4, 6, 1.4);
+  if (FULL) stringLights(new THREE.Vector3(-ORX + 0.05, 3.5, -0.4), new THREE.Vector3(-ORX + 0.05, 3.5, 4.6), 14, 0.4);
   // artist: lyric sheets, cans, cables to the desk
   papers(5.7, 0.795, -5.75, 3, 0.4);
-  papers(5.3, 0, -4.2, 4, 1.0);
-  can(6.6, 0.79, -5.75, '#1a1a1a');
-  can(6.75, 0.79, -5.6, '#c9a227');
+  if (FULL) papers(5.3, 0, -4.2, 4, 1.0);
+  if (FULL) can(6.6, 0.79, -5.75, '#1a1a1a');
+  if (FULL) can(6.75, 0.79, -5.6, '#c9a227');
   cable([[5.2, -4.4], [5.4, -5.2], [5.9, -6.4]]);
   cable([[7.9, -2.4], [7.2, -3.6], [6.6, -6.2]]);
   floorLamp(4.4, -6.2);
@@ -1618,10 +1652,10 @@ async function clutter() {
   bench.add(towel);
   bench.position.set(8.269, 0, 0.256);
   bench.rotation.y = Math.PI / 2;
-  scene.add(bench);
-  can(6.6, 0, 1.0, '#e8e4da');
-  can(7.8, 0, 5.8, '#4b9560');
-  papers(4.8, 0, 5.4, 2, 0.6);
+  if (FULL) scene.add(bench);
+  if (FULL) can(6.6, 0, 1.0, '#e8e4da');
+  if (FULL) can(7.8, 0, 5.8, '#4b9560');
+  if (FULL) papers(4.8, 0, 5.4, 2, 0.6);
   // secrets
   const tape = new THREE.Group();
   tape.add(mk(rbox(0.1, 0.015, 0.064), new THREE.MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.4 }), 0, 0.008, 0));
@@ -2169,7 +2203,7 @@ async function build() {
   // Re-adding the group moves it after startIdx, so the shrink below pulls the shelves in with the room.
   scene.add(shelfGroup);
   await bookshelf(-ORX + 0.46, -5.9, Math.PI / 2);
-  await bookshelf(-ORX + 0.46, -3.85, Math.PI / 2);
+  if (FULL) await bookshelf(-ORX + 0.46, -3.85, Math.PI / 2);
   await bookshelf(-7.0, -ORZ + 0.46, 0, { rows: [4, 5], width: 0.32 }); // faces the scholar's view: the titled reads live here
   {
     // a brass picture light over the reading list
@@ -2272,6 +2306,8 @@ async function build() {
   });
   // step 5: the poster run is wheat paste on brick. Older posters show as scraps under the new ones,
   // edges are torn, a corner lifts, tape holds what the paste didn't, and tags go over everything.
+  const leaning = new THREE.Group();
+  if (FULL) {
   const WW = RZ * 2 + 6; // west wall plane width, see buildShell
   const westBrick: WallMap = { ao: brickSide.aoMap!, ax: 0, az: -1 / WW, c: 1 / WW + 0.5, rep: [5, 2.6], h: H };
   const northBrick: WallMap = { ao: brick.aoMap!, ax: 1 / (RX * 2), az: 0, c: 0.5, rep: [6, 2.6], h: H };
@@ -2323,18 +2359,18 @@ async function build() {
     ['w', 'sticker', 0.35, 1.95, 0.15], ['w', 'sticker', 2.45, 2.7, 0.14], ['w', 'sticker', 3.95, 1.8, 0.15], ['w', 'sticker', -1.05, 1.75, 0.14], ['w', 'sticker', 1.25, 2.35, 0.13],
     ['n', 'throwup', -4.0, 0.7, 1.7], ['n', 'hand', -8.3, 2.7, 1.2], ['n', 'stencil', 4.6, 0.55, 1.2], ['n', 'hand', 8.2, 2.1, 1.3], ['n', 'hand', -2.7, 4.6, 1.3], ['n', 'throwup', 3.3, 4.75, 1.6], ['n', 'sticker', -5.6, 1.45, 0.15],
   ] as ['w' | 'n', TagStyle, number, number, number][]).forEach(([wl, st, a, y, w], k) => tagAt(wl, st, a, y, w, k));
-  const leaning = new THREE.Group();
   scene.add(leaning);
   [[0.1, 1.0, 1.3, 11], [0.95, 0.8, 1.0, 12], [2.0, 1.2, 1.5, 13], [3.1, 0.7, 0.9, 14], [3.7, 0.9, 1.15, 15]].forEach(([z, w, h, seed]) => leaning.attach(canvasPiece(-ORX + 0.3, z, w, h, seed)));
+  }
   const easel = await gprop('easel', -6.1, 0, 2.2, 2.0, true);
   paintOnCanvas(easel, 3);
   // simulated canvas drop cloth: lifted 3 mm so its flat underside never fights the slab
   await gprop('drop_cloth', -6.2, 0.003, 2.4, 0.3);
-  for (const [x, z, s] of [[-4.3, 1.0, 1.1], [-3.6, 3.2, 0.8], [-7.6, 4.8, 0.9]] as const) plane(1.4 * s, 1.4 * s, new THREE.MeshStandardMaterial({ map: splatterTexture(false), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }), x, 0.005, z, x, -Math.PI / 2);
-  for (const [x, z, c] of [[-5.3, 3.3, '#c4452f'], [-5.0, 3.6, '#e8d9b0'], [-7.3, 1.1, '#3b6ea8']] as const) paintBucket(x, z, c);
+  if (FULL) for (const [x, z, s] of [[-4.3, 1.0, 1.1], [-3.6, 3.2, 0.8], [-7.6, 4.8, 0.9]] as const) plane(1.4 * s, 1.4 * s, new THREE.MeshStandardMaterial({ map: splatterTexture(false), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }), x, 0.005, z, x, -Math.PI / 2);
+  if (FULL) for (const [x, z, c] of [[-5.3, 3.3, '#c4452f'], [-5.0, 3.6, '#e8d9b0'], [-7.3, 1.1, '#3b6ea8']] as const) paintBucket(x, z, c);
   await prop('tool_cart', -4.4, 0, 3.7, 0.6);
   item({ id: 'easel', label: 'On the easel', kind: 'THE PAINTER', desc: 'Whatever is in progress this week. In the full build it shows the newest piece from Darkroom or the next Shop drop.', obj: easel, focus: 'painter', proxy: true });
-  item({ id: 'canvases', label: 'Finished canvases', kind: 'THE PAINTER', desc: 'Pieces waiting to ship. Each one links to its edition in the Shop.', link: 'https://sanktuary.studio', obj: leaning, focus: 'painter' });
+  if (FULL) item({ id: 'canvases', label: 'Finished canvases', kind: 'THE PAINTER', desc: 'Pieces waiting to ship. Each one links to its edition in the Shop.', link: 'https://sanktuary.studio', obj: leaning, focus: 'painter' });
 
   // ======== THE ARTIST (north east): booth, monitors, the footage wall, neon ========
   await gprop('metal_office_desk', 5.9, 0, -6.05, Math.PI, true);
@@ -2348,7 +2384,7 @@ async function build() {
   scene.add(phones);
   const mic = await micStand(5.2, -4.4, -0.5);
   await prop('metal_stool_01', 5.9, 0, -5.25);
-  foamPanels(5.4, 8.0, 1.2, 2.9, -ORZ + 0.05);
+  if (FULL) foamPanels(5.4, 8.0, 1.2, 2.9, -ORZ + 0.05);
   const crates = await gprop('wooden_crate_01', 8.2, 0, -6.3, 0.2);
   await prop('cardboard_box_01', 8.25, 0.35, -6.3, -0.2); // on the crate lid (the crate is 0.35 m tall)
   await prop('cardboard_box_01', 7.4, 0, -6.45, 0.3);
@@ -2411,8 +2447,8 @@ async function build() {
   scene.add(score);
   item({ id: 'hoop', label: 'Hoop', kind: 'THE ATHLETE', desc: '24 seconds on the clock. Click the hoop when the meter on the scoreboard is in the green. Three in a row is worth three.', obj: hoop, focus: 'athlete', proxy: true });
   // steel shelving against the east wall, the boombox on its second shelf
-  await gprop('steel_frame_shelves_01', 6.923, 0, ORZ - 0.32 / S, Math.PI, true);
-  const boombox = await gprop('boombox', 6.923, 0.64, ORZ - 0.32 / S, Math.PI);
+  await gprop('steel_frame_shelves_01', 8.25, 0, ORZ - 0.32 / S, Math.PI, true);
+  const boombox = await gprop('boombox', 8.25, 0.64, ORZ - 0.32 / S, Math.PI);
   item({ id: 'boombox', label: 'Boombox', kind: 'THE ATHLETE', desc: 'Court music. In the full build it plays the Renaissance Radio station picked by whoever holds the high score.', obj: boombox, focus: 'athlete', proxy: true });
   item({ id: 'bag', label: 'Heavy bag', kind: 'THE ATHLETE', desc: 'Hit it. Every session logged counts toward the weekly board.', obj: bag, focus: 'athlete', proxy: true });
   item({ id: 'score', label: 'High scores', kind: 'THE ATHLETE', desc: 'Top shooters this week, by code name. Resets Sunday night.', obj: score, focus: 'athlete' });
@@ -2464,7 +2500,7 @@ async function build() {
     await prop('wooden_crate_01', w(-2.1), LY, w(3.45), 0.1);
     await prop('cassette_player', w(-2.1), LY + 0.35, w(3.45), 1.2);
     // posters on the south wall over the loft
-    for (const [x, y, i, rz] of [[-0.4, 3.65, 4, 0.03], [0.55, 3.55, 1, -0.05], [2.0, 3.7, 0, 0.02]] as [number, number, number, number][]) {
+    if (FULL) for (const [x, y, i, rz] of [[-0.4, 3.65, 4, 0.03], [0.55, 3.55, 1, -0.05], [2.0, 3.7, 0, 0.02]] as [number, number, number, number][]) {
       const pp = plane(0.62, 0.86, decal(`poster_${i}`, { side: THREE.FrontSide, alphaTest: 0.3 }), w(x), y, w(RZ - 0.02), Math.PI);
       pp.rotation.z = rz;
     }
@@ -2475,7 +2511,7 @@ async function build() {
     await prop('old_tyre', w(-3.4), 0, w(4.35), 0.4, 0.8);
     // the pit: a field crate, a rug under the table, cable spools and paper on the floor
     await prop('old_military_crate', w(2.6), 0, w(-3.9), 0.15);
-    papers(w(1.6), 0.005, w(-2.0), 5, 0.6);
+    if (FULL) papers(w(1.6), 0.005, w(-2.0), 5, 0.6);
     await prop('metal_trash_can', w(-3.15), 0, w(-1.5), 0.4); // beside the west column
   }
 
@@ -2582,9 +2618,6 @@ async function lateClutter() {
   const grimeDone = loadBatch([GRIME]).then(grimeClutter);
   await loadBatch(PROPS_2);
   await grimeDone;
-  scene.updateMatrixWorld(true);
-  relayout(scene.children.slice(lateStart), [-1.1, 2.7, 1.0, 3.6], 0, -2.5);
-  lofi(scene);
   const lt = scene.getObjectByName('lighter');
   if (lt) {
     const b = new THREE.Box3().setFromObject(lt);
@@ -2609,6 +2642,242 @@ async function lateClutter() {
     // one encyclopedia set per worn shelf, in the gap the instanced books leave on the fourth board
     ...shelfGroup.children.map((shelf) => gprop('book_encyclopedia_set_01', SHELF_W / 2 - 0.31, SHELF_TOPS[SET_ROW], SHELF_BACK + 0.1, 0, false, shelf)),
   ]);
+  scene.updateMatrixWorld(true);
+  relayout(scene.children.slice(lateStart), [-1.1, 2.7, 1.0, 3.6], 0, -2.5);
+  await lifePass();
+  lofi(scene);
+}
+
+// ---------------- life: the stuff people leave behind (2026-12-15, "no vibe, no real life") ----------------
+const tickers: ((t: number, dt: number) => void)[] = [];
+function clothTexture(kind: 'kente' | 'wax' | 'flag') {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  if (kind === 'kente') {
+    // woven strips: gold ground, green/red/black blocks, thin warp lines
+    const strip = 32;
+    for (let sx = 0; sx < 256; sx += strip) {
+      for (let y = 0; y < 256; y += 16) {
+        const k = ((sx / strip) + (y / 16)) % 4;
+        g.fillStyle = ['#c9961f', '#1f5a2c', '#9b1f1a', '#c9961f'][k];
+        g.fillRect(sx, y, strip, 16);
+        if (k === 1 || k === 2) {
+          g.fillStyle = '#111';
+          for (let i = 0; i < 4; i++) g.fillRect(sx + 4 + i * 7, y + 3, 3, 10);
+        }
+      }
+      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.fillRect(sx, 0, 2, 256);
+    }
+  } else if (kind === 'wax') {
+    // ankara-style print: indigo ground, orange and yellow concentric drops
+    g.fillStyle = '#1c2a5c';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 9; i++) {
+      const x = (i % 3) * 86 + 43 + (Math.floor(i / 3) % 2) * 20, y = Math.floor(i / 3) * 86 + 43;
+      ['#e8742a', '#f2c230', '#1c2a5c', '#e8742a', '#f4ead2'].forEach((col, r) => {
+        g.fillStyle = col;
+        g.beginPath();
+        g.ellipse(x, y, 38 - r * 7, 30 - r * 6, 0.4, 0, 6.283);
+        g.fill();
+      });
+    }
+    g.strokeStyle = '#f2c230';
+    g.lineWidth = 3;
+    for (let y = 0; y < 256; y += 43) {
+      g.beginPath();
+      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 12) * 5);
+      g.stroke();
+    }
+  } else {
+    // the red, black and green flag
+    ['#9b1f1a', '#111111', '#1f5a2c'].forEach((col, i) => {
+      g.fillStyle = col;
+      g.fillRect(0, (i * 256) / 3, 256, 256 / 3 + 1);
+    });
+  }
+  // wear: faded patches and grain so it reads as cloth, not a decal
+  for (let i = 0; i < 2500; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.08)' : 'rgba(255,240,220,.06)';
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+// a sheet that sags: a plane with a few folds baked into its vertices
+function cloth(w: number, h: number, tex: THREE.Texture, rep: number, folds = 0.03) {
+  const geo = new THREE.PlaneGeometry(w, h, 24, 24);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    p.setZ(i, Math.sin(x * 9 + y * 2) * folds + Math.sin(x * 23) * folds * 0.3 - Math.pow((y + h / 2) / h, 2) * folds);
+  }
+  geo.computeVertexNormals();
+  tex.repeat.set(rep, (rep * h) / w);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.97, side: THREE.DoubleSide }));
+  m.receiveShadow = true;
+  return m;
+}
+// hang a wall prop flat against a wall: its back on the wall, facing the room (ry = facing angle)
+async function onWall(name: string, x: number, y: number, z: number, ry: number) {
+  const h = await gprop(name, x, y, z, ry);
+  const g = h.children[0];
+  if (!g) return h;
+  const b = new THREE.Box3().setFromObject(g, true);
+  // models face +z; lay the back on the holder origin
+  g.position.set(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -b.min.z);
+  return h;
+}
+async function lifePass() {
+  const flag = clothTexture('flag'), kente = clothTexture('kente'), wax = clothTexture('wax');
+
+  // ---- the lounge: pillows, a kente throw over the sofa back, snacks, a spare chair pulled up
+  await Promise.all([
+    gprop('throw_pillows_01', 0.25, 0.43, 0.5, 0.25),
+    gprop('wicker_basket_02', 1.95, 0, 0.85, 0.6),
+    gprop('potted_plant_04', -0.55, 0, 0.75, 1.1),
+    gprop('plastic_monobloc_chair_01', 2.35, 0, -0.75, -2.1),
+    ...(FULL ? [gprop('wooden_bowl_02', 0.35, 0.55, -1.0, 0), gprop('bananas', 0.35, 0.6, -1.0, 0.8), gprop('sungka_board', 1.2, 0.55, -0.95, 0.15)] : []),
+    gprop('can_rusted', 2.45, 0, 0.35, 0.3),
+    gprop('vintage_electric_kettle', 2.5, 0.42, -0.95, 1.9), // on the spare chair
+  ]);
+  const throwCloth = cloth(1.6, 0.9, kente, 2, 0.02);
+  throwCloth.position.set(0.95, 0.86, 0.8);
+  throwCloth.rotation.set(-1.05, 0.06, 0);
+  scene.add(throwCloth);
+
+  // ---- the scholar: a big plant in the corner (framed photos, dartboard etc. wait for the crew's own things)
+  await gprop('potted_plant_02', -6.45, 0, -5.0, 0.4);
+  if (FULL) await Promise.all([
+    gprop('carved_wooden_elephant', -3.95, 0.79, -4.45, 2.4),
+    gprop('ceramic_vase_02', -5.35, 0.79, -4.35, 0),
+    gprop('standing_picture_frame_01', -4.7, 0.79, -4.55, 0.25),
+    onWall('hanging_picture_frame_01', -RX + 0.02, 1.75, -2.75, Math.PI / 2),
+    onWall('hanging_picture_frame_02', -RX + 0.02, 1.45, -2.1, Math.PI / 2),
+    onWall('carved_wooden_plate', -RX + 0.02, 2.05, -2.05, Math.PI / 2),
+    onWall('dartboard', -RX + 0.02, 1.73, -0.45, Math.PI / 2),
+  ]);
+
+  // ---- the painter: a clay pot, trash bags by the bin, a wax-print cloth pinned up as a backdrop
+  await Promise.all([
+    gprop('planter_pot_clay', -6.5, 0, 2.95, 0),
+    gprop('trashbag', -3.45, 0, -1.95, 0.9),
+    gprop('trashbag', -2.75, 0, -1.2, 2.4),
+    gprop('vintage_suitcase', 2.1, 2.6, 4.95, 0.3), // up on the loft
+    gprop('can_rusted', 1.2, 2.6, 4.7, 1.1),
+  ]);
+  if (FULL) {
+    const backdrop = cloth(2.2, 1.6, wax, 2, 0.04);
+    backdrop.position.set(-RX + 0.06, 2.0, 2.3);
+    backdrop.rotation.y = Math.PI / 2;
+    scene.add(backdrop);
+  }
+
+  // ---- the flag high on the north wall over the war table, slightly crooked
+  const fl = cloth(2.1, 1.3, flag, 1, 0.035);
+  fl.material.map!.repeat.set(1, 1);
+  fl.position.set(-1.6, 3.9, -RZ + 0.06);
+  fl.rotation.z = -0.03;
+  if (FULL) scene.add(fl);
+
+  // ---- moving day: the roll-up bay door everything came through, and the boxes nobody has opened yet
+  {
+    // ribbed steel curtain, 2.9 m x 3.2 m, scuffed paint, a tag on it from before we got here
+    const dh = 3.2;
+    const slat = pbr('corrugated_iron_02', 1, 2.4, { color: '#b3ada0', metalness: 0.3 });
+    const curtain = box(dh, 2.9, 0.04, slat, 3.95, dh / 2, RZ - 0.05);
+    curtain.rotation.z = Math.PI / 2; // ribs run across, the way the slats do
+    const bar = box(2.92, 0.08, 0.07, new THREE.MeshStandardMaterial({ color: '#3a3936', roughness: 0.5, metalness: 0.6 }), 3.95, 0.04, RZ - 0.07, false); // bottom bar
+    void bar;
+    const tagM = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshStandardMaterial({ map: tagTexture(7, 'throwup'), transparent: true, alphaTest: 0.04, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }));
+    tagM.position.set(3.85, 1.05, RZ - 0.075);
+    tagM.rotation.y = Math.PI;
+    scene.add(tagM);
+    // a caged bulkhead light over the door, the only light that end of the room had on move-in day
+    const dl = new THREE.SpotLight('#ffcf94', 14, 6, 0.9, 0.8, 2);
+    dl.position.set(3.95, dh + 0.7, RZ - 0.35);
+    dl.target.position.set(3.95, 0.6, RZ - 0.2);
+    const db = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc477').multiplyScalar(3.5), toneMapped: false }));
+    db.position.set(3.95, dh + 0.62, RZ - 0.32);
+    scene.add(dl, dl.target, db);
+    const chan = new THREE.MeshStandardMaterial({ color: '#2a2b2a', roughness: 0.6, metalness: 0.6 });
+    for (const dx of [-1.5, 1.5]) box(0.1, dh + 0.05, 0.14, chan, 3.95 + dx, (dh + 0.05) / 2, RZ - 0.07, false);
+    box(3.3, 0.45, 0.5, chan, 3.95, dh + 0.25, RZ - 0.25, false); // the coil box over the door
+    box(3.1, 0.02, 0.6, new THREE.MeshStandardMaterial({ color: '#6d685f', roughness: 1 }), 3.95, 0.01, RZ - 0.3, false); // worn apron
+    // a hand chain to raise it
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, dh - 0.9), chan);
+    chain.position.set(5.6, (dh + 0.9) / 2, RZ - 0.12);
+    scene.add(chain);
+  }
+  {
+    // stacks of moving boxes: by the door, beside the war table, in the scholar corner
+    const stacks: [number, number, number, number][] = [[3.0, 4.75, 3, 0.2], [4.6, 4.55, 2, -0.3], [-2.0, -3.6, 2, 0.5], [-5.6, -3.4, 1, 0.1], [2.2, 1.9, 1, 0.9]];
+    for (const [x, z, n, r] of stacks) {
+      let y = 0;
+      for (let i = 0; i < n; i++) {
+        const bx = await prop('cardboard_box_01', x + (i % 2) * 0.05, y, z, r + i * 0.25, i ? 0.85 : 1);
+        bx.updateMatrixWorld(true);
+        y = new THREE.Box3().setFromObject(bx).max.y;
+      }
+    }
+  }
+
+  // ---- the crew's own things (a/data/archive.json): each takes the next free spot of its kind
+  try {
+    const arc: Archive = await fetch(`${A}data/archive.json`).then((r) => r.json());
+    const focusOf = (p: THREE.Vector3): FocusId => (p.y > 2.5 && p.z > 3 ? 'overview' : p.x < -2.5 ? (p.z < -1 ? 'scholar' : 'painter') : p.x > 2.5 ? (p.z < 0 ? 'artist' : 'athlete') : 'desk');
+    for (const kind of ['posters', 'books', 'props'] as const) {
+      const list = arc[kind] ?? [];
+      await Promise.all(list.slice(0, SPOTS[kind].length).map(async (e, i) => {
+        const g = await archivePiece(kind, e, SPOTS[kind][i], `${A}archive/`);
+        if (!g) return;
+        scene.add(g);
+        item({ id: `arc-${kind}-${i}`, label: e.title, kind: { posters: 'ON THE WALL', books: 'ON THE SHELF', props: 'FROM THE ARCHIVE' }[kind], desc: [e.by, e.note].filter(Boolean).join(' · ') || 'From the archive.', link: e.link, obj: g, focus: focusOf(g.position) });
+      }));
+    }
+  } catch (e) {
+    console.warn('archive', e);
+  }
+
+  // ---- a slow ceiling fan over the lounge
+  const fan = await gprop('ceiling_fan', 0.7, 0, 0.2, 0);
+  const fb = new THREE.Box3().setFromObject(fan, true);
+  fan.position.y = H - 0.02 - (fb.max.y - fan.position.y);
+  tickers.push((t, dt) => (fan.rotation.y += dt * 1.6));
+
+  // ---- practicals in other colours, so the room isn't one warm wash
+  // wall lamps over the painter and the scholar desk
+  for (const [x, y, z, ry] of [[-RX + 0.02, 2.6, 1.95, Math.PI / 2], [-3.0, 2.3, -RZ + 0.02, 0]] as const) {
+    await onWall('industrial_wall_lamp', x, y, z, ry);
+    const l = new THREE.PointLight('#ffb66b', 2.2, 3.4, 2);
+    l.position.set(x + Math.sin(ry) * 0.35, y - 0.1, z + Math.cos(ry) * 0.35);
+    scene.add(l);
+  }
+  // a red darkroom bulb in the artist's corner
+  const red = new THREE.PointLight('#ff2a1a', 3.2, 3.6, 2);
+  red.position.set(5.9, 2.4, -4.6);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3a22').multiplyScalar(3), toneMapped: false }));
+  bulb.position.copy(red.position);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, H - 2.45), new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.8 }));
+  cord.position.set(5.9, (H + 2.45) / 2, -4.6);
+  scene.add(red, bulb, cord);
+  // signal-green LED strip under the loft edge
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.012, 0.012), new THREE.MeshBasicMaterial({ color: new THREE.Color('#4B9560').multiplyScalar(3.2), toneMapped: false }));
+  strip.position.set(0.1, 2.52, 3.02);
+  scene.add(strip);
+  for (const x of [-1.3, 1.5]) {
+    const g = new THREE.PointLight('#4B9560', 1.6, 3.2, 2);
+    g.position.set(x, 2.35, 2.9);
+    scene.add(g);
+  }
+  // TV glow on the loft that flickers like something is playing
+  const tv = new THREE.PointLight('#8fb4ff', 1.4, 3, 2);
+  tv.position.set(1.7, 3.05, 4.0);
+  scene.add(tv);
+  tickers.push((t) => (tv.intensity = 1.1 + Math.sin(t * 7.3) * 0.25 + Math.sin(t * 2.1 + Math.sin(t * 13)) * 0.3));
 }
 
 // the hoop game's ball lives outside the room shrink, so it is made here, before build()
@@ -3163,6 +3432,7 @@ function project(v: THREE.Vector3) {
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
+  for (const f of tickers) f(t, dt);
 
   // camera
   if (move) {
