@@ -132,7 +132,11 @@ inspectScene.add(key, rim);
 
 // ---------------- loading ----------------
 const manager = new THREE.LoadingManager();
-manager.onProgress = (_u, done, total) => { const el = document.getElementById('load'); if (el && !el.classList.contains('ready')) $('load-pct').textContent = `LOADING ${Math.round((done / total) * 100)}%`; };
+manager.onProgress = (_u, done, total) => { const el = document.getElementById('load'); if (el && !el.classList.contains('ready')) $('load-pct').textContent = done >= total ? 'BUILDING THE ROOM' : `LOADING ${Math.round((done / total) * 100)}%`; };
+// anything that breaks while the loader is up gets said on the loader instead of hanging silently
+const loaderError = (msg: string) => { const el = document.getElementById('load'); if (el && !el.classList.contains('ready')) $('load-pct').textContent = 'COULD NOT LOAD: ' + msg.slice(0, 160); };
+addEventListener('error', (e) => loaderError(String(e.message || e.error)));
+addEventListener('unhandledrejection', (e) => loaderError(String(e.reason)));
 const texLoader = new THREE.TextureLoader(manager);
 const gltfLoader = new GLTFLoader(manager);
 gltfLoader.setMeshoptDecoder(MeshoptDecoder); // the Blender props are EXT_meshopt_compression + WebP
