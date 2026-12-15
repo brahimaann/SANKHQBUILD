@@ -1,7 +1,7 @@
 :root { --sig: #4b9560; --phos: #7df59b; --ink: #ece6d6; --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif; --mono: 'Lucida Console', 'Courier New', monospace; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--ink); font: 14px/1.4 var(--sans); user-select: none; -webkit-user-select: none; touch-action: none; }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; image-rendering: pixelated; }
 #gl.hot { cursor: pointer; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }

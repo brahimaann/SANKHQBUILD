@@ -105,7 +105,11 @@ function garmentGeo(kind: Merch['kind']) {
   geo.computeBoundingBox();
   const bb = geo.boundingBox!;
   const p = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+  // the back half reads the print mirrored unless its u runs the other way
+  for (let i = 0; i < p.count; i++) {
+    const u = (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x);
+    uv.setXY(i, p.getZ(i) < 0 ? 1 - u : u, (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+  }
   // a soft belly so it doesn't read as a cut-out
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);

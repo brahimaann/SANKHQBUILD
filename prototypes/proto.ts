@@ -21,7 +21,8 @@ import { library, type Read } from './library';
 import { merchRack, type Merch } from './merch';
 import { posterTexture, scrapTexture, curledPlane, pasteMat, flatPlane, tapeMat, tagTexture, wearCanvas, type WallMap, type TagStyle } from './distress';
 import { hoopGame } from './hoop';
-import { building, sinkPit, CUT } from './building';
+import { building, relayout, CUT } from './building';
+
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -37,7 +38,7 @@ const canvas = $('gl') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 // grime lens: the scene buffer is capped at 720 lines (lower still on phones) and the browser upscales it.
 // That halves fragment cost and gives every edge the soft camcorder bite of the references.
-const RENDER_LINES = lowPower ? 540 : 720;
+const RENDER_LINES = lowPower ? 480 : 560; // ~560-line buffer, upscaled with hard pixels
 const renderScale = () => Math.min(devicePixelRatio, RENDER_LINES / innerHeight, 1);
 renderer.setPixelRatio(renderScale());
 renderer.setSize(innerWidth, innerHeight);
@@ -49,11 +50,11 @@ RectAreaLightUniformsLib.init();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#050505');
-scene.fog = new THREE.FogExp2('#0a0908', 0.05);
+scene.fog = new THREE.FogExp2('#020202', 0.018);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.05; // almost no fill: unlit corners should fall to near black
+scene.environmentIntensity = 0.015; // almost no fill: unlit corners should fall to near black
 
 const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.05, 80);
 // the cutaway clip: everything above CUT disappears while the camera is over the roof
@@ -79,7 +80,7 @@ composer.addPass(outline);
 const bokeh = new BokehPass(scene, camera, { focus: 1.2, aperture: 0.018, maxblur: 0.014 });
 bokeh.enabled = false;
 composer.addPass(bokeh);
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.55, 1.05) // threshold above 1: only real emitters bloom;
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.25, 1.3) // threshold above 1: only real emitters bloom;
 composer.addPass(bloom);
 const film = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, dim: { value: 0 }, scan: { value: 0 }, fade: { value: 1 } },
@@ -90,7 +91,7 @@ const film = new ShaderPass({
     void main(){
       vec2 c = vUv - .5; float r = length(c);
       // chromatic aberration: R and B pulled apart radially, about .0025 of the frame at the corners
-      vec2 off = c * r * .0036;
+      vec2 off = c * r * .004; // ~.002 at the corners
       vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
       // vignette into warm black, not pure black
       float vig = mix(1., smoothstep(.85, .2, r), .6 + dim * .3);
@@ -105,7 +106,7 @@ composer.addPass(new OutputPass());
 // the last pass works on display values (after tone mapping): muddy grade, film grain, then 4x4 Bayer dither
 // into 28 steps per channel, so dark gradients break into grain, not digital banding
 const grime = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, levels: { value: 28 }, grain: { value: 0.055 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, levels: { value: 22 }, grain: { value: 0.08 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float time, levels, grain; varying vec2 vUv;
@@ -285,7 +286,7 @@ async function gprop(name: string, x: number, y: number, z: number, rotY = 0, ca
 
 // ---------------- the room ----------------
 // the room was laid out at 18 x 14 m; S pulls every position in so it feels like basement.studio, close and full
-const S = 0.68;
+const S = 0.78; // 2026-12-15: ~14 x 11 m, so every zone gets clearance (was 0.68)
 const ORX = 9, ORZ = 7;
 const RX = ORX * S, RZ = ORZ * S, H = 5.4; // half width, half depth, height
 const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, shadow = true) => {
@@ -452,10 +453,10 @@ for (const x of [-6, -2, 2, 6]) box(0.08, 0.14, RZ * 2 + 6, darkSteel, x * S, H 
   };
   const jbox = (x: number, y: number, z: number, along: 'x' | 'z') => box(along === 'x' ? 0.12 : 0.05, 0.12, along === 'x' ? 0.05 : 0.12, galv, x, y, z, false);
   const ex = RX - 0.05;
-  box(0.1, 0.8, 0.55, new THREE.MeshStandardMaterial({ color: '#6f7377', metalness: 0.6, roughness: 0.55 }), RX - 0.07, 1.65, 0.6);
-  box(0.005, 0.7, 0.002, new THREE.MeshStandardMaterial({ color: '#222' }), RX - 0.12, 1.65, 0.6, false);
-  run([[ex, 2.05, 0.5], [ex, 4.25, 0.5], [ex, 4.25, -RZ + 0.05], [-RX + 0.05, 4.25, -RZ + 0.05], [-RX + 0.05, 4.25, RZ]].map(([x, y, z]) => [x, y, z]) as [number, number, number][]);
-  run([[ex, 2.05, 0.7], [ex, 4.1, 0.7], [ex, 4.1, RZ + 1]]);
+  box(0.1, 0.8, 0.55, new THREE.MeshStandardMaterial({ color: '#6f7377', metalness: 0.6, roughness: 0.55 }), RX - 0.07, 1.65, -1.6);
+  box(0.005, 0.7, 0.002, new THREE.MeshStandardMaterial({ color: '#222' }), RX - 0.12, 1.65, -1.6, false);
+  run([[ex, 2.05, -1.7], [ex, 4.25, -1.7], [ex, 4.25, -RZ + 0.05], [-RX + 0.05, 4.25, -RZ + 0.05], [-RX + 0.05, 4.25, RZ]].map(([x, y, z]) => [x, y, z]) as [number, number, number][]);
+  run([[ex, 2.05, -1.5], [ex, 4.1, -1.5], [ex, 4.1, RZ + 1]]);
   jbox(ex, 4.25, -1.9, 'z');
   jbox(-2.5, 4.25, -RZ + 0.05, 'x');
   jbox(2.8, 4.25, -RZ + 0.05, 'x');
@@ -717,7 +718,7 @@ function coneMat(color: string) {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { color: { value: new THREE.Color(color) }, k: { value: 0.4 } },
+    uniforms: { color: { value: new THREE.Color(color) }, k: { value: 0.18 } }, // faint: no milky haze
     vertexShader: 'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
     fragmentShader: 'uniform vec3 color; uniform float k; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(color * edge * vY * vY * .16 * k, 1.); }',
   });
@@ -788,7 +789,7 @@ const FOCUS: Record<FocusId, { label: string; pos: THREE.Vector3; look: THREE.Ve
   map: { label: 'Cutaway', pos: new THREE.Vector3(5.2, 9.6, 12.4), look: new THREE.Vector3(0.2, 0.0, -0.9) },
   // the war room from the loft rail
   overview: { label: 'The loft', pos: new THREE.Vector3(0.9, 4.25, 4.85), look: new THREE.Vector3(0.9, 0.6, -5.0) },
-  desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.8, -1.2), look: new THREE.Vector3(0.9, 1.1, -6) },
+  desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.75, -1.95), look: new THREE.Vector3(0.9, 1.25, -6) },
   scholar: { label: 'The scholar', pos: new THREE.Vector3(-1.6, 1.7, -1.4), look: new THREE.Vector3(-8, 1.2, -5.2) },
   painter: { label: 'The painter', pos: new THREE.Vector3(-1.4, 1.7, 0.9), look: new THREE.Vector3(-8.2, 1.35, 0.4) },
   artist: { label: 'The artist', pos: new THREE.Vector3(2.4, 1.7, -1.6), look: new THREE.Vector3(7.4, 1.15, -5.0) },
@@ -1267,8 +1268,9 @@ async function buildHoop() {
 }
 function court(wx: number, z: number) {
   const tex = cnv(1024, 1024, (c) => {
-    c.strokeStyle = 'rgba(236,230,214,0.75)';
+    c.strokeStyle = 'rgba(150,144,130,0.6)';
     c.lineWidth = 9;
+    c.setLineDash([60, 3, 24, 2, 90, 4]);
     c.beginPath();
     c.arc(1024, 512, 860, Math.PI * 0.62, Math.PI * 1.38);
     c.stroke();
@@ -1276,8 +1278,11 @@ function court(wx: number, z: number) {
     c.beginPath();
     c.arc(640, 512, 150, Math.PI * 0.5, Math.PI * 1.5);
     c.stroke();
+    // boot scuffs and lifted edges
+    c.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 900; i++) c.fillRect(Math.random() * 1024, Math.random() * 1024, 2 + Math.random() * 10, 1 + Math.random() * 4);
   });
-  const p = plane(5.6, 5.6, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }), wx - 2.8, 0.006, z, 0, -Math.PI / 2);
+  const p = plane(5.6, 5.6, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.95, metalness: 0, envMapIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2 }), wx - 2.8, 0.006, z, 0, -Math.PI / 2);
   p.castShadow = false;
 }
 let bagSwing: THREE.Group | null = null;
@@ -1556,7 +1561,6 @@ async function clutter() {
   await gprop('rug_persian', 0.9, 0.003, 2.4, -0.04); // simulated rug, 3 mm off the slab
   rug(-6.3, -4.6, 2.5, 1.8, -0.08, 'kilim');
   rug(5.8, -4.9, 2.0, 2.0, 0, 'round');
-  rug(5.9, 4.9, 2.0, 1.1, 0.1, 'mat');
   // the sofa facing the screens, a low wooden table in front of it (top at 0.55 m)
   await prop('sofa_03', 0.9, 0, 3.7, Math.PI);
   await gprop('WoodenTable_01', 0.9, 0, 1.75, 0.08);
@@ -1606,8 +1610,8 @@ async function clutter() {
   const towel = mk(rbox(0.32, 0.03, 0.34), new THREE.MeshStandardMaterial({ color: '#d9d2c3', roughness: 1 }), 0.25, 0.515, 0);
   towel.rotation.y = 0.2;
   bench.add(towel);
-  bench.position.set(7.3, 0, 1.4);
-  bench.rotation.y = 0.15;
+  bench.position.set(8.269, 0, 0.256);
+  bench.rotation.y = Math.PI / 2;
   scene.add(bench);
   can(6.6, 0, 1.0, '#e8e4da');
   can(7.8, 0, 5.8, '#4b9560');
@@ -2352,9 +2356,9 @@ async function build() {
 
   // ======== THE RACK (south wall, between the lounge and the court): merch to pull and inspect ========
   rack = merchRack(hqData!.merch);
-  rack.rack.position.set(4.7, 0, ORZ - 0.55);
+  rack.rack.position.set(-5.513, 0, 4.808);
   scene.add(rack.rack);
-  rack.garments.forEach((x, i) => item({ id: 'merch-' + i, label: x.m.name, kind: 'THE RACK', desc: `${x.m.gsm} GSM · ${x.m.edition}. Click to pull it off the rail.`, obj: x.g, focus: 'athlete' }));
+  rack.garments.forEach((x, i) => item({ id: 'merch-' + i, label: x.m.name, kind: 'THE RACK', desc: `${x.m.gsm} GSM · ${x.m.edition}. Click to pull it off the rail.`, obj: x.g, focus: 'painter' }));
 
   // ======== THE ATHLETE (south east): hoop, heavy bag, court tape, tyre ========
   // breaker panel switches (the panel box is part of the shell on the east wall, world z 0.6)
@@ -2366,7 +2370,7 @@ async function build() {
     g.add(lever);
     const lab = plane(0.1, 0.03, new THREE.MeshBasicMaterial({ map: cnv(256, 64, (c) => { c.fillStyle = '#e9e2cf'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#111'; c.font = 'bold 36px "Courier New", monospace'; c.fillText(circ.toUpperCase(), 10, 46); }) }), -0.011, -0.055, 0, -Math.PI / 2);
     g.add(lab);
-    g.position.set(ORX - 0.125 / S, 1.88 - i * 0.15, 0.6 / S);
+    g.position.set(ORX - 0.125 / S, 1.88 - i * 0.15, -1.6 / S);
     scene.add(g);
     item({ id: 'breaker-' + circ, label: `Breaker: ${circ}`, kind: 'BREAKER PANEL', desc: 'Click to throw it. Each breaker cuts one circuit in the HQ.', obj: g, focus: 'athlete' });
   });
@@ -2376,21 +2380,21 @@ async function build() {
   scene.add(hoop);
   court(ORX, 3.7);
   const bag = await heavyBag();
-  bag.position.set(4.2, H - 0.4, 2.2);
+  bag.position.set(5.641, H - 0.4, -0.769); // by the I-beam, 1.5 m clear of the lane
   scene.add(bag);
   bagSwing = bag;
-  await prop('old_tyre', 7.4, 0, 5.4, 0.3);
-  ball(6.8, 4.8);
-  ball(8.5, 1.6);
-  dumbbells(8.55, 5.6);
+  await prop('old_tyre', 7.372, 0, 0.962, 0.3);
+  ball(8.59, 6.41);
+  ball(7.564, 1.282);
+  dumbbells(8.462, -1.09);
   const score = scoreboard(hoopG!.tex);
   score.position.set(ORX - 0.03, 3.3, 1.5);
   score.rotation.y = -Math.PI / 2;
   scene.add(score);
   item({ id: 'hoop', label: 'Hoop', kind: 'THE ATHLETE', desc: '24 seconds on the clock. Click the hoop when the meter on the scoreboard is in the green. Three in a row is worth three.', obj: hoop, focus: 'athlete', proxy: true });
   // steel shelving against the east wall, the boombox on its second shelf
-  await gprop('steel_frame_shelves_01', ORX - 0.4, 0, 0.3, -Math.PI / 2, true);
-  const boombox = await gprop('boombox', ORX - 0.4, 0.64, 0.3, -Math.PI / 2);
+  await gprop('steel_frame_shelves_01', 6.923, 0, ORZ - 0.32 / S, Math.PI, true);
+  const boombox = await gprop('boombox', 6.923, 0.64, ORZ - 0.32 / S, Math.PI);
   item({ id: 'boombox', label: 'Boombox', kind: 'THE ATHLETE', desc: 'Court music. In the full build it plays the Renaissance Radio station picked by whoever holds the high score.', obj: boombox, focus: 'athlete', proxy: true });
   item({ id: 'bag', label: 'Heavy bag', kind: 'THE ATHLETE', desc: 'Hit it. Every session logged counts toward the weekly board.', obj: bag, focus: 'athlete', proxy: true });
   item({ id: 'score', label: 'High scores', kind: 'THE ATHLETE', desc: 'Top shooters this week, by code name. Resets Sunday night.', obj: score, focus: 'athlete' });
@@ -2452,10 +2456,9 @@ async function build() {
     await prop('cardboard_box_01', w(-4.05), 0, w(4.4), 0.6, 0.9);
     await prop('old_tyre', w(-3.4), 0, w(4.35), 0.4, 0.8);
     // the pit: a field crate, a rug under the table, cable spools and paper on the floor
-    await prop('old_military_crate', w(2.2), 0, w(-3.3), 0.15);
-    rug(1.4, -3.7, 3.2, 2.0, 0.02, 'persian');
-    papers(w(1.8), 0.005, w(-1.8), 6, 0.5);
-    await prop('metal_trash_can', w(-1.25), 0, w(-1.45), 0.4);
+    await prop('old_military_crate', w(2.6), 0, w(-3.9), 0.15);
+    papers(w(1.6), 0.005, w(-2.0), 5, 0.6);
+    await prop('metal_trash_can', w(-3.15), 0, w(-1.5), 0.4); // beside the west column
   }
 
   // pull everything in, then the screen wall shrinks as one piece
@@ -2475,7 +2478,7 @@ async function build() {
   scene.children.slice(startIdx).forEach(shrink);
   wallG.scale.setScalar(S);
   scene.updateMatrixWorld(true);
-  sinkPit(scene.children.slice(startIdx));
+  relayout(scene.children.slice(startIdx), [-1.1, 2.7, 1.0, 3.6], 0, -2.5); // the lounge: out from under the loft, facing the screens
   scene.updateMatrixWorld(true);
   for (const it of items) new THREE.Box3().setFromObject(it.obj).getCenter(it.at);
   // the rim, for the hoop game's parabola
@@ -2562,7 +2565,8 @@ async function lateClutter() {
   await loadBatch(PROPS_2);
   await grimeDone;
   scene.updateMatrixWorld(true);
-  sinkPit(scene.children.slice(lateStart));
+  relayout(scene.children.slice(lateStart), [-1.1, 2.7, 1.0, 3.6], 0, -2.5);
+  lofi(scene);
   const lt = scene.getObjectByName('lighter');
   if (lt) {
     const b = new THREE.Box3().setFromObject(lt);
@@ -2593,16 +2597,19 @@ async function lateClutter() {
 hoopG = hoopGame(scene);
 
 // dust in the light
-const dustN = lowPower ? 250 : 700;
+const dustN = lowPower ? 90 : 180;
 const dustPos = new Float32Array(dustN * 3);
 for (let i = 0; i < dustN; i++) {
-  dustPos[i * 3] = (Math.random() - 0.5) * 16;
-  dustPos[i * 3 + 1] = Math.random() * 5;
-  dustPos[i * 3 + 2] = -6 + Math.random() * 11;
+  // only inside the three lamp cones (world metres), so it reads as dust in light, not snow
+  const [cx, cz] = [[0.7, -1.9], [-4.9, 2.2], [5.0, 2.65]][i % 3];
+  const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * 0.45;
+  dustPos[i * 3] = cx + Math.cos(a) * rr;
+  dustPos[i * 3 + 1] = 0.4 + Math.random() * 3;
+  dustPos[i * 3 + 2] = cz + Math.sin(a) * rr;
 }
 const dustGeo = new THREE.BufferGeometry();
 dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.012, color: '#fff1d6', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.006, color: '#fff1d6', transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(dust);
 
 // ---------------- B: things that live in the room ----------------
@@ -3210,7 +3217,7 @@ function frame() {
   const p = dustGeo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < dustN; i++) {
     let y = p.getY(i) + dt * 0.02;
-    if (y > 5) y = 0;
+    if (y > 3.4) y = 0.4;
     p.setXYZ(i, p.getX(i) + Math.sin(t * 0.2 + i) * dt * 0.02, y, p.getZ(i));
   }
   p.needsUpdate = true;
@@ -3447,6 +3454,64 @@ function startSound() {
 }
 void audio;
 
+// ---------------- PS2 lens, part 3: everything is a photo ----------------
+// Code-built props were flat colours, which is what made the room read as a 3D render. Every untextured
+// standard material now multiplies in a real photo (rusted steel for metals, plaster for the rest), mapped
+// triplanar in world space so nothing needs UVs. Every photo texture is sampled nearest, like a console.
+const gritTex = (set: string) => {
+  const t = texLoader.load(`${A}tex/${set}/Diffuse.jpg`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  return t;
+};
+const GRIT = {
+  metal: { tex: gritTex('rusty_metal_02'), mean: new THREE.Vector3(0.413, 0.289, 0.136), scale: 1.4, amt: 0.85 },
+  matte: { tex: gritTex('plastered_wall_04'), mean: new THREE.Vector3(0.266, 0.256, 0.245), scale: 0.9, amt: 0.9 },
+};
+const noop = THREE.Material.prototype.onBeforeCompile;
+function lofi(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[]) {
+      if (!m || m.userData.lofi) continue;
+      m.userData.lofi = true;
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap'] as const) {
+        const t = (m as unknown as Record<string, THREE.Texture | null>)[k];
+        if (t && !(t as THREE.CanvasTexture).isCanvasTexture) {
+          t.magFilter = THREE.NearestFilter;
+          t.anisotropy = 1;
+          t.needsUpdate = true;
+        }
+      }
+      if (!m.isMeshStandardMaterial || m.map || m.transparent || m.onBeforeCompile !== noop) continue;
+      const g = m.metalness > 0.45 ? GRIT.metal : GRIT.matte;
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uGrit = { value: g.tex };
+        sh.uniforms.uGritMean = { value: g.mean };
+        sh.uniforms.uGritS = { value: g.scale };
+        sh.uniforms.uGritAmt = { value: g.amt };
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vGP; varying vec3 vGN;')
+          .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGP = (modelMatrix * vec4(transformed, 1.)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform sampler2D uGrit; uniform vec3 uGritMean; uniform float uGritS, uGritAmt; varying vec3 vGP; varying vec3 vGN;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            vec3 bw = pow(abs(vGN), vec3(4.)); bw /= bw.x + bw.y + bw.z + 1e-4;
+            vec3 gp = vGP * uGritS;
+            vec3 gc = texture2D(uGrit, gp.zy).rgb * bw.x + texture2D(uGrit, gp.xz).rgb * bw.y + texture2D(uGrit, gp.xy).rgb * bw.z;
+            diffuseColor.rgb *= mix(vec3(1.), clamp(gc / uGritMean, 0., 2.2), uGritAmt);`,
+          );
+      };
+      m.customProgramCacheKey = () => 'lofi' + (g === GRIT.metal ? 'm' : 'p');
+      m.needsUpdate = true;
+    }
+  });
+}
+
 // ---------------- go ----------------
 camPos.copy(FOCUS.map.pos).add(new THREE.Vector3(1.2, 2, 3));
 baseQuat.copy(quatFor('map'));
@@ -3458,6 +3523,7 @@ build()
     goTo(FOCUS[hash] ? hash : 'map');
     if (/[?&]ui=([abc])/.test(location.search)) setUI(location.search.match(/ui=([abc])/)![1] as UI);
     // compile every shader now, so the first move between viewpoints does not hitch
+    lofi(scene);
     $('load-pct').textContent = 'WARMING UP';
     await renderer.compileAsync(scene, camera);
     let late: Promise<void> | null = null;

@@ -16,8 +16,6 @@ export type Kit = {
   H: number;
 };
 
-// the pit, in world metres
-export const PIT = { x0: -1.6, x1: 2.8, z0: -3.7, z1: -1.1, d: 0.45 };
 // the loft deck
 export const LOFT = { x0: -2.4, x1: 2.6, z0: 3.0, y: 2.6 };
 export const CUT = 3.75;
@@ -65,8 +63,6 @@ export function building(k: Kit) {
   const blackSteel = pbr('rusty_metal_02', 1, 2, { color: '#3b3733', roughness: 0.75 });
   const concrete = pbr('concrete_floor_worn_001', 2, 0.5, { metalness: 0, roughness: 1, color: '#77726a' });
   const planks = pbr('dark_wooden_planks', 3, 1, { metalness: 0, roughness: 0.9 });
-  const ply = pbr('plywood', 2, 1, { metalness: 0, roughness: 0.9 });
-  const halfBrick = pbr('red_brick_03', 1.6, 0.55, { metalness: 0 });
   const hazard = canvasTex(256, 32, (g) => {
     g.fillStyle = '#d9b22a';
     g.fillRect(0, 0, 256, 32);
@@ -96,65 +92,6 @@ export function building(k: Kit) {
     m.receiveShadow = true;
     return add(m);
   };
-
-  // ======== the floor gets a hole: the command pit ========
-  {
-    const W = RX * 2 + 4, D = RZ * 2 + 6;
-    const ly = (z: number) => 1 - z; // plane local y for a world z (floor centre z = 1, rotated -90° on x)
-    const shape = new THREE.Shape([V(-W / 2, -D / 2, 0), V(W / 2, -D / 2, 0), V(W / 2, D / 2, 0), V(-W / 2, D / 2, 0)].map((v) => new THREE.Vector2(v.x, v.y)));
-    shape.holes.push(new THREE.Path([new THREE.Vector2(PIT.x0, ly(PIT.z1)), new THREE.Vector2(PIT.x1, ly(PIT.z1)), new THREE.Vector2(PIT.x1, ly(PIT.z0)), new THREE.Vector2(PIT.x0, ly(PIT.z0))]));
-    const uvFix = (g: THREE.BufferGeometry) => {
-      const p = g.attributes.position, uv = g.attributes.uv;
-      for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + 0.5, p.getY(i) / D + 0.5);
-      return g;
-    };
-    k.floor.geometry.dispose();
-    k.floor.geometry = uvFix(new THREE.ShapeGeometry(shape));
-    // pit floor, same material so the concrete and the wet spots run on
-    const pf = new THREE.Mesh(uvFix(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(PIT.x0, ly(PIT.z1)), new THREE.Vector2(PIT.x1, ly(PIT.z1)), new THREE.Vector2(PIT.x1, ly(PIT.z0)), new THREE.Vector2(PIT.x0, ly(PIT.z0))]))), k.floorMat);
-    pf.rotation.x = -Math.PI / 2;
-    pf.position.set(0, -PIT.d, 1);
-    pf.receiveShadow = true;
-    add(pf);
-    // poured walls of the pit
-    const wx = PIT.x1 - PIT.x0, wz = PIT.z1 - PIT.z0, cx = (PIT.x0 + PIT.x1) / 2, cz = (PIT.z0 + PIT.z1) / 2;
-    bx(wx + 0.2, PIT.d, 0.1, concrete, cx, -PIT.d / 2, PIT.z0 - 0.05);
-    bx(wx + 0.2, PIT.d, 0.1, concrete, cx, -PIT.d / 2, PIT.z1 + 0.05);
-    bx(0.1, PIT.d, wz, concrete, PIT.x0 - 0.05, -PIT.d / 2, cz);
-    bx(0.1, PIT.d, wz, concrete, PIT.x1 + 0.05, -PIT.d / 2, cz);
-    // three risers down on the south side, toward the lounge
-    const sx = 0.6, sw = 1.3, step = PIT.d / 3;
-    for (let i = 0; i < 2; i++) {
-      const top = -step * (i + 1), z0 = PIT.z1 - 0.26 * i, z1 = z0 - 0.26;
-      bx(sw, PIT.d + top, z0 - z1, concrete, sx, (top - PIT.d) / 2, (z0 + z1) / 2, true);
-      strip(sx, z0 - 0.035, sw, 0.06, 0, top + 0.002);
-    }
-    // hazard edge around the rim (not across the stair mouth) and on the floor above the steps
-    strip(cx, PIT.z0 - 0.06, wx + 0.24, 0.1, 0);
-    strip(PIT.x0 - 0.06, cz, wz, 0.1, Math.PI / 2);
-    strip(PIT.x1 + 0.06, cz, wz, 0.1, Math.PI / 2);
-    strip((PIT.x0 + sx - sw / 2) / 2 - 0.06, PIT.z1 + 0.06, sx - sw / 2 - PIT.x0 + 0.12, 0.1, 0);
-    strip((PIT.x1 + sx + sw / 2) / 2 + 0.06, PIT.z1 + 0.06, PIT.x1 - sx - sw / 2 + 0.12, 0.1, 0);
-    strip(sx, PIT.z1 + 0.05, sw, 0.06, 0);
-    // pipe railing on the rim, open at the steps
-    const rail = (a: THREE.Vector3, b: THREE.Vector3) => {
-      const n = Math.max(1, Math.round(a.distanceTo(b) / 1.1));
-      for (let i = 0; i <= n; i++) cyl(0.022, 1, galv, a.clone().lerp(b, i / n), a.clone().lerp(b, i / n).setY(1.02), 8);
-      cyl(0.024, 1, galv, a.clone().setY(1.0), b.clone().setY(1.0), 8);
-      cyl(0.018, 1, galv, a.clone().setY(0.52), b.clone().setY(0.52), 8);
-    };
-    const e = 0.14;
-    rail(V(PIT.x0 - e, 0, PIT.z1 + e), V(PIT.x0 - e, 0, PIT.z0 - e));
-    rail(V(PIT.x0 - e, 0, PIT.z0 - e), V(PIT.x1 + e, 0, PIT.z0 - e));
-    rail(V(PIT.x1 + e, 0, PIT.z0 - e), V(PIT.x1 + e, 0, PIT.z1 + e));
-    rail(V(PIT.x0 - e, 0, PIT.z1 + e), V(sx - sw / 2 - 0.05, 0, PIT.z1 + e));
-    rail(V(sx + sw / 2 + 0.05, 0, PIT.z1 + e), V(PIT.x1 + e, 0, PIT.z1 + e));
-    // a floor drain in the pit, everything runs to it
-    const drain = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20), new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = '#1a1a19'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#55524d'; g.lineWidth = 5; for (let i = 18; i < 120; i += 14) { g.beginPath(); g.moveTo(i, 14); g.lineTo(i, 114); g.stroke(); } }), roughness: 0.5, metalness: 0.6 }));
-    drain.rotation.x = -Math.PI / 2;
-    drain.position.set(PIT.x1 - 0.5, -PIT.d + 0.003, PIT.z0 + 0.45);
-    add(drain);
-  }
 
   // ======== the loft over the entrance ========
   {
@@ -240,115 +177,13 @@ export function building(k: Kit) {
     add(pl);
   }
 
-  // ======== rooms: walls inside the warehouse ========
-  // the athlete's cage: chain link on pipe posts, open toward the middle
+  // the gym bay: a dark rubber mat along the east wall, north of the shooting lane
   {
-    const link = canvasTex(128, 128, (g) => {
-      g.strokeStyle = '#a7abad';
-      g.lineWidth = 5;
-      g.beginPath();
-      g.moveTo(0, 64);
-      g.lineTo(64, 0);
-      g.lineTo(128, 64);
-      g.lineTo(64, 128);
-      g.closePath();
-      g.stroke();
-    }, [1, 1]);
-    const fence = (a: THREE.Vector3, b: THREE.Vector3, h: number) => {
-      const len = a.distanceTo(b);
-      const t = link.clone();
-      t.needsUpdate = true;
-      t.repeat.set(len / 0.11, h / 0.11);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, transparent: false, metalness: 0.7, roughness: 0.45, side: THREE.DoubleSide }));
-      m.position.copy(a).add(b).multiplyScalar(0.5).setY(h / 2 + 0.05);
-      m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-      add(m);
-      const n = Math.max(1, Math.round(len / 1.5));
-      for (let i = 0; i <= n; i++) {
-        const p = a.clone().lerp(b, i / n);
-        cyl(0.03, 1, galv, p.clone().setY(0), p.clone().setY(h + 0.1), 8);
-      }
-      cyl(0.022, 1, galv, a.clone().setY(h + 0.08), b.clone().setY(h + 0.08), 8);
-    };
-    fence(V(3.4, 0, 0.9), V(RX, 0, 0.9), 2.5);
-    // a rubber mat on the court side
-    const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshStandardMaterial({ color: '#1d1e1d', roughness: 0.85 }));
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.3), new THREE.MeshStandardMaterial({ color: '#1b1c1b', roughness: 0.92 }));
     mat.rotation.x = -Math.PI / 2;
-    mat.position.set(4.6, 0.004, 1.5);
+    mat.position.set(RX - 0.9, 0.004, -0.1);
+    mat.receiveShadow = true;
     add(mat);
-  }
-  // the painter's stud wall: plywood one side, bare studs and the pegboard the other
-  {
-    const z = -2.05, x0 = -RX, x1 = -3.4, h = 2.55, len = x1 - x0, cx = (x0 + x1) / 2;
-    bx(len, h, 0.018, ply, cx, h / 2, z + 0.06, true);
-    for (let x = x0 + 0.05; x <= x1; x += 0.4) bx(0.045, h, 0.09, new THREE.MeshStandardMaterial({ color: '#b48a5a', roughness: 0.9 }), x, h / 2, z, true);
-    bx(len, 0.045, 0.09, new THREE.MeshStandardMaterial({ color: '#b48a5a', roughness: 0.9 }), cx, h, z);
-    // pegboard with brushes, knives, tape and rags on the painter side
-    const peg = canvasTex(512, 256, (g) => {
-      g.fillStyle = '#b79a6e';
-      g.fillRect(0, 0, 512, 256);
-      g.fillStyle = '#4a3a26';
-      for (let x = 8; x < 512; x += 16) for (let y = 8; y < 256; y += 16) g.fillRect(x - 2, y - 2, 4, 4);
-      const tool = (x: number, y: number, w: number, h: number, c: string) => {
-        g.fillStyle = 'rgba(0,0,0,0.35)';
-        g.fillRect(x + 4, y + 4, w, h);
-        g.fillStyle = c;
-        g.fillRect(x, y, w, h);
-      };
-      for (let i = 0; i < 9; i++) {
-        tool(20 + i * 22, 30, 8, 90 + r() * 40, ['#2c5f8a', '#b33a2a', '#e1c044', '#4b9560', '#ddd'][i % 5]);
-        tool(18 + i * 22, 26, 12, 22, '#c2c2c2');
-      }
-      for (let i = 0; i < 3; i++) {
-        g.strokeStyle = '#d9c38f';
-        g.lineWidth = 12;
-        g.beginPath();
-        g.arc(280 + i * 60, 70, 22, 0, 7);
-        g.stroke();
-      }
-      tool(260, 140, 160, 12, '#8a8a8a');
-      tool(440, 40, 40, 150, '#7b2b1f');
-      g.fillStyle = 'rgba(40,30,20,0.25)';
-      for (let i = 0; i < 40; i++) g.fillRect(r() * 512, r() * 256, 3 + r() * 30, 2 + r() * 12);
-    });
-    const pb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshStandardMaterial({ map: peg, roughness: 0.85 }));
-    pb.position.set(cx + 0.1, 1.55, z + 0.075);
-    add(pb);
-  }
-  // the artist's glass booth front: aluminium mullions, a door gap, smoky glass
-  {
-    const x = 3.35, z0 = -RZ, z1 = -1.5, h = 2.7;
-    const glass = new THREE.MeshPhysicalMaterial({ color: '#9fb3ad', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
-    const alu = new THREE.MeshStandardMaterial({ color: '#9a9c9c', metalness: 0.85, roughness: 0.35 });
-    const door0 = -2.55, door1 = -1.75;
-    const panes: [number, number][] = [[z0, door0]];
-    for (const [a, b] of panes) {
-      const n = Math.round((b - a) / 0.9);
-      for (let i = 0; i < n; i++) {
-        const pa = a + ((b - a) * i) / n, pb = a + ((b - a) * (i + 1)) / n;
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(pb - pa, h - 0.1), glass);
-        p.position.set(x, h / 2, (pa + pb) / 2);
-        p.rotation.y = Math.PI / 2;
-        p.renderOrder = 3;
-        add(p);
-      }
-      for (let i = 0; i <= n; i++) bx(0.05, h, 0.05, alu, x, h / 2, a + ((b - a) * i) / n);
-    }
-    bx(0.05, 0.06, z1 - z0, alu, x, h, (z0 + z1) / 2);
-    bx(0.05, 0.06, door0 - z0, alu, x, 0.03, (z0 + door0) / 2);
-    bx(0.05, 0.06, door0 - z0, alu, x, 1.05, (z0 + door0) / 2);
-    bx(0.05, h, 0.05, alu, x, h / 2, door1);
-    bx(0.05, h, 0.05, alu, x, h / 2, z1);
-    // ON AIR lamp over the door
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.34), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3b2f').multiplyScalar(3), toneMapped: false }));
-    lamp.position.set(x - 0.04, h + 0.12, (door0 + door1) / 2);
-    add(lamp);
-  }
-  // the scholar's half wall: brick, 1.1 m, with a plank cap for books and a mug
-  {
-    const x = -3.05, z0 = -RZ, z1 = -2.7, h = 1.1;
-    bx(0.24, h, z1 - z0, halfBrick, x, h / 2, (z0 + z1) / 2, true);
-    bx(0.32, 0.05, z1 - z0 + 0.06, planks, x, h + 0.025, (z0 + z1) / 2, true);
   }
 
   // ======== the ceiling gets busy ========
@@ -510,26 +345,6 @@ export function building(k: Kit) {
     ext.add(nozzle);
     ext.position.set(-RX + 0.12, 0.9, -0.3);
     add(ext);
-    // oil drums: one by the loft post, two in the athlete's corner
-    const drumM = pbr('rusty_metal_02', 1, 1, { color: '#3f5a46', roughness: 0.7 });
-    const drum = (x: number, z: number, c?: string) => {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 20), c ? pbr('rusty_metal_02', 1, 1, { color: c, roughness: 0.7 }) : drumM);
-      body.position.y = 0.44;
-      body.castShadow = true;
-      g.add(body);
-      for (const y of [0.3, 0.6]) {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.012, 6, 24), body.material);
-        rib.rotation.x = Math.PI / 2;
-        rib.position.y = y;
-        g.add(rib);
-      }
-      g.position.set(x, 0, z);
-      return add(g);
-    };
-    drum(x0Loft() + 0.5, LOFT.z0 + 0.45);
-    drum(RX - 0.4, 1.25, '#8a6a22');
-    drum(RX - 0.95, 1.2);
     // gas cylinders chained to the north wall by the glass booth
     for (const [x, c] of [[3.0, '#2c4f76'], [2.82, '#6a6f74']] as [number, string][]) {
       const cy = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.4 }));
@@ -554,30 +369,30 @@ export function building(k: Kit) {
     add(caps);
   }
   return { root, caps };
-
-  function x0Loft() {
-    return LOFT.x0;
-  }
 }
 
-// After the room shrink: anything that stands inside the pit goes down with the floor.
-export function sinkPit(objs: THREE.Object3D[]) {
-  const b = new THREE.Box3(), c = new THREE.Vector3();
-  const inRect = (x: number, z: number, m = 0) => x > PIT.x0 - m && x < PIT.x1 + m && z > PIT.z0 - m && z < PIT.z1 + m;
+// After the room shrink: move whole groups of things that were placed for the old plan. Anything low whose
+// centre is inside the rect slides by (dx, dz). Big floor pieces (rugs over 4 m) and the building stay put.
+export function relayout(objs: THREE.Object3D[], rect: [number, number, number, number], dx: number, dz: number) {
+  const b = new THREE.Box3(), c = new THREE.Vector3(), sz = new THREE.Vector3();
+  const [x0, x1, z0, z1] = rect;
   for (const o of objs) {
     if (o.userData.noShrink || o.name === 'building-v2' || o.name === 'floor') continue;
     const L = o as THREE.SpotLight;
     if (L.isLight) {
-      if (inRect(o.position.x, o.position.z) && o.position.y < 2.2) {
-        o.position.y -= PIT.d;
-        if (L.target) L.target.position.y -= PIT.d;
+      const p = o.position;
+      if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1 && p.y < 2.2) {
+        p.x += dx;
+        p.z += dz;
+        if (L.target) (L.target.position.x += dx), (L.target.position.z += dz);
       }
       continue;
     }
     b.setFromObject(o);
     if (b.isEmpty()) continue;
     b.getCenter(c);
-    if (b.min.y > 1.5 || b.min.y < -0.1) continue;
-    if (inRect(c.x, c.z) && inRect(b.min.x, b.min.z, 0.2) && inRect(b.max.x, b.max.z, 0.2)) o.position.y -= PIT.d;
+    b.getSize(sz);
+    if (b.min.y > 1.2 || Math.max(sz.x, sz.z) > 4) continue;
+    if (c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1) (o.position.x += dx), (o.position.z += dz);
   }
 }
