@@ -373,7 +373,7 @@ function buildShell() {
 const darkSteel = pbr('rusty_metal_02', 1, 3, { color: '#4a4440', roughness: 0.8 });
 const galv = new THREE.MeshStandardMaterial({ color: '#7d8287', metalness: 0.8, roughness: 0.5 });
 const conduitMat = new THREE.MeshStandardMaterial({ color: '#8c8f92', metalness: 0.75, roughness: 0.45 });
-const dadoMat = pbr('concrete_floor_worn_001', 4, 0.6, { metalness: 0, roughness: 1, color: '#56604f' }); // painted green-grey, like the refs
+const dadoMat = pbr('peeling_painted_wall', 5, 0.8, { metalness: 0, roughness: 1, color: '#b9b9b0' }); // real peeling paint (Poly Haven)
 // poured concrete dado, 1.2 m, on the three walls
 box(RX * 2, 1.2, 0.08, dadoMat, 0, 0.6, -RZ + 0.04, false);
 box(0.08, 1.2, RZ * 2 + 6, dadoMat, -RX + 0.04, 0.6, 1, false);
@@ -1295,6 +1295,12 @@ async function heavyBag() {
   const drop = H - 0.4 - 2.77;
   g.add(mk(new THREE.CylinderGeometry(0.008, 0.008, drop, 6), steel, 0, -drop / 2, 0));
   await gprop('heavy_bag', 0, -drop, 0, 0, true, g);
+  const leather = pbr('brown_leather', 2, 2, { metalness: 0, roughness: 0.75 });
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    const mm = m.material as THREE.MeshStandardMaterial | undefined;
+    if (m.isMesh && mm && (m.geometry as THREE.BufferGeometry).attributes.uv && !mm.metalness) m.material = leather;
+  });
   return g;
 }
 function ball(x: number, z: number) {
@@ -1605,7 +1611,7 @@ async function clutter() {
   wallClock(-3.6, 3.1, -ORZ + 0.06, 0);
   // athlete: a bench with a towel on it
   const bench = new THREE.Group();
-  bench.add(mk(rbox(1.2, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.6 }), 0, 0.45, 0));
+  bench.add(mk(rbox(1.2, 0.1, 0.3), pbr('fabric_leather_01', 2, 0.5, { metalness: 0, color: '#3a3a3a', roughness: 0.7 }), 0, 0.45, 0));
   for (const bx of [-0.45, 0.45]) bench.add(mk(rbox(0.06, 0.4, 0.34), steel, bx, 0.2, 0));
   const towel = mk(rbox(0.32, 0.03, 0.34), new THREE.MeshStandardMaterial({ color: '#d9d2c3', roughness: 1 }), 0.25, 0.515, 0);
   towel.rotation.y = 0.2;
@@ -2356,6 +2362,18 @@ async function build() {
 
   // ======== THE RACK (south wall, between the lounge and the court): merch to pull and inspect ========
   rack = merchRack(hqData!.merch);
+  {
+    const jersey = pbr('cotton_jersey', 6, 6, { metalness: 0 });
+    rack.garments.forEach((x) => x.g.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m?.isMeshStandardMaterial && m.map) {
+        m.normalMap = jersey.normalMap;
+        m.normalScale.set(0.8, 0.8);
+        m.roughnessMap = jersey.roughnessMap;
+        m.needsUpdate = true;
+      }
+    }));
+  }
   rack.rack.position.set(-5.513, 0, 4.808);
   scene.add(rack.rack);
   rack.garments.forEach((x, i) => item({ id: 'merch-' + i, label: x.m.name, kind: 'THE RACK', desc: `${x.m.gsm} GSM · ${x.m.edition}. Click to pull it off the rail.`, obj: x.g, focus: 'painter' }));
@@ -3466,8 +3484,9 @@ const gritTex = (set: string) => {
   return t;
 };
 const GRIT = {
-  metal: { tex: gritTex('rusty_metal_02'), mean: new THREE.Vector3(0.413, 0.289, 0.136), scale: 1.4, amt: 0.85 },
-  matte: { tex: gritTex('plastered_wall_04'), mean: new THREE.Vector3(0.266, 0.256, 0.245), scale: 0.9, amt: 0.9 },
+  // Poly Haven, downloaded straight into the repo (2026-12-15). mean = average linear luminance of the photo
+  metal: { tex: gritTex('rusty_painted_metal'), mean: 0.069, scale: 1.2, amt: 0.85 },
+  matte: { tex: gritTex('painted_plaster_wall'), mean: 0.374, scale: 0.8, amt: 0.9 },
 };
 const noop = THREE.Material.prototype.onBeforeCompile;
 function lofi(root: THREE.Object3D) {
@@ -3496,14 +3515,16 @@ function lofi(root: THREE.Object3D) {
           .replace('#include <common>', '#include <common>\nvarying vec3 vGP; varying vec3 vGN;')
           .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGP = (modelMatrix * vec4(transformed, 1.)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);');
         sh.fragmentShader = sh.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform sampler2D uGrit; uniform vec3 uGritMean; uniform float uGritS, uGritAmt; varying vec3 vGP; varying vec3 vGN;')
+          .replace('#include <common>', '#include <common>\nuniform sampler2D uGrit; uniform float uGritMean; uniform float uGritS, uGritAmt; varying vec3 vGP; varying vec3 vGN;')
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
             vec3 bw = pow(abs(vGN), vec3(4.)); bw /= bw.x + bw.y + bw.z + 1e-4;
             vec3 gp = vGP * uGritS;
             vec3 gc = texture2D(uGrit, gp.zy).rgb * bw.x + texture2D(uGrit, gp.xz).rgb * bw.y + texture2D(uGrit, gp.xy).rgb * bw.z;
-            diffuseColor.rgb *= mix(vec3(1.), clamp(gc / uGritMean, 0., 2.2), uGritAmt);`,
+            float gL = dot(gc, vec3(.2126, .7152, .0722));
+            vec3 gCh = gc / max(gL, 1e-3);
+            diffuseColor.rgb *= mix(vec3(1.), clamp(gL / uGritMean, 0., 2.4) * mix(vec3(1.), gCh, .2), uGritAmt);`,
           );
       };
       m.customProgramCacheKey = () => 'lofi' + (g === GRIT.metal ? 'm' : 'p');
