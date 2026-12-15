@@ -19,6 +19,7 @@ import { dossiers } from './dossier';
 import { sprayWall, CANS } from './spray';
 import { library, type Read } from './library';
 import { merchRack, type Merch } from './merch';
+import { posterTexture, scrapTexture, curledPlane, pasteMat, flatPlane, tapeMat, tagTexture, wearCanvas, type WallMap, type TagStyle } from './distress';
 import { hoopGame } from './hoop';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -1097,7 +1098,7 @@ function painting(seed: number, w = 512, h = 640) {
 function canvasPiece(x: number, z: number, w: number, h: number, seed: number) {
   const g = new THREE.Group();
   g.add(mk(rbox(0.035, h, w), ply, 0, h / 2, 0));
-  const face = mk(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: painting(seed), roughness: 0.75 }), 0.019, h / 2, 0);
+  const face = mk(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: wearCanvas(painting(seed), seed), roughness: 0.75 }), 0.019, h / 2, 0);
   face.rotation.y = Math.PI / 2;
   g.add(face);
   // bottom edge out from the wall, top resting against it
@@ -1128,7 +1129,7 @@ function paintOnCanvas(easel: THREE.Object3D, seed: number) {
   const b = localBox(easel, (m) => (m.material as THREE.Material).name === 'canvas_linen');
   if (b.isEmpty()) return;
   const tilt = THREE.MathUtils.degToRad(8);
-  const face = mk(new THREE.PlaneGeometry(0.9, 1.1), new THREE.MeshStandardMaterial({ map: painting(seed), roughness: 0.75 }));
+  const face = mk(new THREE.PlaneGeometry(0.9, 1.1), new THREE.MeshStandardMaterial({ map: wearCanvas(painting(seed), seed), roughness: 0.75 }));
   face.castShadow = false;
   b.getCenter(face.position).addScaledVector(new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt)), 0.0115);
   face.rotation.x = -tilt;
@@ -2243,12 +2244,35 @@ async function build() {
     scene.add(g);
     item({ id: 'can-' + i, label: cn.name, kind: 'SPRAY CAN', desc: 'Picked up. Hold the mouse on the buffed bay to paint.', obj: g, focus: 'painter' });
   });
+  // step 5: the poster run is wheat paste on brick. Older posters show as scraps under the new ones,
+  // edges are torn, a corner lifts, tape holds what the paste didn't, and tags go over everything.
+  const WW = RZ * 2 + 6; // west wall plane width, see buildShell
+  const westBrick: WallMap = { ao: brickSide.aoMap!, ax: 0, az: -1 / WW, c: 1 / WW + 0.5, rep: [5, 2.6], h: H };
+  const northBrick: WallMap = { ao: brick.aoMap!, ax: 1 / (RX * 2), az: 0, c: 0.5, rep: [6, 2.6], h: H };
+  [[-0.95, 2.7], [0.05, 2.0], [1.0, 3.05], [2.0, 2.15], [2.95, 2.95], [3.9, 2.05], [4.6, 2.8]].forEach(([z, y], i) => {
+    const m = new THREE.Mesh(flatPlane(0.82, 1.15), pasteMat(scrapTexture(`${A}decals/poster_${(i + 3) % 6}.png`, 40 + i), westBrick, 0.75));
+    m.position.set(-ORX + 0.008 / S + i * 0.0004, y, z);
+    m.rotation.set(0, Math.PI / 2, (rnd() - 0.5) * 0.3);
+    m.receiveShadow = true;
+    scene.add(m);
+  });
+  const tapeM = tapeMat();
   for (let i = 0; i < 6; i++) {
     const z = -0.5 + i * 0.98 + (i % 2) * 0.1;
     const y = 2.25 + (i % 2) * 0.3 + (i % 3) * 0.06;
-    const p = plane(0.82, 1.15, decal(`poster_${i}`, { side: THREE.FrontSide, alphaTest: 0.3 }), -ORX + 0.02 + i * 0.002, y, z, Math.PI / 2);
-    p.rotation.z = (Math.random() - 0.5) * 0.04;
-    p.castShadow = false;
+    const p = new THREE.Mesh(curledPlane(0.82, 1.15, 0.05 + (i % 3) * 0.035, ((i * 3) % 4) as 0 | 1 | 2 | 3), pasteMat(posterTexture(`${A}decals/poster_${i}.png`, i + 1, 0.7 + (i % 3) * 0.25), westBrick));
+    p.position.set(-ORX + 0.014 / S + i * 0.0008 / S, y, z);
+    p.rotation.set(0, Math.PI / 2, (rnd() - 0.5) * 0.05);
+    p.receiveShadow = true;
+    scene.add(p);
+    // tape on the corners that aren't lifting
+    [[-0.38, 0.54, 0.7], [0.38, 0.54, -0.6], [-0.38, -0.54, -0.5]].forEach(([tx, ty, tr], k) => {
+      if ((i + k) % 3 === 2) return;
+      const t = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.035), tapeM);
+      t.position.set(tx, ty, 0.004);
+      t.rotation.z = tr + (rnd() - 0.5) * 0.3;
+      p.add(t);
+    });
     item({ id: 'poster-' + i, label: ['Listening party', 'Open verses', 'CITIES Vol. 2', 'Field op', 'Radio night', 'Sanktuary'][i], kind: 'WHEAT PASTE', desc: 'Event poster. In the full build these come from the public events feed, so the wall updates itself.', obj: p, focus: 'painter' });
   }
   const tag = plane(2.6, 1.3, decal('tag_0'), -ORX + 0.03, 4.0, -2.0, Math.PI / 2);
@@ -2256,6 +2280,23 @@ async function build() {
   plane(2.8, 1.4, decal('tag_5'), -5.2, 4.3, -ORZ + 0.03);
   plane(2.6, 1.3, decal('tag_2'), 6.3, 4.45, -ORZ + 0.03);
   plane(2.0, 2.0, decal('mural', { emissive: new THREE.Color('#2b6b3e'), emissiveIntensity: 0.25 }), -ORX + 0.03, 4.05, 3.6, Math.PI / 2);
+  // tags layered the way they build up on a real wall: low behind the canvases, high where someone stood
+  // on a crate, stickers slapped over the posters. [style, along the wall, height, width]
+  const tagAt = (wall: 'w' | 'n', st: TagStyle, a: number, y: number, w: number, k: number) => {
+    const hgt = st === 'sticker' ? w * 0.625 : w * 0.5;
+    const m = new THREE.Mesh(flatPlane(w, hgt), pasteMat(tagTexture(k + 3, st), wall === 'w' ? westBrick : northBrick, st === 'sticker' ? 0.3 : 0.5, { alphaTest: 0.04, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - k * 0.1 }));
+    if (wall === 'w') m.position.set(-ORX + (0.022 + k * 0.0006) / S, y, a), m.rotation.set(0, Math.PI / 2, (rnd() - 0.5) * 0.25);
+    else m.position.set(a, y, -ORZ + (0.022 + k * 0.0006) / S), m.rotation.set(0, 0, (rnd() - 0.5) * 0.25);
+    m.renderOrder = 2;
+    m.castShadow = false;
+    scene.add(m);
+  };
+  ([
+    ['w', 'throwup', -3.6, 0.65, 1.7], ['w', 'hand', -4.3, 3.3, 1.4], ['w', 'throwup', 2.5, 3.35, 1.5], ['w', 'hand', 0.7, 3.75, 1.3],
+    ['w', 'stencil', 4.6, 1.2, 1.1], ['w', 'hand', -0.95, 3.55, 1.1], ['w', 'throwup', 1.6, 0.5, 1.6], ['w', 'hand', 3.6, 0.95, 1.0],
+    ['w', 'sticker', 0.35, 1.95, 0.15], ['w', 'sticker', 2.45, 2.7, 0.14], ['w', 'sticker', 3.95, 1.8, 0.15], ['w', 'sticker', -1.05, 1.75, 0.14], ['w', 'sticker', 1.25, 2.35, 0.13],
+    ['n', 'throwup', -4.0, 0.7, 1.7], ['n', 'hand', -8.3, 2.7, 1.2], ['n', 'stencil', 4.6, 0.55, 1.2], ['n', 'hand', 8.2, 2.1, 1.3], ['n', 'hand', -2.7, 4.6, 1.3], ['n', 'throwup', 3.3, 4.75, 1.6], ['n', 'sticker', -5.6, 1.45, 0.15],
+  ] as ['w' | 'n', TagStyle, number, number, number][]).forEach(([wl, st, a, y, w], k) => tagAt(wl, st, a, y, w, k));
   const leaning = new THREE.Group();
   scene.add(leaning);
   [[0.1, 1.0, 1.3, 11], [0.95, 0.8, 1.0, 12], [2.0, 1.2, 1.5, 13], [3.1, 0.7, 0.9, 14], [3.7, 0.9, 1.15, 15]].forEach(([z, w, h, seed]) => leaning.attach(canvasPiece(-ORX + 0.3, z, w, h, seed)));
