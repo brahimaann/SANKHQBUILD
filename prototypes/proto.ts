@@ -290,6 +290,7 @@ async function gprop(name: string, x: number, y: number, z: number, rotY = 0, ca
 // 2026-12-15 Brahima: start as a warehouse studio we just moved into, then fill it with our own things.
 // ?full brings back the old fully dressed room.
 const FULL = new URLSearchParams(location.search).has('full');
+if (FULL) document.body.classList.add('full');
 const S = 0.78; // 2026-12-15: ~14 x 11 m, so every zone gets clearance (was 0.68)
 const ORX = 9, ORZ = 7;
 const RX = ORX * S, RZ = ORZ * S, H = 5.4; // half width, half depth, height
@@ -861,6 +862,7 @@ let menuHover = -1;
 const MENU_TOP = 88, MENU_ROW = 52;
 function drawMenu() {
   const g = menuCanvas.getContext('2d')!;
+  if (!FULL) return drawDispatch(g);
   g.fillStyle = '#020a05';
   g.fillRect(0, 0, 760, 460);
   g.fillStyle = '#7df59b';
@@ -888,7 +890,55 @@ function drawMenu() {
   }
   menuTex.needsUpdate = true;
 }
+// 2026-12-16 Brahima: the board's left screen tells the story, not the floor plan (places moved to the top bar)
+function drawDispatch(g: CanvasRenderingContext2D) {
+  const ink = '#7df59b';
+  g.fillStyle = '#020a05';
+  g.fillRect(0, 0, 760, 460);
+  g.fillStyle = ink;
+  g.font = 'bold 30px "Courier New", monospace';
+  g.fillText('SANKTUARY // DISPATCH', 30, 54);
+  const now = new Date();
+  g.font = '22px "Courier New", monospace';
+  g.fillText(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Chicago' }) + ' MSP', 610, 54);
+  g.fillRect(30, 68, 700, 2);
+  g.font = 'bold 21px "Courier New", monospace';
+  g.fillText('MISSION: AN INTEGRATED AND INTERCONNECTED', 30, 108);
+  g.fillText('AFRICAN DIASPORA. SEVEN STATIONS, ONE NETWORK.', 30, 136);
+  g.fillStyle = 'rgba(125,245,155,0.35)';
+  g.fillRect(30, 156, 700, 1);
+  const ops: [string, string, string][] = [
+    ['OP-01', 'KEEP GOING', 'FOOTAGE DUE'],
+    ['OP-02', 'CITIES VOL. 2', '3 PROFILES LEFT'],
+    ['OP-03', 'OPEN VERSES', '2 SLOTS OPEN'],
+    ['OP-04', 'THE MOVE-IN', 'FILL THE WALLS'],
+  ];
+  g.font = 'bold 26px "Courier New", monospace';
+  ops.forEach(([id, name, st], i) => {
+    const y = 200 + i * 52;
+    g.fillStyle = ink;
+    g.fillText(id, 30, y);
+    g.fillText(name, 150, y);
+    g.font = '22px "Courier New", monospace';
+    g.fillText(st, 470, y);
+    g.font = 'bold 26px "Courier New", monospace';
+    // a lamp per op: lit = needs a hand
+    g.beginPath();
+    g.arc(718, y - 9, 8, 0, 7);
+    if (i !== 2) g.fill();
+    else (g.strokeStyle = ink), g.stroke();
+  });
+  g.font = '20px "Courier New", monospace';
+  g.fillStyle = 'rgba(125,245,155,0.7)';
+  g.fillText('CLICK A STATION ON THE MAP TO OPEN ITS FILE', 30, 430);
+  for (let y = 0; y < 460; y += 4) {
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(0, y, 760, 1);
+  }
+  menuTex.needsUpdate = true;
+}
 function menuRow(uv: THREE.Vector2) {
+  if (!FULL) return -1;
   const py = (1 - uv.y) * 460;
   const i = Math.floor((py - MENU_TOP) / MENU_ROW);
   return i >= 0 && i < ORDER.length ? i : -1;
@@ -2134,13 +2184,20 @@ async function build() {
   stWall = stationWall(data, { artist: (id) => doss!.artist(id), venue: (id) => doss!.venue(id) });
   const mapMat = new THREE.MeshBasicMaterial({ map: stWall.tex, color: new THREE.Color(2.4, 2.4, 2.4), toneMapped: false });
   const cols = 3, rows2 = 2, mw = 1.36, mh = 1.24, gx = 1.5, gy = 1.38;
-  for (let r = 0; r < rows2; r++)
-    for (let c = 0; c < cols; c++) {
-      const x = 0.9 + (c - 1) * gx, y = 3.75 + (0.5 - r) * gy;
-      const m = monitor(x, y, mw, mh, mapMat, [c / cols, (c + 1) / cols, (rows2 - 1 - r) / rows2, (rows2 - r) / rows2]);
-      screenMeshes.push(m);
-      mapScreens.push(m);
-    }
+  if (FULL) {
+    for (let r = 0; r < rows2; r++)
+      for (let c = 0; c < cols; c++) {
+        const x = 0.9 + (c - 1) * gx, y = 3.75 + (0.5 - r) * gy;
+        const m = monitor(x, y, mw, mh, mapMat, [c / cols, (c + 1) / cols, (rows2 - 1 - r) / rows2, (rows2 - r) / rows2]);
+        screenMeshes.push(m);
+        mapScreens.push(m);
+      }
+  } else {
+    // 2026-12-16 Brahima: "make this one big ass screen": one seamless panel where the 3 x 2 array was
+    const m = monitor(0.9, 3.75, (cols - 1) * gx + mw, (rows2 - 1) * gy + mh, mapMat);
+    screenMeshes.push(m);
+    mapScreens.push(m);
+  }
   screenMeshes.push(monitor(-2.4, 3.05, 1.7, 1.05, screenMat('screen_radar')));
   screenMeshes.push(monitor(4.2, 4.45, 1.7, 1.05, screenMat('screen_clocks')));
   screenMeshes.push(monitor(4.2, 3.05, 1.7, 1.05, screenMat('screen_logo')));
@@ -3082,7 +3139,7 @@ function updateNav() {
   // B: a [Go to] label over every other place
   arrows.forEach((m) => {
     const id = m.userData.go as FocusId;
-    m.visible = ui === 'b' && id !== here && id !== 'map';
+    m.visible = FULL && ui === 'b' && id !== here && id !== 'map'; // move-in: places live in the top bar instead
     m.position.copy(ANCHOR[id]);
   });
 }

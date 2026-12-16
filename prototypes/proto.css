@@ -28,7 +28,11 @@ body[data-ui="b"] #dot { opacity: 0; }
 #nav button.on { color: #fff; }
 body[data-ui="a"] #nav button { text-transform: uppercase; border-bottom: 1px solid transparent; }
 body[data-ui="a"] #nav button.on { border-bottom-color: #fff; }
-body[data-ui="b"] #nav { display: none; }
+/* B: a slim top bar for places (2026-12-16, replaces the [Go to] labels in the room) */
+body[data-ui="b"] #nav { font-family: "IBM Plex Mono", Menlo, monospace; gap: 2px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 2px; }
+body[data-ui="b"] #nav button { font-size: 11px; padding: 6px 10px; text-transform: lowercase; letter-spacing: 0.04em; }
+body[data-ui="b"] #nav button.on { color: #7df59b; }
+body.full[data-ui="b"] #nav { display: none; }
 body[data-ui="c"] #nav { font-family: var(--mono); }
 body[data-ui="c"] #nav button { border: 1px solid rgba(125,245,155,0.3); background: rgba(0,10,4,0.5); color: var(--phos); }
 body[data-ui="c"] #nav button.on { background: var(--phos); color: #000; }
