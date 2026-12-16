@@ -21,7 +21,7 @@ import { library, type Read } from './library';
 import { merchRack, type Merch } from './merch';
 import { posterTexture, scrapTexture, curledPlane, pasteMat, flatPlane, tapeMat, tagTexture, wearCanvas, type WallMap, type TagStyle } from './distress';
 import { hoopGame } from './hoop';
-import { building, relayout, CUT } from './building';
+import { building, relayout, CUT, LOFT } from './building';
 import { archivePiece, SPOTS, type Archive } from './archive';
 
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
@@ -3116,6 +3116,13 @@ function quatFor(id: FocusId) {
   return new THREE.Quaternion().setFromRotationMatrix(m);
 }
 function goTo(id: FocusId) {
+  if (WALK && !mapMode) {
+    // walking: places are where you stand, so a goTo just names the zone
+    if (id === 'map') return enterMap();
+    here = id;
+    updateNav();
+    return;
+  }
   if (id === here && !move) return;
   closeAll();
   move = { t: 0, fromP: camPos.clone(), fromQ: camQuat.clone(), to: id };
@@ -3391,6 +3398,12 @@ canvas.addEventListener('pointermove', (e) => {
     inspecting.rx += dy * 0.01;
     return;
   }
+  if (WALK && !mapMode) {
+    walker.yaw -= dx * 0.0042;
+    walker.pitch = THREE.MathUtils.clamp(walker.pitch - dy * 0.0042, -1.25, 1.2);
+    walker.target = null;
+    return;
+  }
   velX = -dx * 0.0022;
   velY = -dy * 0.0022;
 });
@@ -3417,18 +3430,47 @@ canvas.addEventListener('pointerup', (e) => {
     return;
   }
   if (hit?.go) return goTo(hit.go);
+  if (WALK && mapMode) return exitMap();
+  if (WALK && hit?.item) {
+    // too far to reach: walk over, then use it
+    const d = Math.hypot(hit.item.at.x - walker.pos.x, hit.item.at.z - walker.pos.z);
+    if (d > 2.6 && Math.abs(hit.item.at.y - (walker.pos.y + 1)) < 2.2) {
+      walker.target = hit.item.at.clone().setY(walker.pos.y);
+      walker.then = hit.item;
+      return;
+    }
+  }
   if (hit?.item) use(hit.item);
-  else closeAll();
+  else if (WALK) {
+    closeAll();
+    walkToClick();
+  } else closeAll();
 });
+addEventListener('keyup', (e) => walker.keys.delete(e.code));
+addEventListener('blur', () => walker.keys.clear());
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'escape') return lib?.close() || doss?.close() || closeAll();
+  if (WALK) {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (WALK_KEYS.has(e.code)) {
+      walker.keys.add(e.code);
+      walker.target = null;
+      e.preventDefault();
+      if (mapMode) exitMap();
+      return;
+    }
+    if (k === 'm') return mapMode ? exitMap() : enterMap();
+    if (k === 'e' && hovered) return use(hovered);
+    return;
+  }
   if (/^[1-6]$/.test(k)) return goTo(ORDER[Number(k) - 1]);
   if (k === 'e' && hovered) return use(hovered);
   if (k === 'q' && ui === 'c') scanT = 0;
   if (k === 'a' && e.shiftKey) setUI('a');
 });
 function pick(): { item?: Item; go?: FocusId; wall?: THREE.Vector2 } | null {
+  if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return null; // pointer not over the room yet
   ray.setFromCamera(ndc, camera);
   // props with a proxy are tested against that box alone, never their full geometry
   const proxies: THREE.Object3D[] = [];
@@ -3495,6 +3537,8 @@ function frame() {
   for (const f of tickers) f(t, dt);
 
   // camera
+  if (WALK && !mapMode) walkStep(dt, t);
+  else {
   if (move) {
     move.t += dt / 1.9;
     const k = Math.min(move.t, 1);
@@ -3522,6 +3566,7 @@ function frame() {
   eul.y += lookX + Math.sin(t * 0.31) * 0.006;
   eul.x += lookY + Math.sin(t * 0.53) * 0.004;
   camQuat.setFromEuler(eul);
+  }
   camera.position.copy(camPos).add(tmp.set(0, Math.sin(t * 1.1) * 0.006, 0));
   // above the roof: slice the building at the cut height
   const cut = camera.position.y > H + 0.3;
@@ -3863,6 +3908,185 @@ function lofi(root: THREE.Object3D) {
   });
 }
 
+// ---------------- walking (2026-12-16 Brahima: walk the room, click to interact, take the stair to the loft) ----------------
+const WALK = !FULL;
+let mapMode = false;
+if (WALK) {
+  document.body.classList.add('walk');
+  $('help').textContent = 'WASD to walk · drag to look · click to use · M map';
+}
+const WALK_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
+const EYE = 1.62, RAD = 0.3;
+// the stair runs up the south wall from x -5.4 to the loft edge; see building.ts
+const STAIR = { x0: -5.4, x1: LOFT.x0, z0: RZ - 0.92, z1: RZ - 0.04 };
+const stairH = (x: number) => THREE.MathUtils.clamp((x - STAIR.x0) / (STAIR.x1 - STAIR.x0), 0, 1) * LOFT.y;
+const walker = {
+  pos: new THREE.Vector3(3.4, 0, 3.7), // just inside the bay door, looking at the board
+  yaw: 0.55,
+  pitch: -0.05,
+  level: 'ground' as 'ground' | 'stair' | 'loft',
+  keys: new Set<string>(),
+  target: null as THREE.Vector3 | null,
+  then: null as Item | null,
+  bob: 0,
+  blend: 1, // 0..1 fly-in from wherever the camera was
+  fromP: new THREE.Vector3(),
+  fromQ: new THREE.Quaternion(),
+};
+type Box2 = [number, number, number, number]; // x0 z0 x1 z1
+let ground: Box2[] = [], loftBoxes: Box2[] = [];
+function buildColliders() {
+  ground = [];
+  loftBoxes = [];
+  scene.updateMatrixWorld(true);
+  const b = new THREE.Box3(), sz = new THREE.Vector3(), c = new THREE.Vector3();
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || (m.material as THREE.Material).transparent && (m.material as THREE.Material).opacity < 0.05) return;
+    for (let p: THREE.Object3D | null = m; p; p = p.parent) if (!p.visible) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    b.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
+    b.getSize(sz);
+    b.getCenter(c);
+    if (sz.x > 5 || sz.z > 5 || (sz.x < 0.14 && sz.z < 0.14)) return; // walls and floors are the bounds; walk through cans
+    const box: Box2 = [b.min.x, b.min.z, b.max.x, b.max.z];
+    if (b.min.y < 1.5 && b.max.y > 0.22) {
+      if (c.x > STAIR.x0 - 0.05 && c.x < STAIR.x1 + 0.05 && c.z > STAIR.z0 - 0.1) return; // treads, stringers, rail
+      ground.push(box);
+    } else if (b.min.y > 2.5 && b.min.y < 3.6 && b.max.y > 2.85 && c.x > LOFT.x0 && c.z > LOFT.z0 + 0.1) loftBoxes.push(box);
+  });
+}
+function pushOut(p: THREE.Vector3, boxes: Box2[], r: number) {
+  for (let pass = 0; pass < 2; pass++)
+    for (const [x0, z0, x1, z1] of boxes) {
+      const nx = THREE.MathUtils.clamp(p.x, x0, x1), nz = THREE.MathUtils.clamp(p.z, z0, z1);
+      const dx = p.x - nx, dz = p.z - nz, d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) continue;
+      if (d2 > 1e-8) {
+        const d = Math.sqrt(d2), k = (r - d) / d;
+        p.x += dx * k;
+        p.z += dz * k;
+      } else {
+        // centre inside the box: leave by the nearest side
+        const opts = [p.x - x0 + r, x1 - p.x + r, p.z - z0 + r, z1 - p.z + r];
+        const i = opts.indexOf(Math.min(...opts));
+        if (i === 0) p.x = x0 - r;
+        else if (i === 1) p.x = x1 + r;
+        else if (i === 2) p.z = z0 - r;
+        else p.z = z1 + r;
+      }
+    }
+}
+const inStair = (x: number, z: number) => x > STAIR.x0 && x < STAIR.x1 + 0.05 && z > STAIR.z0 && z < STAIR.z1;
+function walkStep(dt: number, t: number) {
+  const w = walker, k = w.keys;
+  const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+  const sd = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
+  const turn = (k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0);
+  w.yaw += turn * dt * 1.9;
+  const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? 3.6 : 2.0;
+  const fwd = tmp.set(-Math.sin(w.yaw), 0, -Math.cos(w.yaw));
+  const mv = new THREE.Vector3();
+  if (f || sd) mv.set(fwd.x * f - fwd.z * sd, 0, fwd.z * f + fwd.x * sd).normalize().multiplyScalar(speed * dt);
+  else if (w.target) {
+    const d = new THREE.Vector3(w.target.x - w.pos.x, 0, w.target.z - w.pos.z);
+    const reach = w.then ? 2.0 : 0.08;
+    if (d.length() <= reach) {
+      w.target = null;
+      const it = w.then;
+      w.then = null;
+      if (it) use(it);
+    } else {
+      mv.copy(d).normalize().multiplyScalar(Math.min(d.length(), speed * dt));
+      // turn to face where we're going
+      const want = Math.atan2(-d.x, -d.z);
+      let dy = want - w.yaw;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      w.yaw += dy * Math.min(1, dt * 4);
+    }
+  }
+  const moving = mv.lengthSq() > 0;
+  if (moving) {
+    const prev = w.pos.clone();
+    const p = w.pos.add(mv);
+    if (w.level === 'ground') {
+      pushOut(p, ground, RAD);
+      p.x = THREE.MathUtils.clamp(p.x, -RX + 0.35, RX - 0.35);
+      p.z = THREE.MathUtils.clamp(p.z, -RZ + 0.35, RZ - 0.35);
+      if (inStair(p.x, p.z)) {
+        if (p.x < STAIR.x0 + 0.6) w.level = 'stair'; // stepping onto the bottom treads
+        else p.copy(prev); // walked into the side of the stair
+      }
+    }
+    if (w.level === 'stair') {
+      p.z = THREE.MathUtils.clamp(p.z, STAIR.z0 + 0.22, STAIR.z1 - 0.22);
+      if (p.x < STAIR.x0 - 0.02) w.level = 'ground';
+      else if (p.x > STAIR.x1) w.level = 'loft';
+    }
+    if (w.level === 'loft') {
+      pushOut(p, loftBoxes, RAD);
+      if (p.x < LOFT.x0 + 0.05 && p.z > STAIR.z0 + 0.1) w.level = 'stair';
+      else {
+        p.x = THREE.MathUtils.clamp(p.x, LOFT.x0 + 0.25, LOFT.x1 - 0.3);
+        p.z = THREE.MathUtils.clamp(p.z, LOFT.z0 + 0.3, RZ - 0.3);
+      }
+    }
+    if (w.pos.distanceToSquared(prev) < 1e-7 && w.target) w.target = null; // blocked
+    w.bob += mv.length() * 5.2;
+  }
+  const floorY = w.level === 'ground' ? 0 : w.level === 'loft' ? LOFT.y : stairH(w.pos.x);
+  w.pos.y += (floorY - w.pos.y) * Math.min(1, dt * 14);
+  const eye = new THREE.Vector3(w.pos.x, w.pos.y + EYE + Math.sin(w.bob) * 0.025, w.pos.z);
+  eul.set(w.pitch + Math.sin(t * 0.53) * 0.003, w.yaw + Math.sin(t * 0.31) * 0.004, 0, 'YXZ');
+  const q = new THREE.Quaternion().setFromEuler(eul);
+  if (w.blend < 1) {
+    w.blend = Math.min(1, w.blend + dt / 1.8);
+    const e = w.blend < 0.5 ? 4 * w.blend ** 3 : 1 - Math.pow(-2 * w.blend + 2, 3) / 2;
+    camPos.lerpVectors(w.fromP, eye, e);
+    camQuat.slerpQuaternions(w.fromQ, q, e);
+  } else {
+    camPos.copy(eye);
+    camQuat.copy(q);
+  }
+  baseQuat.copy(camQuat);
+  // the zone you're standing in is "here" (the spray bay, the hoop, the board use it)
+  const z = zoneAt(w.pos);
+  if (z !== here) {
+    here = z;
+    updateNav();
+  }
+}
+function zoneAt(p: THREE.Vector3): FocusId {
+  if (p.y > 1.2) return 'overview';
+  if (p.x < -2.4) return p.z < -1.2 ? 'scholar' : 'painter';
+  if (p.x > 2.4) return p.z < 0.4 ? 'artist' : 'athlete';
+  return 'desk';
+}
+function walkToClick() {
+  ray.setFromCamera(ndc, camera);
+  const y = walker.level === 'loft' ? LOFT.y : 0;
+  const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+  if (!hit || hit.distanceTo(camera.position) > 16) return;
+  walker.target = hit;
+  walker.then = null;
+}
+function enterMap() {
+  mapMode = true;
+  document.body.classList.add('mapview');
+  move = null;
+  here = 'desk';
+  goTo('map');
+}
+function exitMap() {
+  mapMode = false;
+  document.body.classList.remove('mapview');
+  move = null;
+  walker.fromP.copy(camPos);
+  walker.fromQ.copy(camQuat);
+  walker.blend = 0;
+  lookX = lookY = 0;
+}
+
 // ---------------- go ----------------
 camPos.copy(FOCUS.map.pos).add(new THREE.Vector3(1.2, 2, 3));
 baseQuat.copy(quatFor('map'));
@@ -3871,7 +4095,12 @@ setUI(ui);
 build()
   .then(async () => {
     const hash = location.hash.slice(1) as FocusId;
-    goTo(FOCUS[hash] ? hash : 'map');
+    if (WALK) {
+      mapMode = true;
+      here = 'desk';
+      goTo('map');
+      buildColliders();
+    } else goTo(FOCUS[hash] ? hash : 'map');
     if (/[?&]ui=([abc])/.test(location.search)) setUI(location.search.match(/ui=([abc])/)![1] as UI);
     // compile every shader now, so the first move between viewpoints does not hitch
     lofi(scene);
@@ -3883,7 +4112,8 @@ build()
       if (!navigator.webdriver) startSound();
       $('load').style.opacity = '0';
       setTimeout(() => $('load').remove(), 1300);
-      late ??= lateClutter().catch((e) => console.warn('late props', e));
+      late ??= lateClutter().catch((e) => console.warn('late props', e)).then(() => { if (WALK) buildColliders(); });
+      if (WALK) exitMap();
     };
     if (navigator.webdriver) return enter();
     $('load-pct').innerHTML = 'CLICK TO ENTER<small>sound on</small>';
@@ -3903,4 +4133,4 @@ function jump(id: FocusId) {
   baseQuat.copy(quatFor(id));
   updateNav();
 }
-(window as unknown as { hqp: unknown }).hqp = { lighter: (on: boolean) => lighter && (lighter.on = on), paint: (pts: [number, number][]) => { for (const [u, v] of pts) spray?.spray(new THREE.Vector2(u, v), 0.05); spray?.stop(); }, station: (id: string) => stWall?.open(id), artist: (id: string) => doss?.artist(id), venue: (id: string) => doss?.venue(id), goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS, camera } : {}) };
+(window as unknown as { hqp: unknown }).hqp = { lighter: (on: boolean) => lighter && (lighter.on = on), paint: (pts: [number, number][]) => { for (const [u, v] of pts) spray?.spray(new THREE.Vector2(u, v), 0.05); spray?.stop(); }, station: (id: string) => stWall?.open(id), artist: (id: string) => doss?.artist(id), venue: (id: string) => doss?.venue(id), goTo, jump, setUI, use: (id: string) => use(items.find((i) => i.id === id)!), items, look: (x: number, y: number) => ((lookX = x), (lookY = y)), walk: (x: number, z: number, yaw = 0, pitch = 0, level: 'ground' | 'stair' | 'loft' = 'ground') => { if (mapMode) exitMap(); walker.pos.set(x, level === 'loft' ? LOFT.y : 0, z); walker.level = level; walker.yaw = yaw; walker.pitch = pitch; walker.blend = 1; walker.target = null; }, keys: walker.keys, walker, colliders: () => ground.length, map: () => (mapMode ? exitMap() : enterMap()), scan: () => (scanT = 0), hover: (x: number, y: number) => ndc.set(x, y), hoverItem: (id: string) => { const v = items.find((i) => i.id === id)!.at.clone().project(camera); ndc.set(v.x, v.y); }, ...(import.meta.env.DEV ? { scene, FOCUS, camera } : {}) };

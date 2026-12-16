@@ -187,3 +187,7 @@ body.inspecting #nav, body.inspecting #a-place, body.inspecting #help, body.insp
 #merch .full img { max-width: 86vw; max-height: 86vh; border: 14px solid #f4f1ea; border-bottom-width: 48px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 #merch .full button { position: absolute; top: 20px; right: 24px; font: bold 13px var(--mono); color: #ece6d6; background: none; border: 0; cursor: pointer; }
 body.merch #a-inspect { display: none; }
+
+/* walking (2026-12-16): no places bar, you walk there */
+body.walk #nav { display: none; }
+body.walk #help { letter-spacing: 0.02em; }
