@@ -823,7 +823,7 @@ const FOCUS: Record<FocusId, { label: string; pos: THREE.Vector3; look: THREE.Ve
   map: { label: 'Cutaway', pos: new THREE.Vector3(5.2, 9.6, 12.4), look: new THREE.Vector3(0.2, 0.0, -0.9) },
   // the war room from the loft rail
   overview: { label: 'The loft', pos: new THREE.Vector3(0.9, 4.25, 4.85), look: new THREE.Vector3(0.9, 0.6, -5.0) },
-  desk: { label: 'War table', pos: new THREE.Vector3(0.9, 1.75, -1.95), look: new THREE.Vector3(0.9, 1.25, -6) },
+  desk: FULL ? { label: 'War table', pos: new THREE.Vector3(0.9, 1.75, -1.95), look: new THREE.Vector3(0.9, 1.25, -6) } : { label: 'The board', pos: new THREE.Vector3(0.75, 1.7, -0.9), look: new THREE.Vector3(0.75, 3.2, -6) },
   scholar: { label: 'The scholar', pos: new THREE.Vector3(-1.6, 1.7, -1.4), look: new THREE.Vector3(-8, 1.2, -5.2) },
   painter: { label: 'The painter', pos: new THREE.Vector3(-1.4, 1.7, 0.9), look: new THREE.Vector3(-8.2, 1.35, 0.4) },
   artist: { label: 'The artist', pos: new THREE.Vector3(2.4, 1.7, -1.6), look: new THREE.Vector3(7.4, 1.15, -5.0) },
@@ -1609,18 +1609,18 @@ async function clutter() {
   if (FULL) can(1.6, 0, 2.6, '#c4452f', true);
   if (FULL) papers(1.0, 0.55, 1.72, 3, 0.25);
   // paper on the war table and around it
-  papers(0.9, 0.795, -3.55, 5, 0.6);
+  if (FULL) papers(0.9, 0.795, -3.55, 5, 0.6);
   if (FULL) papers(1.2, 0, -2.6, 7, 1.6);
-  mug(0.35, 0.79, -3.35);
+  if (FULL) mug(0.35, 0.79, -3.35);
   await prop('metal_trash_can', 2.3, 0, -6.4, 0.4);
   if (FULL) crumples(2.4, -5.7, 6);
-  cable([[1.4, -3.9], [2.0, -4.6], [2.6, -5.9], [3.0, -6.8]]);
+  if (FULL) cable([[1.4, -3.9], [2.0, -4.6], [2.6, -5.9], [3.0, -6.8]]);
   // BNC and power bundle: from under the monitor wall, down the brick, across the floor, up the back of the war table
-  for (const [dx, col] of [[0, '#0d0d0d'], [0.05, '#2b2b2b'], [0.1, '#0d0d0d'], [0.15, '#3a3a3a']] as const) {
+  if (FULL) for (const [dx, col] of [[0, '#0d0d0d'], [0.05, '#2b2b2b'], [0.1, '#0d0d0d'], [0.15, '#3a3a3a']] as const) {
     const pts = [[0.3 + dx, 1.5, -6.86], [0.32 + dx, 0.6, -6.87], [0.36 + dx, 0.03, -6.75], [0.5 + dx, 0.02, -5.2], [0.62 + dx, 0.03, -4.25], [0.66 + dx, 0.45, -4.05], [0.7 + dx, 0.8, -3.98]].map(([x, y, z]) => new THREE.Vector3(x, y, z));
     scene.add(mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.008, 6), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })));
   }
-  cable([[0.4, -3.9], [-0.6, -4.8], [-1.2, -6.85]]);
+  if (FULL) cable([[0.4, -3.9], [-0.6, -4.8], [-1.2, -6.85]]);
   // scholar: notes everywhere
   papers(-5.9, 0.795, -5.4, 4, 0.5);
   if (FULL) papers(-6.0, 0, -4.2, 9, 1.8);
@@ -1640,7 +1640,7 @@ async function clutter() {
   floorLamp(4.4, -6.2);
   // living details: ashtrays on the lounge and war tables, a fan by the sofa, the clock over the scholar
   ashtray(1.12, 0.55, 1.62, 0.4);
-  ashtray(1.45, 0.795, -3.3, -0.8);
+  if (FULL) ashtray(1.45, 0.795, -3.3, -0.8);
   pedestalFan(2.55, 3.1, Math.PI + 0.5);
   wallClock(-3.6, 3.1, -ORZ + 0.06, 0);
   // athlete: a bench with a towel on it
@@ -2162,6 +2162,8 @@ async function build() {
   scene.children.slice(wallStart).forEach((o) => wallG.attach(o));
   scene.add(wallG);
 
+  // the war table (2026-12-15 Brahima: removed; the board on the wall stays). Only with ?full.
+  if (FULL) {
   // the desk
   await gprop('metal_office_desk', 0.9, 0, -3.6, Math.PI, true);
   const laptop = await prop('classic_laptop', 0.75, 0.79, -3.7, 0.12);
@@ -2196,6 +2198,7 @@ async function build() {
   deskLamp.castShadow = true;
   scene.add(deskLamp, deskLamp.target);
   await prop('metal_stool_01', 0.9, 0, -2.85);
+  }
   await prop('security_camera_01', -ORX + 0.35, 4.5, -ORZ + 0.35, Math.PI * 0.75);
 
   // ======== THE SCHOLAR (north west): shelves, a reading desk, the chalkboard ========
@@ -2597,7 +2600,7 @@ async function grimeClutter() {
     gpiece('can_crushed_green', 2.25, 0.045, 2.85, [0, -0.6, 0]), // on the pizza box
     gpiece('magazine', -0.4, 0, 3.0, [0, -0.3, 0]),
     // war table and the artist's desk
-    gpiece('cd_stack', 1.75, 0.795, -3.25, [0, 0.2, 0]),
+    ...(FULL ? [gpiece('cd_stack', 1.75, 0.795, -3.25, [0, 0.2, 0])] : []),
     gpiece('game_stack', 6.25, 0.79, -5.9, [0, -0.3, 0]),
     gpiece('vhs_stack', 7.35, 0, -1.15, [0, 0.5, 0]),
     gpiece('spray_bottle', -6.3, 0, 2.4, [0, 0.8, 0]),

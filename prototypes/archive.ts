@@ -24,7 +24,6 @@ export const SPOTS: Record<keyof Archive, Spot[]> = {
     { p: [-5.0, 0.79, -4.4], ry: 0.3, size: 0.24, tilt: -0.25 },
   ],
   props: [
-    { p: [0.15, 0.79, -2.55], ry: 0.25, size: 0.16, tilt: -0.2 },
     { p: [0.4, 0.55, -1.0], ry: -0.3, size: 0.16, tilt: -0.2 },
     { p: [1.7, 2.93, 4.15], ry: Math.PI - 0.2, size: 0.16, tilt: -0.2 },
     { p: [4.4, 0.79, -4.55], ry: 0.1, size: 0.16, tilt: -0.2 },
