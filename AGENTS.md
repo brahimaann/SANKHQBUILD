@@ -45,6 +45,7 @@ Sanktuary world and a living archive. It is built separately from the Sanktuary 
   - The loft is only overhead on the south wall.
   - There is a clear 3.5 x 3.5 m shooting lane at the hoop.
 - Show the owner a prototype before any major build.
+- The full vision, influences and the owner's own prompts: docs/VISION.md.
 - Lights: change `intensity`, never `.visible`. Toggling visibility recompiles every shader.
 
 ## Testing
