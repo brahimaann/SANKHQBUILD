@@ -1,42 +1,35 @@
 # Sanktuary Console
 
-A standalone 3D menu for the Sanktuary network. Deploy the contents of `console/dist` together under any static path over HTTPS.
+A static front door for Sanktuary. First visits start in CITIES. Returning visitors pick up at their last section. Sign-in stays on the Studio OS.
 
-## Run and verify
+## Run
 
-From the repository root with Node 24, run the following commands.
-
-```sh
-npm ci
-cd console
-npx vite
-```
-
-Stop the server before running the following checks from `console/`. The test starts a temporary production preview. Playwright is installed locally without changing the shared package files.
+From the repo root with Node 24, run `npm ci`, then `cd console` and `npx vite`. For a production preview, run the checks below from console and then `npx vite preview`.
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.66.1
 npx playwright install chromium
 npx tsc --noEmit --strict
 npx vite build
+node budget.mjs
 node smoke.mjs
-node smoke.mjs --screens
 ```
 
-Screenshots in [screens](screens/) use 960 × 540, 390 × 844 and 844 × 390 Chromium viewports. These do not measure iPhone speed.
+The workflow runs these checks on branch pushes. Run `node smoke.mjs --screens` to record [both themes and the city intro](screens/). Run `node metrics.mjs` separately for six draw counts, a 20-frame software-rendered sample and ten theme swaps. Its instrumented build stays outside dist. SwiftShader is a regression check, not a phone performance measurement.
 
 ## Controls
 
-Tap or press a key to start. Tap again to skip. After the first visit the intro lasts about a second. Use `?boot` for the full intro, `?skip` for immediate access or `?theme=mercury` and `?theme=ice` to preview a skin. Reduced motion skips the intro.
+- Tap to begin. Tap again to skip the city. Use `?boot` for a full replay, `?skip` to open directly or `?theme=mercury` for the night theme. Reduced motion bypasses the city.
+- Drag the wheel, swipe, use the arrow keys, scroll, or use the directional pad. Right enters the list. Enter opens. Left or Escape goes back. Tab reaches the accessible section menu and player controls.
+- Keys 1–6 select CITIES, MRND, LIBRARY, SHOP, HQ and SYSTEM. Tap a row to open it. In Library, Play starts the radio and Minimize keeps it in the HUD. Mute affects all output. System sound controls the menu.
+- On iPhone use Safari’s Share menu and Add to Home Screen. Use `?debug=1` to see frame rate, resolution, draw calls, renderer memory and audio status during device testing.
 
-Drag vertically or use the wheel or arrow keys. Right enters a section. Enter opens an item. Left or Escape backs out. Tap a row on touch screens. Tab reaches the section buttons, items and dialog controls. A standard controller uses the directional pad, first face button to confirm and second to go back.
+## Publishing and data
 
-## Content and integration
+Deploy dist together over HTTPS. On sanktuary.studio the Console uses the public feeds directly. For another origin, run `node snapshot.mjs` after building to include public metadata from the OS. Rebuild and refresh that snapshot when releases change. The script never copies audio. Without a snapshot, a separate origin uses public/content.json and synthesized preview stations. See [integration notes](DEEP-LINKS.md).
 
-Edit [public/content.json](public/content.json) to change descriptions and destinations. Keep the section IDs aligned with the builders in scene/icons.ts. The loader fetches the same relative URL at runtime. Each item has a title (t), summary (s), kind and optional body. Links use HTTPS anchors. Tools without confirmed routes open the desktop root. The radio uses the synthesized stations in audio.ts until a Library feed is available.
+One HTML audio element plays uploads. A Web Audio analyser reads a copy where captureStream is supported. On browsers without it the real-track meter remains at baseline pending OS peak data. The synthesized preview has its own analyser. A network connection is required.
 
-The shared state in state.ts drives ui/ and scene/. The browser stores theme, menu sound, last section and intro history when local storage is available. Add to Home Screen uses the manifest and touch icon. Network access is required.
+## Release checks
 
-## Device checks before release
-
-On an iPhone, test portrait and landscape with the browser bars expanded and collapsed. Time a cold load on Wi-Fi separately from the intro and profile frame times during repeated flicks. Verify audio after switching apps, the VoiceOver section and item order, Home Screen launch and anchor navigation inside the Claude preview. Check a physical controller separately.
+On physical iPhone Safari and Home Screen, time a cold start and flick through both themes while watching the debug display. Check rotation with safe areas, reduced motion, reduced transparency and VoiceOver. With an uploaded track, test the silent switch, lock-screen controls, automatic advance, interruption and return from another app. Check plain links in the Claude iOS preview and test a hardware controller. Chromium cannot certify these checks.
