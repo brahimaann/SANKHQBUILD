@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Sanktuary Console</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- start gate: unlocks audio -->
+<div id="gate">
+  <div class="gate-dot"></div>
+  <div class="gate-txt"><span class="kbd-only">PRESS START</span><span class="touch-only">TAP TO START</span></div>
+</div>
+
+<!-- wordmark shown after the boot flash -->
+<div id="mark">
+  <div class="mark-word">SANKTUARY</div>
+  <div class="mark-sub">NETWORK SYSTEM &middot; 2K</div>
+</div>
+<div id="flash"></div>
+
+<!-- menu chrome -->
+<div id="ui">
+  <div id="top">
+    <div class="top-l"><span class="led"></span>ONLINE <b>&middot;</b> <span id="clock"></span></div>
+    <div class="top-r wm">SANKTUARY</div>
+  </div>
+  <div id="cat-label"></div>
+  <div id="list"></div>
+  <div id="hints">
+    <span class="kbd-only">&uarr; &darr; SPIN &nbsp;&nbsp; &rarr; ENTER &nbsp;&nbsp; &larr; BACK</span>
+    <span class="touch-only">SWIPE UP OR DOWN TO SPIN &middot; TAP TO OPEN</span>
+  </div>
+</div>
+
+<!-- opened item -->
+<div id="panel" aria-hidden="true">
+  <div class="shell">
+    <div class="shell-top"><span class="grip"></span><span id="p-kicker"></span><button class="x" id="p-close" aria-label="Back">&times;</button></div>
+    <div class="lcd" id="p-lcd"></div>
+    <div class="shell-body" id="p-body"></div>
+  </div>
+</div>
+
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
