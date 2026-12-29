@@ -19,6 +19,7 @@ const ribbonMat = (phase: number, amp: number) =>
       float w = sin(x + time * .35) * amp + sin(x * 2.3 - time * .5 + phase) * amp * .35;
       p.y += w + (uv.y - .5) * (1.2 + .8 * sin(x * .7 + time * .2));
       p.z += cos(x * 1.4 + time * .3) * .8;
+      p.y += sin(time * .22 + phase * 1.7) * .55; // slow rise and fall, not just side to side
       vF = abs(cos(x + time * .35)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.); }`,
     fragmentShader: `uniform vec3 col; varying vec2 vUv; varying float vF;
     void main(){ float e = pow(abs(vUv.y - .5) * 2., 6.);   // bright edges, clear middle like a ribbon of glass
@@ -93,7 +94,7 @@ const spkMat = new THREE.ShaderMaterial({
   blending: THREE.AdditiveBlending,
   uniforms: { time: { value: 0 }, col: { value: new THREE.Color() }, px: { value: 1 } },
   vertexShader: `attribute float ph, sz; uniform float time, px; varying float vA;
-    void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vA = pow(.5 + .5 * sin(time * 1.3 + ph * 3.), 4.);
+    void main(){ vec3 q = position; q.y += sin(time * .3 + ph * 6.) * .35; vec4 mv = modelViewMatrix * vec4(q,1.); vA = pow(.5 + .5 * sin(time * 1.3 + ph * 3.), 4.);
       gl_PointSize = sz * px * 60. / -mv.z * (.4 + vA); gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `uniform vec3 col; varying float vA;
     void main(){ vec2 p = abs(gl_PointCoord - .5) * 2.; float s = max(1. - p.x * 9. - p.y, 0.) + max(1. - p.y * 9. - p.x, 0.);
@@ -133,7 +134,7 @@ for (const [x, y, z, r] of [
   [5.5, 4.2, -9, 0.45],
   [6.5, -3.9, -8, 0.35],
   [11, 5, -20, 0.8],
-  [-12, -1, -18, 0.9],
+  [-13, 6, -20, 0.9],
   [1.5, -5, -16, 0.6],
 ]) {
   const g = new THREE.Group();

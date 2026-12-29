@@ -3,6 +3,7 @@ import { spkMat } from './background';
 import { bootCam } from './boot';
 import { camera, renderer } from './sky';
 import { track, wheel } from './wheel';
+import { layoutBeads } from './beads';
 // ------------------------------------------------------------------ layout
 let W = 1,
   H = 1,
@@ -27,6 +28,8 @@ function layout() {
   track.scale.setScalar(R);
   wheel.position.set(rowX, wheelY, -R);
   wheel.rotation.y = portrait ? 0.22 : 0.5;
+  // beaded loop: smaller, just left of the menu loop and a little behind it
+  layoutBeads(rowX - R * (portrait ? 0.55 : 0.8), wheelY, -R * 1.5, R * 0.6, wheel.rotation.y + 0.75);
   spkMat.uniforms.px.value = renderer.getPixelRatio() * Math.min(1, H / 800) * 1.2;
 }
 let timer = 0;

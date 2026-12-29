@@ -8,6 +8,7 @@ import { boot, bootCam, bootFrame } from './scene/boot';
 import { iconScale, layout, R } from './scene/layout';
 import { buildEnv, camera, renderer, scene, sky, THEMES } from './scene/sky';
 import { halo, updateWheel } from './scene/wheel';
+import { updateBeads } from './scene/beads';
 import { model, motion, spring, watch } from './state';
 import { placeDom } from './ui/menu';
 // ------------------------------------------------------------------ theme switching (tweened)
@@ -112,10 +113,11 @@ function frame() {
   updatePlanets(t);
   if (!idle) quality(ms);
   updateWheel(dt, t, R, iconScale);
+  updateBeads(t);
   if (motion.matches) par.set(0, 0);
-  camP.set(par.x * 0.4, -par.y * 0.25, 10);
+  camP.set(par.x * 0.4, -par.y * 0.4, 10);
   camera.position.lerp(camP, 0.04);
-  camera.lookAt(par.x * 0.4, 0, 0);
+  camera.lookAt(par.x * 0.4, -par.y * 0.15, 0);
   renderer.render(scene, camera);
   if (debug && ++count && now - since > 1000) {
     const info = renderer.info;
