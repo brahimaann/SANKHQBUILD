@@ -25,6 +25,8 @@ body.mercury #bar { background: linear-gradient(180deg, rgba(60,70,150,.55), rgb
 .pill:focus-visible { outline: 2px solid #2d6bff; outline-offset: 2px; }
 label.pill { display: inline-flex; align-items: center; }
 label.pill input { display: none; }
+#mixl { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 9px; letter-spacing: .25em; }
+#mixl input { width: min(260px, 50vw); accent-color: #2d6bff; height: 32px; }
 #hint { position: fixed; top: 46%; left: 0; right: 0; text-align: center; font-size: 10px; letter-spacing: .4em; opacity: .55; pointer-events: none; transition: opacity .6s; }
 </style>
 </head>
@@ -37,6 +39,7 @@ label.pill input { display: none; }
   <button class="pill" id="play">PLAY</button>
   <label class="pill ghost">YOUR TRACK<input type="file" id="file" accept="audio/*"></label>
   <button class="pill ghost" id="theme">MERCURY</button>
+  <label id="mixl">LIQUID <input type="range" id="mix" min="0" max="100" value="50" aria-label="Liquid to ferrofluid"> FERRO</label>
 </div>
 <script type="module" src="./orb.ts"></script>
 </body>

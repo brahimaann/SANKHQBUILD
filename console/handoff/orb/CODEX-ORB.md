@@ -31,6 +31,7 @@ How it works, so you can lift it instead of starting over:
 - Audio: AnalyserNode (fftSize 2048) split into bass 30 to 150 Hz, mid 300 to 2000 Hz, high 4 to 12 kHz.
   Fast attack, slow release smoothing, and a simple onset kick when bass jumps by more than 0.08.
 - Ice and Mercury themes; drag to turn the orb.
+- A LIQUID to FERRO slider (`uFerro` 0 to 1). 0 is clear liquid glass (transmission, big sloshing lobes, no spikes); 1 is black ferrofluid (metal, sharp cones). The owner wants **a mix between the two**: default 0.5, glassy dark-blue liquid with half-height spikes. Keep the blend as a setting, not a user slider, unless the owner asks.
 
 ## Build
 
@@ -57,7 +58,8 @@ How it works, so you can lift it instead of starting over:
 6. **Accessibility and safety.** Reduced motion: no spikes, a slow breathing swell only. No flashing
    brighter than the guidelines allow (no more than 3 flashes a second). Play/pause and next stay
    reachable by keyboard and VoiceOver; the orb is decorative (`aria-hidden`).
-7. **Themes.** Ice: deep navy liquid with icy reflections and a pale glass rim. Mercury: near-black
+7. **Liquid and ferro mix.** Ship the blend at the owner's chosen value (default 0.5). On weak phones, swap transmission for a cheap fake (fresnel + env tint), because transmission renders the scene twice.
+8. **Themes.** Ice: deep navy liquid with icy reflections and a pale glass rim. Mercury: near-black
    liquid with violet reflections.
 
 ## Done means

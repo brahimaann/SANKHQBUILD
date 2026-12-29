@@ -21,6 +21,7 @@ const THEMES = {
 };
 type ThemeName = keyof typeof THEMES;
 let theme: ThemeName = 'ice';
+let setMix: (v: number) => void = () => {};
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
@@ -58,7 +59,7 @@ for (let i = 0; i < SPIKES; i++) { // fibonacci sphere, then a little jitter so 
   spikeDirs.push(new THREE.Vector3(Math.cos(a) * r + (Math.random() - .5) * .08, y, Math.sin(a) * r + (Math.random() - .5) * .08).normalize());
 }
 const U = {
-  uTime: { value: 0 }, uBass: { value: 0 }, uMid: { value: 0 }, uHigh: { value: 0 }, uKick: { value: 0 },
+  uFerro: { value: .5 }, uTime: { value: 0 }, uBass: { value: 0 }, uMid: { value: 0 }, uHigh: { value: 0 }, uKick: { value: 0 },
   uSpikes: { value: spikeDirs }, uSpin: { value: new THREE.Matrix3() },
 };
 const NOISE = /* glsl */`
@@ -84,13 +85,15 @@ float snoise(vec3 v){
   return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
 }`;
 const SURF = /* glsl */`
-uniform float uTime, uBass, uMid, uHigh, uKick; uniform vec3 uSpikes[${SPIKES}]; uniform mat3 uSpin;
+uniform float uFerro, uTime, uBass, uMid, uHigh, uKick; uniform vec3 uSpikes[${SPIKES}]; uniform mat3 uSpin;
 ${NOISE}
 // radius of the liquid surface in direction d
 float radiusAt(vec3 d){
   float t = uTime;
   float r = 1.0 + uKick * 0.10;                                        // swell on the kick
-  r += snoise(d * 1.3 + vec3(0., t * .25, 0.)) * (0.04 + uBass * 0.14); // slow liquid wobble
+  float liq = 1.0 - uFerro;
+  r += snoise(d * 1.3 + vec3(0., t * .25, 0.)) * (0.04 + uBass * (0.14 + liq * 0.16)); // slow liquid wobble
+  r += snoise(d * 2.2 + vec3(t * .4, 0., t * .3)) * liq * (0.02 + uMid * 0.09);       // sloshing lobes
   r += snoise(d * 4.0 - vec3(t * .6)) * (0.008 + uHigh * 0.03);         // fine ripples on the highs
   r += sin(dot(d, vec3(0., 1., 0.)) * 18.0 - t * 6.0) * uHigh * 0.012;  // travelling rings
   // ferrofluid: sharp cones that grow with the bass and mids
@@ -102,7 +105,7 @@ float radiusAt(vec3 d){
     float jitter = 0.75 + 0.25 * sin(t * 3.0 + float(i) * 1.7);
     sp = max(sp, h * h * (1.5 - 0.5 * h) * jitter);
   }
-  r += sp * (0.02 + uBass * 0.55 + uMid * 0.25);
+  r += sp * (0.02 + uBass * 0.55 + uMid * 0.25) * uFerro;
   return r;
 }
 vec3 surf(vec3 d){ return d * radiusAt(d); }
@@ -145,9 +148,9 @@ scene.add(shell);
 // soft halo behind and a contact glow below
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(170,210,255,.5)'); r.addColorStop(1, 'rgba(80,140,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
-halo.position.z = -1.5; halo.scale.setScalar(6); scene.add(halo);
+halo.position.set(0, .3, -1.5); halo.scale.setScalar(6); scene.add(halo);
 const pool = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .35 }));
-pool.rotation.x = -Math.PI / 2; pool.position.y = -1.95; scene.add(pool);
+pool.rotation.x = -Math.PI / 2; pool.position.y = -1.65; scene.add(pool);
 
 // ---------------------------------------------------------------- audio
 let ctx: AudioContext | null = null, an: AnalyserNode, out: GainNode;
@@ -206,13 +209,23 @@ play.addEventListener('click', () => {
   if (!el) { el = new Audio(); el.loop = true; elSrc = ctx!.createMediaElementSource(el); elSrc.connect(out); el.addEventListener('pause', sync); el.addEventListener('play', sync); }
   el.src = URL.createObjectURL(f); now.textContent = f.name.replace(/\.[^.]+$/, ''); el.play().then(sync, sync);
 });
+const mix = $('mix') as HTMLInputElement;
+setMix = (v: number) => {
+  U.uFerro.value = v; const th = THEMES[theme];
+  // liquid glass at 0, black ferrofluid at 1
+  orbMat.transmission = (1 - v) * .95; orbMat.thickness = 1.6; orbMat.ior = 1.33;
+  orbMat.metalness = .15 + v * .85; orbMat.roughness = .04 + v * .03;
+  orbMat.color.set(th.orb).lerp(new THREE.Color('#dbe8ff'), 1 - v);
+  orbMat.attenuationColor.set(th.glow); orbMat.attenuationDistance = 2.5;
+};
+mix.addEventListener('input', () => setMix(+mix.value / 100));
 $('theme').addEventListener('click', () => setTheme(theme === 'ice' ? 'mercury' : 'ice'));
 
 function setTheme(n: ThemeName) {
   theme = n; const th = THEMES[n];
   const u = (sky.material as THREE.ShaderMaterial).uniforms; u.top.value.set(th.top); u.mid.value.set(th.mid); u.bot.value.set(th.bot);
   orbMat.color.set(th.orb); shellMat.uniforms.col.value.set(th.glow); renderer.toneMappingExposure = th.exp; buildEnv(th.hi, th.lo);
-  document.body.classList.toggle('mercury', n === 'mercury'); $('theme').textContent = n === 'ice' ? 'MERCURY' : 'ICE';
+  setMix(U.uFerro.value); document.body.classList.toggle('mercury', n === 'mercury'); $('theme').textContent = n === 'ice' ? 'MERCURY' : 'ICE';
 }
 setTheme(new URLSearchParams(location.search).get('theme') === 'mercury' ? 'mercury' : 'ice');
 
@@ -247,7 +260,7 @@ renderer.setAnimationLoop(() => {
   if (!drag) turnV.multiplyScalar(.96);
   turn.x += turnV.x + 0; turn.y += turnV.y + .0015;
   orb.rotation.set(turn.x, turn.y, 0);
-  orb.position.y = Math.sin(t * .9) * .08; shell.position.y = orb.position.y;
+  orb.position.y = .3 + Math.sin(t * .9) * .08; shell.position.y = orb.position.y;
   halo.material.opacity = .4 + bass * .5; (pool.material as THREE.MeshBasicMaterial).opacity = .25 + bass * .4;
   renderer.render(scene, camera);
 });
