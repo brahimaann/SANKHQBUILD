@@ -148,7 +148,7 @@ What to carry into the Radio orb:
 - This sits beside the liquid-ferro Blend in ORB-LEVITATED-DROP.md. Brahima picks which one ships; until then build the motion so either surface can wear it.
 - Perf: full-screen raymarch is fine on laptop; on phones render the drop to a half-res target sized to its bounding box.
 
-## Update 2: alive, never the same twice (owner, 2026-12-29, wins over everything above)
+## Update 2: alive, never the same twice (owner, 2026-12-29; section 0 wins where they differ)
 
 The owner's words: "I want it to be reactive to the music, to the exact, not to the hertz of it. I want it
 to be very dynamic and lively. It's not bending and shaping itself like the examples are. It looks like
