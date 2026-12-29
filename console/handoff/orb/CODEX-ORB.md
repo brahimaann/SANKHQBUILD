@@ -7,6 +7,35 @@ owner's words win: list the difference in the PR instead of silently choosing.
 Finish or commit your current Round 2 work, then `git pull` (this brief and `console/handoff/orb/` were pushed to the branch), before starting this. Push only to
 `claude/project-thread-4905tf`.
 
+## Phase 1 scope (owner, 2026-12-29: read this first, it wins over everything below)
+
+The owner reviewed this brief: strong direction, too much for a first pass. Build only this now.
+
+- **Three modes, not eight.** Levitated star, Twin merge and Ferro bloom. Make them clearly different
+  and polished, with liquid morphs between them. The other modes in section 0 and Update 2 are the
+  backlog for Phase 2, after the owner signs off on these three.
+- **One analysis format: `<track>.viz.json`** as defined in section 0 D. Ignore `.env.json` and
+  `.analysis.json` further down; they are older names for the same idea. Live analysis (desktop,
+  generative stations) produces the same fields in memory.
+- **Song identity.** Seed from the track id only, so each song has a recognisable look (starting mode,
+  palette, lobe range, camera). Each playback adds only small variation (timing of mode switches, which
+  droplet splits off). This replaces "seed = track id (see Phase 1 scope: small variation per playback only)".
+- **Sync is a measured target.** Aim for kicks and snares on the frame they are heard. Measure the
+  offset on a laptop and on a real iPhone (debug HUD shows it), expose an offset setting, and report the
+  numbers in the PR. Within about 2 frames (33 ms) is acceptable for Phase 1.
+- **Cheap physics first.** Damped harmonic deformation of one mesh plus instanced satellite droplets.
+  No SDF raymarching, metaballs or transmission until profiling on an iPhone shows there is room; the
+  clear-drop refraction stays laptop-only until then.
+- **Keep**: event reactions (kick impact, snare ripple, melody stretch, droplet separation), the
+  persistent mini-orb while browsing, and the dark-blue liquid glass mixed with chrome ferrofluid as the
+  surface.
+- **Dependency: the upload pipeline.** The live OS does not produce `.viz.json` yet. For Phase 1, write
+  the generator script (`console/tools/viz.mjs` or a Python step), run it by hand on the three test
+  tracks, and commit their `.viz.json` with the test page. Hooking it into the OS upload is a separate
+  task in the sanktuary-OS repo; list what it needs in the PR, don't build it here.
+- **Proof**: three contrasting songs (afrobeat groove, slow ballad, hard drop), a 20 s clip of each in
+  the PR, debug HUD with measured sync and fps.
+
 ## 0. Owner's latest direction (2026-12-29, overrides anything below that conflicts)
 
 Brahima's feedback on the prototypes, in Brahima's own words: "I want it to be reactive to the music, to the exact, not to the hertz of it... very dynamic and lively. It's not bending and shaping itself like the examples are... it looks like it's doing the same shape just over and over again." The ask: make it feel like the old Windows Media Player visualizer (the XP era, not 98): "a lot of different modes... different visuals for different songs, and it never seemed to repeat itself". All of it as **liquid, in the Y2K neo-futurist style**.
@@ -211,7 +240,7 @@ Optional extras: stretched ribbon, double helix of beads, frozen ice shell crack
 
 Rules for modes:
 - **Every mode has parameters** (lobe range, viscosity, spring stiffness, palette, camera path, droplet
-  count). On each entry they are randomised within tasteful bounds from a seed = track id + play count,
+  count). On each entry they are randomised within tasteful bounds from a seed = track id (see Phase 1 scope: small variation per playback only),
   so the same mode never looks the same twice.
 - **The song picks the family**: tempo, energy, brightness and percussiveness bias which modes are
   likely (fast and bright → splash crown, chrome rain; slow and warm → levitated star, mirror pool).
