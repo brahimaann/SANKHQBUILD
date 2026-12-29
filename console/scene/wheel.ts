@@ -96,7 +96,7 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
   } else if (!spring.dragging) {
     for (let remaining = dt; remaining > 0; remaining -= 0.008) {
       const h = Math.min(0.008, remaining);
-      spring.velocity += ((model.catGo - spring.position) * 200 - 23 * spring.velocity) * h;
+      spring.velocity += ((model.catGo - spring.position) * 300 - 28 * spring.velocity) * h;
       spring.position += spring.velocity * h;
     }
     if (Math.abs(model.catGo - spring.position) < 0.002 && Math.abs(spring.velocity) < 0.04) {
@@ -111,6 +111,8 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
   const crossing = Math.round(spring.position);
   if (crossing !== passed) {
     sfx.tick(spring.velocity < 0 ? -spring.velocity : spring.velocity);
+    if (!motion.matches)
+      document.getElementById('rail')?.animate([{ opacity: 0.4 }, { opacity: 1 }], 130);
     passed = crossing;
   }
   const spin = spring.position * STEP;

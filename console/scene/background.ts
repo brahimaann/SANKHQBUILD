@@ -7,6 +7,7 @@ const ribbonMat = (phase: number, amp: number) =>
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     uniforms: {
       time: { value: 0 },
       col: { value: new THREE.Color() },
@@ -116,12 +117,15 @@ const disc = new THREE.MeshPhysicalMaterial({
   color: '#eef2ff',
   metalness: 1,
   roughness: 0.05,
-  iridescence: 0.7,
+  iridescence: 0.3,
   iridescenceIOR: 1.6,
   iridescenceThicknessRange: [200, 900],
 });
 
 // floating chrome planets with rings (background)
+const spheres = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 32, 16), chrome, 7);
+const rings = new THREE.InstancedMesh(new THREE.TorusGeometry(1.65, 0.09, 8, 64), chrome, 7);
+scene.add(spheres, rings);
 const planets: { g: THREE.Group; base: THREE.Vector3; ph: number }[] = [];
 for (const [x, y, z, r] of [
   [3.5, 4.6, -14, 1.0],
@@ -133,14 +137,24 @@ for (const [x, y, z, r] of [
   [1.5, -5, -16, 0.6],
 ]) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 24), chrome));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.65, r * 0.09, 12, 96), chrome);
+  g.scale.setScalar(r);
+  const ring = new THREE.Object3D();
   ring.scale.z = 0.35;
   ring.rotation.x = 1.25 + Math.random() * 0.3;
   ring.rotation.y = (Math.random() - 0.5) * 0.6;
   g.add(ring);
   g.position.set(x, y, z);
-  scene.add(g);
+
   planets.push({ g, base: g.position.clone(), ph: Math.random() * 6 });
+}
+export function updatePlanets(t: number) {
+  planets.forEach(({ g, base, ph }, i) => {
+    g.position.y = base.y + Math.sin(t * 0.4 + ph) * 0.25;
+    g.rotation.y = t * 0.08 + ph;
+    g.updateMatrixWorld();
+    spheres.setMatrixAt(i, g.matrixWorld);
+    rings.setMatrixAt(i, g.children[0].matrixWorld);
+  });
+  spheres.instanceMatrix.needsUpdate = rings.instanceMatrix.needsUpdate = true;
 }
 export { arcMat, chrome, chromeBlue, disc, glass, planets, ribbons, spkGeo, spkMat };

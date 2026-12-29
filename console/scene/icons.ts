@@ -81,12 +81,15 @@ const MAKE: Record<string, () => THREE.Object3D> = {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 16, 48), chrome));
     g.add(new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.028, 10, 48), glass));
+    const teeth = new THREE.InstancedMesh(new RoundedBoxGeometry(0.14, 0.16, 0.16, 2, 0.03), chrome, 8);
+    g.add(teeth);
     for (let i = 0; i < 8; i++) {
-      const t = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.16, 0.16, 2, 0.03), chrome);
+      const t = new THREE.Object3D();
       const a = (i / 8) * Math.PI * 2;
       t.position.set(Math.cos(a) * 0.43, Math.sin(a) * 0.43, 0);
       t.rotation.z = a;
-      g.add(t);
+      t.updateMatrix();
+      teeth.setMatrixAt(i, t.matrix);
     }
     return g;
   },

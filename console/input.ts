@@ -14,7 +14,22 @@ function confirm() {
 function back() {
   nav('back');
 }
+let repeat = 0,
+  held = '';
+function release() {
+  clearTimeout(repeat);
+  held = '';
+}
+addEventListener('keyup', (e) => {
+  if (e.key === held) release();
+});
+addEventListener('blur', release);
 addEventListener('keydown', (e) => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+  if (model.state === 'menu' && /^[1-6]$/.test(e.key)) {
+    goCat(Number(e.key) - 1);
+    return;
+  }
   if (e.key === 'Tab') {
     if (model.state === 'panel') {
       const controls = Array.from(panel.querySelectorAll<HTMLElement>('a,button'));
@@ -49,6 +64,15 @@ addEventListener('keydown', (e) => {
   if (m[k]) {
     if (model.state === 'menu' && k.startsWith('Arrow')) (document.activeElement as HTMLElement)?.blur();
     nav(m[k]);
+    if (k === 'ArrowUp' || k === 'ArrowDown') {
+      release();
+      held = k;
+      const step = () => {
+        nav(m[k]);
+        repeat = window.setTimeout(step, 105);
+      };
+      repeat = window.setTimeout(step, 280);
+    }
     e.preventDefault();
   }
 });
@@ -63,7 +87,7 @@ function unlock() {
   const ctx = audio();
   if (ctx.state !== 'running') void ctx.resume().catch(() => {});
 }
-addEventListener('keydown', unlock);
+for (const event of ['keydown', 'click', 'touchend']) addEventListener(event, unlock, { capture: true });
 addEventListener(
   'click',
   (e) => {
@@ -86,7 +110,7 @@ addEventListener('pointermove', (e) => {
   if (!spring.dragging && (Math.abs(dy) < 9 || Math.abs(dy) < Math.abs(tStart.x - e.clientX))) return;
   spring.dragging = true;
   const now = performance.now(),
-    pos = anchor + dy / Math.max(70, H * 0.17);
+    pos = anchor + dy / Math.max(70, innerHeight * 0.17);
   spring.velocity = THREE.MathUtils.clamp(((pos - last) * 1000) / Math.max(12, now - when), -10, 10);
   spring.position = last = pos;
   when = now;
@@ -96,7 +120,8 @@ addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
   unlock();
   blockClick = false;
-  anchor = last = spring.position;
+  // A new gesture starts from the committed detent, even mid-spring.
+  anchor = last = model.catGo;
   when = performance.now();
   tStart = { x: e.clientX, y: e.clientY, t: performance.now() };
 });
@@ -147,13 +172,24 @@ addEventListener('pointerup', (e) => {
     }
   }
 });
+let bucket = 0,
+  lastWheel = 0;
 addEventListener(
   'wheel',
   (e) => {
-    if (model.state !== 'menu' || performance.now() < wheelLock) return;
-    wheelLock = performance.now() + 160;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) nav(e.deltaX > 0 ? 'right' : 'left');
-    else nav(e.deltaY > 0 ? 'down' : 'up');
+    const now = performance.now();
+    if (model.state !== 'menu' || now < wheelLock || e.ctrlKey) return;
+    const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const delta =
+      (horizontal ? e.deltaX : e.deltaY) *
+      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if (now - lastWheel > 180 || Math.sign(delta) !== Math.sign(bucket)) bucket = 0;
+    lastWheel = now;
+    bucket += delta;
+    if (Math.abs(bucket) < 50) return;
+    bucket = 0;
+    wheelLock = now + 90;
+    nav(horizontal ? (delta > 0 ? 'right' : 'left') : delta > 0 ? 'down' : 'up');
   },
   { passive: true },
 );
@@ -183,7 +219,7 @@ function pollPad(now: number) {
     D = b(13) || ay > 0.5;
   if (now > padLock && (L || R || U || D)) {
     nav(L ? 'left' : R ? 'right' : U ? 'up' : 'down');
-    padLock = now + 200;
+    padLock = now + (padLock ? 105 : 280);
   }
   if (!L && !R && !U && !D) padLock = 0;
   if (b(0) && !padPrev[0]) confirm();

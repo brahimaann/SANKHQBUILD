@@ -29,6 +29,10 @@ function layout() {
   wheel.rotation.y = portrait ? 0.22 : 0.5;
   spkMat.uniforms.px.value = renderer.getPixelRatio() * Math.min(1, H / 800) * 1.2;
 }
-addEventListener('resize', layout);
+let timer = 0;
+addEventListener('resize', () => {
+  clearTimeout(timer);
+  timer = window.setTimeout(layout, 85);
+});
 layout();
 export { H, iconScale, layout, R, W };

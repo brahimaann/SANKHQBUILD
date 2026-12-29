@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { clock, gate, Q, ui } from './dom';
 import { bootUI, par, pollPad } from './input';
-import { arcMat, planets, ribbons, spkGeo, spkMat } from './scene/background';
+import { arcMat, updatePlanets, ribbons, spkGeo, spkMat } from './scene/background';
 import { boot, bootCam, bootFrame } from './scene/boot';
 import { iconScale, layout, R } from './scene/layout';
 import { buildEnv, camera, renderer, scene, sky, THEMES } from './scene/sky';
 import { halo, updateWheel } from './scene/wheel';
-import { model, motion, watch } from './state';
+import { model, motion, spring, watch } from './state';
 import { placeDom } from './ui/menu';
 // ------------------------------------------------------------------ theme switching (tweened)
 const cur: Record<string, THREE.Color> = {},
@@ -34,11 +34,11 @@ let prev = performance.now(),
 function quality(ms: number) {
   sample += ms;
   frames++;
-  if (sample < 2000) return;
+  if (sample < 1000) return;
   const ratio = renderer.getPixelRatio();
-  if (sample / frames > 21) {
-    if (ratio > 1) {
-      renderer.setPixelRatio(ratio > 1.5 ? 1.5 : 1);
+  if (sample / frames > 22) {
+    if (ratio > 1.25) {
+      renderer.setPixelRatio(ratio > 1.5 ? 1.5 : 1.25);
       layout();
     }
     spkGeo.setDrawRange(0, ratio > 1.5 ? 85 : 48);
@@ -51,13 +51,26 @@ if (Q.has('skip')) {
   ui.classList.add('on');
 }
 const camP = new THREE.Vector3();
+let activeUntil = performance.now() + 1800;
+function wake() {
+  activeUntil = performance.now() + 1300;
+}
+for (const event of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'resize'])
+  addEventListener(event, wake);
+watch('catGo', wake);
+watch('theme', wake);
+watch('state', wake);
 function frame() {
   const now = performance.now(),
     ms = now - prev,
     dt = Math.min(ms / 1000, 0.05);
+  pollPad(now);
+  const idle =
+    now > activeUntil && model.state !== 'boot' && spring.position === model.catGo && !spring.dragging;
+  if (idle && ms < 64) return;
   prev = now;
   const t = motion.matches ? 0 : (elapsed += dt);
-  pollPad(now);
+
   if (model.state === 'gate') {
     return;
   }
@@ -87,12 +100,8 @@ function frame() {
   arcMat.uniforms.col.value.copy(cur.arc);
   spkMat.uniforms.time.value = t;
   spkMat.uniforms.col.value.copy(cur.spark);
-  planets.forEach((p) => {
-    p.g.position.y = p.base.y + Math.sin(t * 0.4 + p.ph) * 0.25;
-    p.g.rotation.y = t * 0.08 + p.ph;
-  });
-
-  quality(ms);
+  updatePlanets(t);
+  if (!idle) quality(ms);
   updateWheel(dt, t, R, iconScale);
   if (motion.matches) par.set(0, 0);
   camP.set(par.x * 0.4, -par.y * 0.25, 10);
@@ -101,12 +110,38 @@ function frame() {
   renderer.render(scene, camera);
   if (model.state === 'menu' || model.state === 'panel' || model.state === 'boot') placeDom();
 }
+let lost = false;
+const recover = document.createElement('button');
+recover.id = 'recover';
+recover.textContent = 'Tap to resume';
+recover.hidden = true;
+document.body.append(recover);
+renderer.domElement.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  lost = true;
+  visibility();
+  recover.hidden = false;
+  recover.focus();
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  lost = false;
+  setTheme(model.theme, true);
+  layout();
+  recover.hidden = true;
+  wake();
+  visibility();
+});
+recover.onclick = () => {
+  if (lost) location.reload();
+  else visibility();
+};
 function visibility() {
   prev = performance.now();
   sample = frames = 0;
-  renderer.setAnimationLoop(document.hidden ? null : frame);
+  renderer.setAnimationLoop(document.hidden || lost ? null : frame);
 }
 document.addEventListener('visibilitychange', visibility);
+await document.fonts.ready;
 visibility();
 
 function tickClock() {

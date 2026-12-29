@@ -1,6 +1,6 @@
 import { CATS } from './content';
 import { Q } from './dom';
-export const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 export function read(key: string) {
   try {
     return localStorage.getItem('skc-' + key);
@@ -22,6 +22,8 @@ export function watch(key: keyof typeof data, fn: () => void) {
   events.addEventListener(key, fn);
 }
 const data = {
+  reduced: read('motion') === null ? systemMotion.matches : read('motion') === 'true',
+  muted: read('muted') === 'true',
   cat: initial,
   catGo: initial,
   sel: CATS.map(() => 0),
@@ -53,3 +55,18 @@ export function moveCat(delta: number) {
   model.cat = ((model.catGo % CATS.length) + CATS.length) % CATS.length;
 }
 export const spring = { position: initial, velocity: 0, dragging: false };
+
+export const motion = {
+  get matches() {
+    return model.reduced;
+  },
+};
+function applyMotion() {
+  document.body.classList.toggle('reduced', model.reduced);
+}
+systemMotion.addEventListener('change', () => {
+  if (read('motion') === null) model.reduced = systemMotion.matches;
+});
+watch('reduced', applyMotion);
+applyMotion();
+watch('muted', () => save('muted', String(model.muted)));
