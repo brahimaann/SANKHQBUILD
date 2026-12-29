@@ -1,3 +1,4 @@
+import { mount, unmount } from '../radio/orb';
 import * as player from '../player';
 import { catalogue, roster } from '../feeds';
 import { save } from '../state';
@@ -7,8 +8,6 @@ import { $, panel, pBody, pKicker, pLcd, ui } from '../dom';
 import { model } from '../state';
 let previous: HTMLElement | null = null;
 // ------------------------------------------------------------------ panel
-let vizRaf = 0;
-let spectrumSize: ResizeObserver | undefined;
 $('mini').onclick = () => open(true);
 function open(fromMini = false) {
   const it = fromMini
@@ -62,15 +61,16 @@ function open(fromMini = false) {
     mq.appendChild(name);
     pLcd.append(h('h2', '', 'RENAISSANCE RADIO'), big, mq, cv);
     const pp = btn('Play', () => (player.playing() ? player.pause() : player.play()));
+    const prev = btn('Previous', () => player.play(-1), true);
     const next = btn('Next', () => player.play(1), true);
     btn('Minimize', close, true);
     const refresh = () => {
       name.textContent = player.title();
       pp.textContent = player.playing() ? 'Pause' : 'Play';
     };
-    pp.disabled = next.disabled = true;
+    pp.disabled = prev.disabled = next.disabled = true;
     void player.prepare(refresh).then(() => {
-      pp.disabled = next.disabled = false;
+      pp.disabled = prev.disabled = next.disabled = false;
       refresh();
       if (
         panel.classList.contains('on') &&
@@ -79,33 +79,7 @@ function open(fromMini = false) {
       )
         pp.focus();
     });
-    const g = cv.getContext('2d')!,
-      buf = new Uint8Array(64);
-    spectrumSize = new ResizeObserver(([{ contentRect }]) => {
-      cv.width = contentRect.width * 2;
-      cv.height = contentRect.height * 2;
-    });
-    spectrumSize.observe(cv);
-    const draw = () => {
-      vizRaf = requestAnimationFrame(draw);
-      g.clearRect(0, 0, cv.width, cv.height);
-      if (radio.an) radio.an.getByteFrequencyData(buf);
-      const n = 24,
-        bw = cv.width / n;
-      for (let i = 0; i < n; i++) {
-        const v = player.playing() ? buf[i + 1] / 255 : 0.04;
-        const segs = Math.max(1, Math.round(v * 10));
-        for (let s = 0; s < segs; s++) {
-          g.fillStyle = s > 7 ? '#e6f4ff' : '#4fa8ff';
-          g.fillRect(i * bw + 2, cv.height - (s + 1) * (cv.height / 10) + 2, bw - 4, cv.height / 10 - 4);
-        }
-      }
-      if (player.playing()) {
-        const t = Math.floor(player.seconds());
-        big.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-      }
-    };
-    draw();
+    mount(cv, big);
   } else if (it.kind === 'streams') {
     const entries = h('div', 'catalogue', 'Loading releases…');
     pLcd.append(h('h2', '', it.t), entries);
@@ -191,8 +165,7 @@ function open(fromMini = false) {
 }
 function close() {
   if (model.state !== 'panel') return;
-  cancelAnimationFrame(vizRaf);
-  spectrumSize?.disconnect();
+  unmount();
   player.minimize();
   sfx.back();
   model.state = 'menu';

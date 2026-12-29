@@ -97,6 +97,13 @@ try {
   await page.waitForSelector('#panel.on canvas');
   await key('Enter');
   await page.waitForSelector('button:text("Pause")');
+  await page.waitForFunction(() => {
+    const cv = document.querySelector('canvas.liquid');
+    if (!cv) return false;
+    const pixels = cv.getContext('2d').getImageData(112, 112, 160, 160).data;
+    return pixels.some((x, i) => i % 4 === 0 && x > 80);
+  });
+  await page.waitForSelector('.flow-label');
   await key('Escape');
   await key('4');
   await page.waitForSelector('.orb[aria-label="SHOP"].on');

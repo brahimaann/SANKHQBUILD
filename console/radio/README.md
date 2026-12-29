@@ -1,0 +1,7 @@
+# Liquid Flow
+
+Renaissance Radio renders one continuous liquid surface. Two mesh patches share a seam until the twin shape opens. Song accents and the beat estimate trigger interpolation across three deformation fields. The visual clock follows playback. A reduced-motion setting uses a slow breath only.
+
+From console with Node 24 and ffmpeg, run `node radio/analyze.mjs input.wav track.viz.json`. The file stores a stable id, estimated bpm, offset in seconds, fps and frames. Each 60 Hz row contains four transient estimates (low, clap, high and melodic), energy, spectral brightness, pitch class, flatness and energy change. They are estimates from a stereo mix. The OS can expose a same-origin `viz` path on public Library items. Without it the Console analyses a captured stream where supported or the synthesized radio. If no audio data is available the surface breathes. Playback is independent of analysis.
+
+The private lab expects Dawn, void and AfterHours MP3s and matching .viz.json files in a separate folder. Use `node radio/preview.mjs <folder>` to build Flow.html and `node radio/check.mjs <folder>` to check playback, transitions and repeatable seeks. Keep the generated page private because it embeds the complete recordings. The visual offset control adjusts sampling in milliseconds. In the Console use ?offset=30 for a 30 ms lead or ?mode=1 through 3 for a single diagnostic shape.

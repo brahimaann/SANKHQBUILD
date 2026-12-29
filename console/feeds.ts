@@ -6,6 +6,7 @@ export type Upload = {
   station: string;
   by: string;
   art?: string;
+  viz?: string;
 };
 type Entry = {
   title: string;

@@ -12,7 +12,10 @@ let tracks: Upload[] = [],
   started = false,
   loading: Promise<void> | undefined;
 let notify = () => {};
-function current() {
+export const miniOrb = document.createElement('canvas');
+miniOrb.width = miniOrb.height = 96;
+miniOrb.setAttribute('aria-hidden', 'true');
+export function current() {
   return tracks[index];
 }
 export function playing() {
@@ -29,6 +32,7 @@ function sync() {
   mini.hidden = !started;
   mini.textContent = (active ? 'Playing · ' : 'Paused · ') + title();
   mini.setAttribute('aria-label', 'Open radio. ' + mini.textContent);
+  if (active) mini.prepend(miniOrb);
   mini.dataset.playing = String(active);
   duck(active);
   notify();

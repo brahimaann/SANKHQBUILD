@@ -1330,3 +1330,58 @@ body.in-items #list {
 .catalogue a {
   margin-right: 18px;
 }
+
+.lcd canvas.liquid {
+  width: min(100%, 30vh, 276px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  mask-image: radial-gradient(closest-side, black 84%, transparent 100%);
+}
+.flow-label {
+  text-align: center;
+  color: #b4cdff;
+  font:
+    14px Jakarta,
+    sans-serif;
+}
+#mini canvas {
+  vertical-align: middle;
+  width: 54px;
+  height: 54px;
+  margin: 0 6px 0 -12px;
+  border-radius: 50%;
+}
+#mini[data-playing='true'] {
+  padding-left: 14px;
+}
+.shell:has(.liquid) .shell-body {
+  gap: 5px;
+  justify-content: center;
+}
+.shell:has(.liquid) .pill {
+  padding: 0 12px;
+  font-size: 14px;
+}
+@media (max-height: 510px) {
+  .shell:has(.liquid) {
+    width: min(90vw, 560px);
+    padding: 10px;
+  }
+  .shell:has(.liquid) .lcd {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 5px 16px;
+  }
+  .lcd canvas.liquid {
+    grid-column: 1;
+    grid-row: 1/5;
+  }
+  .shell:has(.liquid) .lcd h2 {
+    font-size: 13px;
+  }
+  .shell:has(.liquid) .marquee {
+    min-width: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { renderOrb } from './radio/orb';
 import { actx } from './audio';
 import { playing } from './player';
 import * as THREE from 'three';
@@ -77,7 +78,7 @@ function frame() {
   pollPad(now);
   const idle =
     now > activeUntil && model.state !== 'boot' && spring.position === model.catGo && !spring.dragging;
-  if (idle && ms < 64) return;
+  if (idle && !playing() && ms < 64) return;
   prev = now;
   const t = motion.matches ? 0 : (elapsed += dt);
 
@@ -118,6 +119,7 @@ function frame() {
   camP.set(par.x * 0.4, -par.y * 0.4, 10);
   camera.position.lerp(camP, 0.04);
   camera.lookAt(par.x * 0.4, -par.y * 0.15, 0);
+  renderOrb(renderer, now);
   renderer.render(scene, camera);
   if (debug && ++count && now - since > 1000) {
     const info = renderer.info;

@@ -203,8 +203,8 @@ const radio = {
       this.bus = actx!.createGain();
       this.bus.gain.value = 0.5;
       this.an = actx!.createAnalyser();
-      this.an.fftSize = 128;
-      this.an.smoothingTimeConstant = 0.8;
+      this.an.fftSize = 2048;
+      this.an.smoothingTimeConstant = 0.12;
       this.bus.connect(this.an);
       this.bus.connect(master);
     }
