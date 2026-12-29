@@ -7,8 +7,72 @@ owner's words win: list the difference in the PR instead of silently choosing.
 Finish or commit your current Round 2 work, then `git pull` (this brief and `console/handoff/orb/` were pushed to the branch), before starting this. Push only to
 `claude/project-thread-4905tf`.
 
-> **Read "Update 2: alive, never the same twice" at the bottom first.** It is the owner's latest
-> ask and wins over the Feel, motion and Gemini notes above it.
+## 0. Owner's latest direction (2026-12-29, overrides anything below that conflicts)
+
+Brahima's feedback on the prototypes, in Brahima's own words: "I want it to be reactive to the music, to the exact, not to the hertz of it... very dynamic and lively. It's not bending and shaping itself like the examples are... it looks like it's doing the same shape just over and over again." The ask: make it feel like the old Windows Media Player visualizer (the XP era, not 98): "a lot of different modes... different visuals for different songs, and it never seemed to repeat itself". All of it as **liquid, in the Y2K neo-futurist style**.
+
+Copy the *idea* of that visualizer (many modes, a different look per song, never looping), **not** its presets, names or look. Everything stays original: chrome, glass, ice and mercury liquid.
+
+The prototypes fail on three counts:
+- They map a few frequency bands straight onto fixed shapes, so the motion is a canned loop that gets louder or softer.
+- Nothing responds to individual musical events.
+- There is only one mode.
+
+The real build must fix all three.
+
+**Section 0 and Update 2 (at the bottom) say the same thing; where they differ, section 0 wins.**
+
+### A. React to the music's events, not just its bands
+Analyse each track into **musical events and structure**, and drive the liquid from those:
+- **Beats and tempo.** Track the BPM and the phase within the beat. Motion locks to the groove. Breathing and spin follow the beat, not a fixed clock.
+- **Onsets per instrument.** Detect onsets with spectral flux, split into at least three lanes:
+  - **Kick/low:** an impulse that squashes and rebounds the drop.
+  - **Snare/clap:** a ring wave travelling across the surface.
+  - **Hats/percussion:** surface shimmer and droplet spray.
+  - **Vocal/melody notes:** lobes reach and twist with the pitch contour.
+- **Pitch and harmony.** Chroma or pitch class drives hue and the lobe count. A chord change makes a visible colour and shape shift.
+- **Dynamics.** Loudness (RMS/LUFS-style) sets the overall energy. Brightness (spectral centroid) and noisiness (spectral flatness) set how glassy or spiky the surface is.
+- **Structure.** A novelty curve finds section changes (verse, hook, bridge), breaks and silences.
+  - **Build-ups** (energy rising over bars): tension. The drop tightens, spins up and grows spikes.
+  - **Drops** (an energy jump after a build): release. The drop bursts into several droplets that fly out and re-merge.
+  - **Breaks/silence:** calm. It floats as a still glass sphere.
+- Every kick and snare must **visibly hit within one frame** of the audio. Lag it on purpose only where it reads as liquid inertia.
+
+### B. Liquid physics, so it never loops
+- Model the surface as **damped oscillators on spherical-harmonic modes** (l up to about 8, roughly 40–80 coefficients) plus a light noise layer. Don't use fixed formulas of time.
+- Audio events inject energy into modes: kicks into low l, snares into mid l, hats into high l, melody into the l and m that match its pitch. Then the modes ring, interfere and decay on their own.
+- That gives real bending and reshaping that never repeats exactly.
+- Allow **topology changes** through a cheap trick: satellite droplets (instanced spheres) that split off, orbit and merge back with a neck. Use a metaball or SDF raymarch pass only if it holds 60 fps on iPhone.
+
+### C. Many modes, chosen by the song
+Build at least **8 original visual modes**, each a different arrangement of the same liquid. Examples, rename freely:
+1. **Levitate:** the acoustic-levitation drop, folding into 2–6 lobed stars on the harmonics.
+2. **Ferro bloom:** black chrome ferrofluid spikes that rise with the bass and lie down in quiet parts.
+3. **Twin merge:** two drops, clear and blue, circle, neck, merge and split (the microgravity clip).
+4. **Ripple pool:** a flattened mercury disc with concentric waves from each snare, seen from above.
+5. **Orbit rain:** a ring of small chrome droplets orbiting the core, flung out on hats and pulled in on kicks.
+6. **Tendrils:** liquid arms reaching toward the melody and whipping on transients.
+7. **Glass breath:** a calm, clear bubble for intros, outros and ballads.
+8. **Shatter:** on a drop, the orb bursts into dozens of beads that reform on the next downbeat.
+
+Each mode also sets its own camera move, palette within the Ice/Mercury themes, light streaks, and sparkle and halo accents.
+
+Rules:
+- **Different songs look different.** Seed every random choice from the track id, so the same song is always recognisable while two songs never look alike. Pick the starting mode from the song's character (tempo, energy, brightness).
+- **Switch modes on section changes** from the novelty curve, with 0.5–1.5 s liquid morphs, never cuts. Keep a short history, so no mode repeats back to back and the same pair never ping-pongs.
+- Inside a mode, slowly drift its parameters (seeded), so even a long hook keeps evolving.
+
+### D. Where the analysis comes from (iPhone-safe and exact)
+- **Precompute per track on the OS at upload time.** Use a small script: Node with ffmpeg, plus an onset and beat library such as aubio or essentia.js, or a Python step with librosa. Write `<track>.viz.json` containing beats and downbeats, onsets per lane with strength, BPM, a section and novelty curve, and chroma, RMS, centroid and flatness at 60 fps.
+- Sync it to `audio.currentTime`. This is exact, works on iOS without `createMediaElementSource`, and lets the visual **anticipate** drops and section changes a few hundred ms early.
+- **Live fallback:** where the live analyser is available (desktop, the generative stations), run a lighter real-time version: spectral-flux onsets, beat tracking and a running novelty curve. Playback must never depend on the visual.
+
+### E. Prove it
+- A `?debug=1` HUD showing beats, onset lanes, the current mode, the section and the fps.
+- A test page that plays **three contrasting tracks** (an afrobeat groove, a slow ballad, a track with a hard drop) and records a 20 s clip of each. The clips must clearly differ. Within each, no 10 s stretch may look like another. Kicks and snares must land on the frame. Put the clips or GIFs in the PR.
+- Performance: 60 fps on a recent iPhone in every mode. The adaptive quality step reduces mode counts and droplet numbers first, before mesh detail. Reduced motion: Glass breath mode only, with slow morphs.
+
+Treat `prototypes/radio-orb.html`, `orb-lab/` and `drop-lab/` as **look references only** (surfaces, refraction, the satellite merge, the lobed drop). Their motion is exactly what the owner rejected.
 
 ## What the owner asked for
 
