@@ -1,191 +1,216 @@
 {
-  "note": "OS tools use the desktop root until individual routes are available.",
   "sections": [
-    {
-      "id": "mrnd",
-      "label": "MRND",
-      "blurb": "Run sessions, share beats and find open verses.",
-      "items": [
-        {
-          "t": "SESSION",
-          "s": "Run a recording session",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Track who’s in the room, check the song details and log takes."
-        },
-        {
-          "t": "SONGS",
-          "s": "Every song, one list",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "One song list across Files, Music and Foundry. Newest upload plays first."
-        },
-        {
-          "t": "OPEN VERSES",
-          "s": "Beats waiting for a verse",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Open verses from the artists' board. Claim one, hand it in."
-        },
-        {
-          "t": "BEAT HANDOFF",
-          "s": "FL zips, Ableton sets, stems",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Drop a beat package for a remote session."
-        },
-        {
-          "t": "TALENT",
-          "s": "The MRND page",
-          "kind": "link",
-          "url": "https://sanktuary.studio/mrnd",
-          "body": "MRND: talent hosting and music work."
-        }
-      ]
-    },
-    {
-      "id": "hq",
-      "label": "HQ",
-      "blurb": "Plan projects, edit photos and check team requests.",
-      "items": [
-        {
-          "t": "BOARD",
-          "s": "Calendar and tasks",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Operations: what is happening this week, who has it."
-        },
-        {
-          "t": "PROJECTS",
-          "s": "Albums, campaigns, shoots",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Album-style project pages with shot content per song."
-        },
-        {
-          "t": "DARKROOM",
-          "s": "Photos, RAW, video",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Film stocks, colour mixer, the video editor and promo cuts."
-        },
-        {
-          "t": "MOST WANTED",
-          "s": "Team asks: claim and hand in",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Open asks with a track record."
-        },
-        {
-          "t": "DESKTOP",
-          "s": "The classic 2D Sanktuary OS",
-          "kind": "link",
-          "url": "https://sanktuary.studio",
-          "body": "Open the 1-bit Sanktuary desktop."
-        }
-      ]
-    },
     {
       "id": "cities",
       "label": "CITIES",
-      "blurb": "Profiles, essays and videos from the Twin Cities.",
+      "blurb": "Latest · Viper",
       "items": [
         {
-          "t": "FRONT PAGE",
-          "s": "Twin Cities arts blog",
+          "t": "Heart of the Cities",
+          "s": "Profiles from the Twin Cities.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities",
-          "body": "CITIES: profiles, essays and field notes from the Twin Cities."
+          "url": "https://sanktuary.studio/cities"
         },
         {
-          "t": "HEART",
-          "s": "Profiles and spotlights",
+          "t": "Essays & Manifestos",
+          "s": "Read the latest essays.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/heart",
-          "body": "Interviews, case studies, spotlights."
+          "url": "https://sanktuary.studio/cities/essays"
         },
         {
-          "t": "ESSAYS",
-          "s": "Manifestos and notes",
+          "t": "Field Notes & Grants",
+          "s": "Reports from sessions, shoots and shows.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/essays",
-          "body": "Essays, manifestos and Substack notes."
+          "url": "https://sanktuary.studio/cities/field-notes",
+          "todo": "Confirm the Minnesota grants directory."
         },
         {
-          "t": "VIDEOS",
-          "s": "Long form first, then Shorts",
+          "t": "35mm Lookbook",
+          "s": "Browse the photo archive.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/videos",
-          "body": "Videos from Twin Cities creators."
+          "url": "https://sanktuary.studio/cities/moodboard",
+          "todo": "Confirm a dedicated 35mm collection."
         },
         {
-          "t": "VOL. 1",
-          "s": "The magazine",
+          "t": "Write",
+          "s": "Open the editorial desk.",
           "kind": "link",
-          "url": "https://sanktuary.studio/magazine",
-          "body": "CITIES Vol. 1, the flipbook."
+          "url": "https://sanktuary.studio/write"
+        }
+      ]
+    },
+    {
+      "id": "mrnd",
+      "label": "MRND",
+      "blurb": "Music and talent · A Modern Renaissance Production.",
+      "items": [
+        {
+          "t": "The Summer I Missed You",
+          "s": "Case Study #0",
+          "kind": "about",
+          "body": "An eight-song album by HIMA × PRODBYMALIK. A Modern Renaissance Production."
+        },
+        {
+          "t": "stsu",
+          "s": "The Summer I Missed You",
+          "kind": "about",
+          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
+          "todo": "Add the approved visual URL for stsu"
+        },
+        {
+          "t": "fawty flo",
+          "s": "The Summer I Missed You",
+          "kind": "about",
+          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
+          "todo": "Add the approved visual URL for fawty flo"
+        },
+        {
+          "t": "prettiest still",
+          "s": "The Summer I Missed You",
+          "kind": "about",
+          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
+          "todo": "Add the approved visual URL for prettiest still"
+        },
+        {
+          "t": "Talent directory",
+          "s": "Meet the roster.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/welcome/mrnd",
+          "todo": "Add verified Book [Artist] destinations when published."
         }
       ]
     },
     {
       "id": "library",
       "label": "LIBRARY",
-      "blurb": "Tune in to the radio and pull from the shelves.",
+      "blurb": "Listen to the crew or browse the shelves.",
       "items": [
         {
-          "t": "RENAISSANCE RADIO",
-          "s": "Tune in",
-          "kind": "radio"
+          "t": "Renaissance Radio",
+          "s": "Listen while you browse.",
+          "kind": "radio",
+          "todo": "Publish tracks and cover art to the public Library."
         },
         {
-          "t": "SHELVES",
-          "s": "Books, reads, references",
+          "t": "Streaming links",
+          "s": "Albums and tracks by platform.",
+          "kind": "streams",
+          "todo": "Publish release slugs and platform links."
+        },
+        {
+          "t": "Shelves",
+          "s": "Books the crew recommends.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/library",
-          "body": "What the crew is reading and pulling from."
+          "url": "https://sanktuary.studio/cities/library"
         }
       ]
     },
     {
       "id": "shop",
       "label": "SHOP",
-      "blurb": "Apparel, Merakaiya and prints.",
+      "blurb": "Capsule drops and past collections.",
       "items": [
         {
-          "t": "APPAREL",
-          "s": "Merakaiya and more",
+          "t": "Capsule drops",
+          "s": "Browse the current collection.",
           "kind": "link",
-          "url": "https://sanktuary.studio/shop",
-          "body": "Apparel drops. Checkout happens in the Shop."
+          "url": "https://sanktuary.studio/shop"
         },
         {
-          "t": "PRINTS",
-          "s": "Photo and art prints",
+          "t": "The Vault",
+          "s": "Revisit sold-out and retired pieces.",
           "kind": "link",
-          "url": "https://sanktuary.studio/prints",
-          "body": "Prints and art books."
+          "url": "https://sanktuary.studio/shop?c=vault"
+        }
+      ]
+    },
+    {
+      "id": "hq",
+      "label": "HQ",
+      "blurb": "Members · Sign in to the Studio OS.",
+      "items": [
+        {
+          "t": "Files",
+          "s": "Shared files and storage.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Files."
+        },
+        {
+          "t": "Studio",
+          "s": "Tracks and releases.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Studio."
+        },
+        {
+          "t": "Producer",
+          "s": "Audio tools and reference mixes.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Producer."
+        },
+        {
+          "t": "Darkroom",
+          "s": "Edit photos and film scans.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Darkroom."
+        },
+        {
+          "t": "Video",
+          "s": "Cut and edit footage.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Video."
+        },
+        {
+          "t": "Comms",
+          "s": "Messages and outreach.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Comms."
+        },
+        {
+          "t": "Label office",
+          "s": "Plan releases and campaigns.",
+          "kind": "link",
+          "url": "https://sanktuary.studio/",
+          "todo": "Confirm the OS launcher for Label office."
         }
       ]
     },
     {
       "id": "system",
       "label": "SYSTEM",
-      "blurb": "Theme, sound and what this console is.",
+      "blurb": "Set up your console.",
       "items": [
         {
-          "t": "THEME",
+          "t": "Theme",
           "s": "Ice or Mercury",
           "kind": "theme"
         },
         {
-          "t": "SOUND",
-          "s": "Menu sounds on or off",
+          "t": "Sound",
+          "s": "Menu sounds",
           "kind": "sound"
         },
         {
-          "t": "ABOUT",
-          "s": "This console",
-          "kind": "about"
+          "t": "Reduced motion",
+          "s": "Skip the intro and turn off spinning.",
+          "kind": "motion"
+        },
+        {
+          "t": "About",
+          "s": "Sanktuary Console",
+          "kind": "about",
+          "body": "Use the wheel to explore. Choose HQ to sign in to the member workspace."
+        },
+        {
+          "t": "What is Sanktuary?",
+          "s": "Our collective and our artists.",
+          "kind": "about",
+          "body": "Sanktuary is a Twin Cities creative collective rooted in the African diaspora. Films, music and photography bring people to our gatherings. That community supports new collections and creative work. Artists keep 100% ownership of their masters."
         }
       ]
     }
