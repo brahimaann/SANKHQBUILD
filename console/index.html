@@ -1,52 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#000000">
-<title>Sanktuary Console</title>
-<meta name="claude:search" content="A Y2K-style 3D menu system prototype. Chrome icons ride an upright wheel that you spin to pick a section, then step into its items; it has an icy blue theme and a dark night-city theme, a boot animation of rising light towers, synthesized menu chimes and a small generative radio. Similar to early-2000s game console menus.">
-<link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<canvas id="gl"></canvas>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="icon" href="./icon-192.png" />
+    <title>Sanktuary Console</title>
+    <meta
+      name="claude:search"
+      content="A Y2K-style 3D menu system. Chrome icons ride an upright wheel that you spin to pick a section, then step into its items; it has an icy blue theme and a dark night-city theme, a boot animation of rising light towers, synthesized menu chimes and a small generative radio. Similar to early-2000s game console menus."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
 
-<!-- start gate: unlocks audio -->
-<div id="gate">
-  <div class="gate-dot"></div>
-  <div class="gate-txt"><span class="kbd-only">PRESS START</span><span class="touch-only">TAP TO START</span></div>
-</div>
+    <!-- start gate: unlocks audio -->
+    <div id="gate" role="button" tabindex="0">
+      <div class="gate-dot"></div>
+      <div class="gate-txt">
+        <span class="kbd-only">Press to start</span><span class="touch-only">Tap to start</span>
+      </div>
+    </div>
 
-<!-- wordmark shown after the boot flash -->
-<div id="mark">
-  <div class="mark-word">SANKTUARY</div>
-  <div class="mark-sub">NETWORK SYSTEM &middot; 2K</div>
-</div>
-<div id="flash"></div>
+    <!-- wordmark shown after the boot flash -->
+    <div id="mark">
+      <div class="mark-word">SANKTUARY</div>
+      <div class="mark-sub">Network system &middot; 2K</div>
+    </div>
+    <div id="flash"></div>
 
-<!-- menu chrome -->
-<div id="ui">
-  <div id="top">
-    <div class="top-l"><span class="led"></span>ONLINE <b>&middot;</b> <span id="clock"></span></div>
-    <div class="top-r wm">SANKTUARY</div>
-  </div>
-  <div id="cat-label"></div>
-  <div id="list"></div>
-  <div id="hints">
-    <span class="kbd-only">&uarr; &darr; SPIN &nbsp;&nbsp; &rarr; ENTER &nbsp;&nbsp; &larr; BACK</span>
-    <span class="touch-only">SWIPE UP OR DOWN TO SPIN &middot; TAP TO OPEN</span>
-  </div>
-</div>
+    <!-- menu chrome -->
+    <div id="ui" inert>
+      <div id="top">
+        <div class="top-l"><span class="led"></span>Online <b>&middot;</b> <span id="clock"></span></div>
+        <div class="top-r wm">SANKTUARY</div>
+      </div>
+      <div aria-hidden="true" id="cat-label"></div>
+      <div id="list"></div>
+      <div id="hints">
+        <span class="kbd-only"
+          >&uarr; &darr; Spin &nbsp;&nbsp; &rarr; Enter &nbsp;&nbsp; &larr; Back</span
+        >
+        <span class="touch-only">Swipe to spin &middot; Tap to open</span>
+      </div>
+    </div>
 
-<!-- opened item -->
-<div id="panel" aria-hidden="true">
-  <div class="shell">
-    <div class="shell-top"><span class="grip"></span><span id="p-kicker"></span><button class="x" id="p-close" aria-label="Back">&times;</button></div>
-    <div class="lcd" id="p-lcd"></div>
-    <div class="shell-body" id="p-body"></div>
-  </div>
-</div>
+    <!-- opened item -->
+    <div id="panel" inert role="dialog" aria-modal="true" aria-labelledby="p-lcd" aria-hidden="true">
+      <div class="shell">
+        <div class="shell-top">
+          <span class="grip"></span><span id="p-kicker"></span
+          ><button class="x" id="p-close" aria-label="Back">&times;</button>
+        </div>
+        <div class="lcd" id="p-lcd"></div>
+        <div class="shell-body" id="p-body"></div>
+      </div>
+    </div>
 
-<script type="module" src="./main.ts"></script>
-</body>
+    <div id="announcement" role="status" aria-live="polite"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
 </html>

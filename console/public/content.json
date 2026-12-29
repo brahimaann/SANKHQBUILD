@@ -1,0 +1,193 @@
+{
+  "note": "OS tools use the desktop root until individual routes are available.",
+  "sections": [
+    {
+      "id": "mrnd",
+      "label": "MRND",
+      "blurb": "Run sessions, share beats and find open verses.",
+      "items": [
+        {
+          "t": "SESSION",
+          "s": "Run a recording session",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Track who’s in the room, check the song details and log takes."
+        },
+        {
+          "t": "SONGS",
+          "s": "Every song, one list",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "One song list across Files, Music and Foundry. Newest upload plays first."
+        },
+        {
+          "t": "OPEN VERSES",
+          "s": "Beats waiting for a verse",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Open verses from the artists' board. Claim one, hand it in."
+        },
+        {
+          "t": "BEAT HANDOFF",
+          "s": "FL zips, Ableton sets, stems",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Drop a beat package for a remote session."
+        },
+        {
+          "t": "TALENT",
+          "s": "The MRND page",
+          "kind": "link",
+          "url": "https://sanktuary.studio/mrnd",
+          "body": "MRND: talent hosting and music work."
+        }
+      ]
+    },
+    {
+      "id": "hq",
+      "label": "HQ",
+      "blurb": "Plan projects, edit photos and check team requests.",
+      "items": [
+        {
+          "t": "BOARD",
+          "s": "Calendar and tasks",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Operations: what is happening this week, who has it."
+        },
+        {
+          "t": "PROJECTS",
+          "s": "Albums, campaigns, shoots",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Album-style project pages with shot content per song."
+        },
+        {
+          "t": "DARKROOM",
+          "s": "Photos, RAW, video",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Film stocks, colour mixer, the video editor and promo cuts."
+        },
+        {
+          "t": "MOST WANTED",
+          "s": "Team asks: claim and hand in",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Open asks with a track record."
+        },
+        {
+          "t": "DESKTOP",
+          "s": "The classic 2D Sanktuary OS",
+          "kind": "link",
+          "url": "https://sanktuary.studio",
+          "body": "Open the 1-bit Sanktuary desktop."
+        }
+      ]
+    },
+    {
+      "id": "cities",
+      "label": "CITIES",
+      "blurb": "Profiles, essays and videos from the Twin Cities.",
+      "items": [
+        {
+          "t": "FRONT PAGE",
+          "s": "Twin Cities arts blog",
+          "kind": "link",
+          "url": "https://sanktuary.studio/cities",
+          "body": "CITIES: profiles, essays and field notes from the Twin Cities."
+        },
+        {
+          "t": "HEART",
+          "s": "Profiles and spotlights",
+          "kind": "link",
+          "url": "https://sanktuary.studio/cities/heart",
+          "body": "Interviews, case studies, spotlights."
+        },
+        {
+          "t": "ESSAYS",
+          "s": "Manifestos and notes",
+          "kind": "link",
+          "url": "https://sanktuary.studio/cities/essays",
+          "body": "Essays, manifestos and Substack notes."
+        },
+        {
+          "t": "VIDEOS",
+          "s": "Long form first, then Shorts",
+          "kind": "link",
+          "url": "https://sanktuary.studio/cities/videos",
+          "body": "Videos from Twin Cities creators."
+        },
+        {
+          "t": "VOL. 1",
+          "s": "The magazine",
+          "kind": "link",
+          "url": "https://sanktuary.studio/magazine",
+          "body": "CITIES Vol. 1, the flipbook."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "label": "LIBRARY",
+      "blurb": "Tune in to the radio and pull from the shelves.",
+      "items": [
+        {
+          "t": "RENAISSANCE RADIO",
+          "s": "Tune in",
+          "kind": "radio"
+        },
+        {
+          "t": "SHELVES",
+          "s": "Books, reads, references",
+          "kind": "link",
+          "url": "https://sanktuary.studio/cities/library",
+          "body": "What the crew is reading and pulling from."
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "label": "SHOP",
+      "blurb": "Apparel, Merakaiya and prints.",
+      "items": [
+        {
+          "t": "APPAREL",
+          "s": "Merakaiya and more",
+          "kind": "link",
+          "url": "https://sanktuary.studio/shop",
+          "body": "Apparel drops. Checkout happens in the Shop."
+        },
+        {
+          "t": "PRINTS",
+          "s": "Photo and art prints",
+          "kind": "link",
+          "url": "https://sanktuary.studio/prints",
+          "body": "Prints and art books."
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "label": "SYSTEM",
+      "blurb": "Theme, sound and what this console is.",
+      "items": [
+        {
+          "t": "THEME",
+          "s": "Ice or Mercury",
+          "kind": "theme"
+        },
+        {
+          "t": "SOUND",
+          "s": "Menu sounds on or off",
+          "kind": "sound"
+        },
+        {
+          "t": "ABOUT",
+          "s": "This console",
+          "kind": "about"
+        }
+      ]
+    }
+  ]
+}
