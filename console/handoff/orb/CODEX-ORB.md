@@ -7,6 +7,9 @@ owner's words win: list the difference in the PR instead of silently choosing.
 Finish or commit your current Round 2 work, then `git pull` (this brief and `console/handoff/orb/` were pushed to the branch), before starting this. Push only to
 `claude/project-thread-4905tf`.
 
+> **Read "Update 2: alive, never the same twice" at the bottom first.** It is the owner's latest
+> ask and wins over the Feel, motion and Gemini notes above it.
+
 ## What the owner asked for
 
 "For the radio, a futuristic 3D liquid floating reactive orb that ripples and waves, dancing to the
@@ -80,3 +83,102 @@ What to carry into the Radio orb:
 - Motion vocabulary: sphere at rest; mids stretch it into a peanut; bass grows lobes; brightness of the track picks 3 to 6 lobes (holds each at least 1.6 s, crossfades); kicks sometimes pull a small satellite droplet in to merge through a liquid neck (smooth union), then fling it back out.
 - This sits beside the liquid-ferro Blend in ORB-LEVITATED-DROP.md. Brahima picks which one ships; until then build the motion so either surface can wear it.
 - Perf: full-screen raymarch is fine on laptop; on phones render the drop to a half-res target sized to its bounding box.
+
+## Update 2: alive, never the same twice (owner, 2026-12-29, wins over everything above)
+
+The owner's words: "I want it to be reactive to the music, to the exact, not to the hertz of it. I want it
+to be very dynamic and lively. It's not bending and shaping itself like the examples are. It looks like
+it's doing the same shape just over and over again. Like the old Microsoft visualizer [Windows Media Player,
+2000s era]. It had a lot of different modes, a lot of different visuals for different songs, and it never
+seemed to repeat itself. I want it like that, but with the liquid in the Y2K neo-futuristic form."
+
+What is wrong with both current tests: they map three smoothed band levels (bass/mid/high) onto a few
+fixed knobs, plus `sin(t)` drift. So every song makes the same three shapes. Fix the cause, not the tuning.
+
+### 1. React to musical events, not band levels
+
+Build a small analysis layer (`console/radio/listen.ts`) that turns audio into **events** and
+**features**, each frame:
+- **Onsets per band** from spectral flux (positive change between frames, adaptive threshold = median of
+  the last ~1 s + margin): kick (40 to 120 Hz), snare/clap (150 to 400 Hz body + 2 to 5 kHz crack), hats
+  (6 to 12 kHz), plus a full-band onset for anything else.
+- **Beat grid**: tempo and phase from onset autocorrelation (or precomputed beats, see 4). Expose
+  `beat`, `bar` (4 beats), `phrase` (8 or 16 bars) and phase 0..1 so motion can land exactly on the beat.
+- **Sections**: an energy/timbre novelty curve; a big jump = new section (drop, chorus, breakdown).
+- **Features**: loudness (RMS, dB), brightness (spectral centroid), noisiness (flatness), chroma
+  (12 pitch classes, dominant note), and sustained-vs-percussive balance.
+- Compensate latency: schedule visual hits against `audioCtx.outputLatency`/`baseLatency` so a kick
+  hits on screen when it is heard, not ~50 ms early or late.
+- Meyda or essentia.js may be used if small enough; otherwise write it (flux, centroid, chroma are a
+  few dozen lines each).
+
+### 2. Motion comes from physics hit by events, never from a clock
+
+- Represent the liquid shape as a set of modes (spherical-harmonic or lobe coefficients, stretch axis,
+  satellite droplets), each a damped spring. **Events inject impulses**; the liquid then rings and
+  settles on its own. No shape is driven by `sin(time)` as its main motion.
+- Event to motion (starting map, then vary it per mode):
+  - kick: squash-and-rebound of the whole body, a pressure wave across the surface
+  - snare/clap: the drop pinches, buds off a droplet, or a ring ripple travels pole to pole
+  - hats: fine shiver, tiny beads skitter over the surface
+  - sustained notes/pads: slow stretch held as long as the note lasts
+  - melody/chroma: which lobe or direction the drop leans toward (note → angle), so a melody visibly
+    "walks" around the drop
+  - loudness: overall energy and size; silence: the drop calms to a perfect sphere
+  - section change: a big event (splash, split into several drops, inside-out bloom) and a mode change
+- Randomize per hit within limits (which axis, which lobe, how hard), seeded, so two identical kicks
+  never make an identical dent.
+
+### 3. Modes, like a 2000s media-player visualizer (borrow the idea only, copy no preset or look)
+
+Build **at least 8 modes**, all liquid, all in our Y2K chrome / icy blue / Mercury world. Each mode
+has its own shape behaviour, camera move, lighting/env tint and composition. Starting list:
+1. **Levitated star**: harmonic lobes 2 to 7 chosen by the music (the video refs).
+2. **Twin merge**: 2 to 4 droplets orbit on the beat and merge through liquid necks on kicks.
+3. **Ferro crown**: glossy ferrofluid cones rise on bass and fall in quiet parts.
+4. **Splash crown**: on kicks the drop slams down into a liquid floor, throws a crown of beads, re-forms.
+5. **Mirror pool**: the drop floats over a liquid floor; every hit sends rings across the pool and the
+   reflection wobbles.
+6. **Chrome rain**: on section changes the drop shatters into dozens of droplets that swarm to the
+   rhythm, then pull back together.
+7. **Torus warp**: the drop opens into a ring/torus and twists with the melody.
+8. **Lens dive**: the camera goes inside the drop; the Y2K skyline/environment refracts around it.
+Optional extras: stretched ribbon, double helix of beads, frozen ice shell cracking on drops.
+
+Rules for modes:
+- **Every mode has parameters** (lobe range, viscosity, spring stiffness, palette, camera path, droplet
+  count). On each entry they are randomised within tasteful bounds from a seed = track id + play count,
+  so the same mode never looks the same twice.
+- **The song picks the family**: tempo, energy, brightness and percussiveness bias which modes are
+  likely (fast and bright → splash crown, chrome rain; slow and warm → levitated star, mirror pool).
+  Different songs should visibly get different visuals.
+- **Change on the music**: switch at a section change or a phrase boundary (every 8 to 32 bars), never
+  mid-phrase and never on a timer alone. Avoid the last 3 modes used.
+- **Transitions are liquid**: all modes share one signed-distance field (or one mesh), so a change is a
+  morph (blend the two fields over 1 to 2 beats), never a cut or a fade to black.
+- Keep a "lock mode" setting for the owner to hold one mode while testing (`?mode=3`), and `?seed=` to
+  reproduce a look.
+
+### 4. Precomputed analysis for real tracks
+
+Uploaded tracks get a sidecar `<track>.analysis.json` made by a Node script with ffmpeg (aubio or
+essentia if available): beat times, downbeats, onsets per band, section boundaries, loudness and
+brightness curves at 30 fps. When present, it is the source of truth for beats and sections (live
+analysis still adds the fine detail). This is also the iOS fallback when live analysis returns silence.
+
+### 5. Surface
+
+Both test surfaces (the clear water drop and the Blend) stay valid; the owner picks. Build the motion
+and mode system so the surface is a setting. Water optics from the clear drop test (refraction, thickness
+tint) are the baseline on laptops.
+
+### Done means (adds to the list above)
+
+- Test with at least three contrasting tracks (e.g. a slow ballad, a hard rap beat, a bright dance
+  track). Record a 60 s screen capture of each into `console/screens/orb/`: they must look clearly
+  different from each other.
+- Over 3 minutes of one song, no shape or composition visibly loops.
+- Kicks and snares visibly land on the frame they are heard (check against the capture's audio).
+- Silence → calm sphere; drop/chorus → a big change.
+- iPhone still holds about 60 fps (cheaper modes or fewer droplets on weak phones), reduced motion still
+  gives a calm breathing drop, no more than 3 flashes a second.
