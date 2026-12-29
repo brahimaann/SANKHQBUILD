@@ -33,6 +33,7 @@ The owner reviewed this brief: strong direction, too much for a first pass. Buil
   the generator script (`console/tools/viz.mjs` or a Python step), run it by hand on the three test
   tracks, and commit their `.viz.json` with the test page. Hooking it into the OS upload is a separate
   task in the sanktuary-OS repo; list what it needs in the PR, don't build it here.
+- An Update 3 (feedback engine) sits at the bottom: Phase 2 except its analytic normals and quality order.
 - **Proof**: three contrasting songs (afrobeat groove, slow ballad, hard drop), a 20 s clip of each in
   the PR, debug HUD with measured sync and fps.
 
@@ -275,3 +276,23 @@ tint) are the baseline on laptops.
 - Silence → calm sphere; drop/chorus → a big change.
 - iPhone still holds about 60 fps (cheaper modes or fewer droplets on weak phones), reduced motion still
   gives a calm breathing drop, no more than 3 flashes a second.
+
+## Update 3: Combinatorial WMP-style Feedback Engine (approved plan, 2026-12-29)
+
+**Phase 2 for the 8+ modes recipe set and the feedback aura layer: build them only after the 3 Phase 1 modes pass the song tests and iPhone profiling. The analytic normals and the adaptive quality order can be used in Phase 1 now.** (Seeding: Phase 1 scope wins, track id only plus small per-play variation.)
+
+To achieve 8+ genuinely distinct, non-repeating modes at **60 fps on iPhone** without coding 8 heavy separate 3D scenes, implement the visualizer as a **two-layer combinatorial engine** inspired by Windows Media Player (*Battery* / *Alchemy*) and *MilkDrop* (documented in `research/gemini-orb.md` §8):
+
+1. **Data-Driven `LiquidRecipe` Presets (1 Pipeline → 8+ Modes + Infinite Song Variations):**
+   - Represent every mode as a typed parameter struct (`LiquidRecipe`) combining orthogonal axes: `harmonicOrder` (2–6), `ferroSpikeMix` (0–1), `poleClusterCount` (1–3), `dropletCount` (0–48), `dropletBehavior` (`orbit | twinMerge | shatterBurst | tendrilWhip | none`), `surface` (`clearWater | liquidGlass | mercuryChrome | blackFerro`), `cameraOrbitPreset`, `warpType` (`radialBurst | vortexSwirl | concentricWave | pinchTunnel | horizonStreak | kaleidoFold`), `feedbackDecay` (0.86–0.96), `kickWarpImpulse`, `snareRingImpulse`, `paletteShiftSpeed`, and `auraOpacity`.
+   - **Zero shader recompiles on mode change:** switching modes on a section/phrase boundary smoothly interpolates `recipeA → recipeB` over `0.5–1.5 s` (1–2 beats), crossfading warp weights inside one shared shader.
+   - Seed parameter offsets from `hash(trackId + playCount)` so two songs never look alike and no 10-second stretch loops.
+2. **Layer 2 — Half-Res Ping-Pong Liquid Aura (`A ↔ B` Feedback FBO behind the 3D Orb):**
+   - Allocate a small **`256×256` (iPhone) / `384×384` (Pro/Desktop)** `WebGLRenderTarget` pair (`LinearFilter`, `HalfFloatType` with `UnsignedByteType` fallback) costing **< 0.6 ms/frame**.
+   - Each frame: warp the previous aura buffer with the active coordinate warp (driven by kick/snare/melody impulses), decay (`0.86–0.96`), inject the orb's live rim/silhouette + droplet bursts, and colorize via a **1D Ice/Mercury Palette LUT** that shifts smoothly on chroma/chord changes.
+   - **Balanced Y2K Dynamics:** Keep the aura subtle and glassy during verses/intros (`auraOpacity 0.12–0.30`) and let it bloom into bold radial/vortex liquid bursts (`auraOpacity 0.55–0.85`) on drops and hooks—always obeying WCAG 2.3.1 (`≤ 12%` luminance boost on kicks, `< 3 flashes/sec`).
+3. **iPhone Performance & Reduced Motion:**
+   - Replace 3-sample finite-difference vertex normals with **single-pass analytic surface gradients** (`research/gemini-orb.md` §2) and add `dFdx`/`dFdy` normal-variance roughness AA.
+   - Adaptive quality order if frame time > 20 ms: (1) halve aura FBO / disable aura pass, (2) reduce satellite droplets and active harmonic modes, (3) step down DPR (`2 → 1.5`), before lowering mesh detail.
+   - `prefers-reduced-motion: reduce`: lock to *Glass breath* (`auraOpacity ≤ 0.10`, zero feedback warp impulses, slow `0.15 Hz` breath).
+   - Add `warpType` and `auraFboSize` to the `?debug=1` HUD.
