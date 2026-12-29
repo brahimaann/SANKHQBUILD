@@ -70,3 +70,13 @@ How it works, so you can lift it instead of starting over:
   (add a smoke step that opens the radio and checks the orb canvas region is not blank).
 - Screenshots (laptop and phone, both themes, playing and idle) in `console/screens/`.
 - Nothing copied from other apps or games. No prices or money anywhere.
+
+## Update: clear water drop (Brahima's three video refs)
+
+Brahima sent three clips as refs (stills in `refs/video-*.jpg`): a sound-levitated drop that folds into 3 to 6 lobed stars, two clear/blue water spheres floating in microgravity that touch and merge, and a levitated drop stretching into a peanut and snapping back. Working test: https://claude.ai/artifact/EneshSPGxUfosubqq1BjzZ (source `drop-lab/drop.ts`, one raymarched fragment shader).
+
+What to carry into the Radio orb:
+- Real water optics: refract in (IOR 1.33), march to the back face, refract out, so the background flips through the drop like a lens. Blue comes from thickness (Beer-Lambert), not a flat colour. CLEAR to BLUE slider = tint strength.
+- Motion vocabulary: sphere at rest; mids stretch it into a peanut; bass grows lobes; brightness of the track picks 3 to 6 lobes (holds each at least 1.6 s, crossfades); kicks sometimes pull a small satellite droplet in to merge through a liquid neck (smooth union), then fling it back out.
+- This sits beside the liquid-ferro Blend in ORB-LEVITATED-DROP.md. Brahima picks which one ships; until then build the motion so either surface can wear it.
+- Perf: full-screen raymarch is fine on laptop; on phones render the drop to a half-res target sized to its bounding box.
