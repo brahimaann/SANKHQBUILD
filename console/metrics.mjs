@@ -6,7 +6,7 @@ const config = {
   root,
   configFile: false,
   base: './',
-  build: { outDir: 'dist/metrics', chunkSizeWarningLimit: 1000 },
+  build: { outDir: 'node_modules/.console-metrics', chunkSizeWarningLimit: 1000 },
 };
 await build({
   ...config,

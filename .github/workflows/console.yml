@@ -1,0 +1,27 @@
+name: Console
+on:
+  push:
+    branches: [claude/project-thread-4905tf]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - working-directory: console
+        run: |
+          npx tsc --noEmit --strict
+          npx vite build
+          node budget.mjs
+          node smoke.mjs
