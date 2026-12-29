@@ -107,3 +107,36 @@ body.mercury .row.sel .t { text-shadow: 0 0 14px rgba(130, 160, 255, 1); }
 body.touch .row .t, body.in-items .row .t { font-size: 13px; }
 @media (max-aspect-ratio: 1/1) { .row .t { font-size: 11.5px; } .wlabel { font-size: clamp(20px, 7vw, 34px); } }
 @media (max-aspect-ratio: 1/1) { #top { font-size: 9px; letter-spacing: .2em; } .wm { font-size: 12px; letter-spacing: .22em; } }
+
+/* selection rail: a glowing chrome line through the front section, capped by an orb */
+#rail { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; pointer-events: none; transition: top .25s;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.9) 12%, #9fd0ff 60%, rgba(255,255,255,.95) 92%);
+  box-shadow: 0 0 10px rgba(120, 180, 255, .9), 0 0 2px #fff; }
+body.mercury #rail { background: linear-gradient(90deg, rgba(160,170,255,0) 0%, #aab4ff 15%, #6f7dff 60%, #dfe3ff 92%); box-shadow: 0 0 12px rgba(120, 130, 255, .9); }
+#rail i { position: absolute; right: max(14px, env(safe-area-inset-right)); top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 12%, #cfe6ff 24%, #4b8dff 58%, #0b2fa6 82%, #9fd0ff 100%);
+  box-shadow: 0 0 18px rgba(90, 170, 255, .9); animation: railorb 2.4s ease-in-out infinite; }
+@keyframes railorb { 50% { transform: scale(1.12); box-shadow: 0 0 28px rgba(140, 200, 255, 1); } }
+.chev { position: absolute; left: 0; top: 0; width: 44px; height: 26px; border: 0; padding: 0; cursor: pointer; pointer-events: auto; background: none; }
+.chev::before { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 14px; transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0, 100% 100%, 76% 100%, 50% 42%, 24% 100%, 0 100%);
+  background: linear-gradient(180deg, #fff 0%, #b9c8ea 45%, #3f5fb0 52%, #cfe0ff 100%); filter: drop-shadow(0 0 6px rgba(120, 180, 255, .9)); animation: bob 1.6s ease-in-out infinite; }
+.chev.dn::before { transform: translate(-50%, -50%) rotate(180deg); }
+@keyframes bob { 50% { margin-top: -3px; } }
+.chev.dn::before { animation-direction: reverse; }
+/* bottom bar: section orbs + what the selection is */
+#bar { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 18px);
+  display: flex; align-items: center; gap: 18px; padding: 10px 20px 10px 12px; border-radius: 999px 28px 28px 999px; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(214,226,250,.55) 48%, rgba(150,175,230,.45) 52%, rgba(235,242,255,.6) 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgba(0, 20, 90, .25), 0 10px 30px rgba(0, 20, 110, .3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.mercury #bar { background: linear-gradient(180deg, rgba(60,70,150,.55) 0%, rgba(20,24,80,.55) 50%, rgba(10,12,50,.6) 52%, rgba(40,50,130,.5) 100%); box-shadow: inset 0 1px 0 rgba(200,210,255,.5), 0 10px 30px rgba(0, 0, 0, .5); }
+.orbs { display: flex; gap: 6px; flex: none; }
+.orb { width: 22px; height: 22px; border: 0; padding: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 34% 28%, #fff 0 12%, #dde6f7 24%, #8a9bc4 58%, #3a4a80 82%, #c3d0ee 100%); box-shadow: 0 1px 3px rgba(0, 20, 90, .4); transition: transform .2s; }
+.orb.on { transform: scale(1.25); background: radial-gradient(circle at 34% 28%, #fff 0 12%, #cfe6ff 24%, #3f86ff 58%, #0b2fa6 82%, #9fd0ff 100%); box-shadow: 0 0 12px rgba(80, 160, 255, 1); }
+.desc { min-width: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.35; }
+.desc b { display: block; font-family: var(--disp); font-weight: 400; font-size: 11px; letter-spacing: .24em; margin-bottom: 2px; }
+#hints { bottom: max(4px, env(safe-area-inset-bottom)); font-size: 8px; opacity: .55; }
+@media (max-aspect-ratio: 1/1) { #bar { flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 24px; padding: 10px 16px; } .orb { width: 16px; height: 16px; } .desc { font-size: 12.5px; } .row { height: 40px; } }
+.row > div:last-child { min-width: 0; }
+.row .s { white-space: nowrap; text-overflow: ellipsis; }

@@ -8,39 +8,39 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 const OS = 'https://sanktuary.studio';
 type Kind = 'link' | 'radio' | 'theme' | 'sound' | 'about';
 interface Item { t: string; s: string; kind: Kind; url?: string; body?: string }
-interface Cat { id: string; label: string; items: Item[] }
+interface Cat { id: string; label: string; blurb: string; items: Item[] }
 
 const CATS: Cat[] = [
-  { id: 'mrnd', label: 'MRND', items: [
+  { id: 'mrnd', label: 'MRND', blurb: 'Talent and music work: sessions, songs, verses and beats.', items: [
     { t: 'SESSION', s: 'Run a recording session', kind: 'link', url: OS, body: 'Foundry: who is in the room, the song, the checklist, the takes.' },
     { t: 'SONGS', s: 'Every song, one list', kind: 'link', url: OS, body: 'One song list across Files, Music and Foundry. Newest upload plays first.' },
     { t: 'OPEN VERSES', s: 'Beats waiting for a verse', kind: 'link', url: OS, body: 'Open verses from the artists\' board. Claim one, hand it in.' },
     { t: 'BEAT HANDOFF', s: 'FL zips, Ableton sets, stems', kind: 'link', url: OS, body: 'Drop a beat package for a remote session.' },
     { t: 'TALENT', s: 'The MRND page', kind: 'link', url: OS + '/mrnd', body: 'MRND: talent hosting and music work.' },
   ] },
-  { id: 'hq', label: 'HQ', items: [
+  { id: 'hq', label: 'HQ', blurb: 'Run the crew: the board, projects, the Darkroom and team asks.', items: [
     { t: 'BOARD', s: 'Calendar and tasks', kind: 'link', url: OS, body: 'Operations: what is happening this week, who has it.' },
     { t: 'PROJECTS', s: 'Albums, campaigns, shoots', kind: 'link', url: OS, body: 'Album-style project pages with shot content per song.' },
     { t: 'DARKROOM', s: 'Photos, RAW, video', kind: 'link', url: OS, body: 'Film stocks, colour mixer, the video editor and promo cuts.' },
     { t: 'MOST WANTED', s: 'Team asks: claim and hand in', kind: 'link', url: OS, body: 'Open asks with a track record.' },
     { t: 'DESKTOP', s: 'The classic 2D Sanktuary OS', kind: 'link', url: OS, body: 'Open the 1-bit Sanktuary desktop.' },
   ] },
-  { id: 'cities', label: 'CITIES', items: [
+  { id: 'cities', label: 'CITIES', blurb: 'The Twin Cities arts blog: profiles, essays, field notes and videos.', items: [
     { t: 'FRONT PAGE', s: 'Twin Cities arts blog', kind: 'link', url: OS + '/cities', body: 'CITIES: profiles, essays and field notes from the Twin Cities.' },
     { t: 'HEART', s: 'Profiles and spotlights', kind: 'link', url: OS + '/cities/heart', body: 'Interviews, case studies, spotlights.' },
     { t: 'ESSAYS', s: 'Manifestos and notes', kind: 'link', url: OS + '/cities/essays', body: 'Essays, manifestos and Substack notes.' },
     { t: 'VIDEOS', s: 'Long form first, then Shorts', kind: 'link', url: OS + '/cities/videos', body: 'Videos from Twin Cities creators.' },
     { t: 'VOL. 1', s: 'The magazine', kind: 'link', url: OS + '/magazine', body: 'CITIES Vol. 1, the flipbook.' },
   ] },
-  { id: 'library', label: 'LIBRARY', items: [
+  { id: 'library', label: 'LIBRARY', blurb: 'Tune in to the radio and pull from the shelves.', items: [
     { t: 'RENAISSANCE RADIO', s: 'Tune in', kind: 'radio' },
     { t: 'SHELVES', s: 'Books, reads, references', kind: 'link', url: OS + '/cities/library', body: 'What the crew is reading and pulling from.' },
   ] },
-  { id: 'shop', label: 'SHOP', items: [
+  { id: 'shop', label: 'SHOP', blurb: 'Apparel, Merakaiya and prints.', items: [
     { t: 'APPAREL', s: 'Merakaiya and more', kind: 'link', url: OS + '/shop', body: 'Apparel drops. Checkout happens in the Shop.' },
     { t: 'PRINTS', s: 'Photo and art prints', kind: 'link', url: OS + '/prints', body: 'Prints and art books.' },
   ] },
-  { id: 'system', label: 'SYSTEM', items: [
+  { id: 'system', label: 'SYSTEM', blurb: 'Theme, sound and what this console is.', items: [
     { t: 'THEME', s: 'Ice or Mercury', kind: 'theme' },
     { t: 'SOUND', s: 'Menu sounds on or off', kind: 'sound' },
     { t: 'ABOUT', s: 'This console', kind: 'about' },
@@ -338,17 +338,18 @@ function bootFrame(t: number) {
 }
 
 // ------------------------------------------------------------------ layout
-let W = 1, H = 1, rowX = -3, R = 3.2, iconScale = 1;
+let W = 1, H = 1, wheelY = 0, rowX = -3, R = 3.2, iconScale = 1;
 function layout() {
   W = innerWidth; H = innerHeight; renderer.setSize(W, H, false);
   camera.aspect = bootCam.aspect = W / H; camera.updateProjectionMatrix(); bootCam.updateProjectionMatrix();
   const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z, vw = vh * camera.aspect;
   const portrait = W < H;
   iconScale = THREE.MathUtils.clamp(vw / 7, .7, 1);
-  R = Math.min(vh * .36, portrait ? 2.6 : 3.2);
+  R = portrait ? Math.min(vh * .28, 2.3) : Math.min(vh * .36, 3.2);
+  wheelY = portrait ? vh * .1 : 0;
   rowX = -vw / 2 + vw * (portrait ? .17 : .14) + .2;
   track.scale.setScalar(R); track2.scale.setScalar(R * 1.07);
-  wheel.position.set(rowX, 0, -R); wheel.rotation.y = portrait ? .42 : .5;
+  wheel.position.set(rowX, wheelY, -R); wheel.rotation.y = portrait ? .42 : .5;
   spkMat.uniforms.px.value = renderer.getPixelRatio() * Math.min(1, H / 800) * 1.2;
 }
 addEventListener('resize', layout); layout();
@@ -362,6 +363,22 @@ const labels = CATS.map((c, i) => {
   e.addEventListener('click', ev => { ev.stopPropagation(); if (state !== 'menu') return; if (i === cat) { setFocus('items'); } else goCat(i); });
   catLabel.appendChild(e); return e;
 });
+const rail = document.createElement('div'); rail.id = 'rail'; rail.innerHTML = '<i></i>'; ui.insertBefore(rail, ui.firstChild);
+
+const chevUp = document.createElement('button'), chevDn = document.createElement('button');
+chevUp.className = chevDn.className = 'chev'; chevUp.setAttribute('aria-label', 'Spin up'); chevDn.setAttribute('aria-label', 'Spin down'); chevDn.classList.add('dn');
+chevUp.addEventListener('click', e => { e.stopPropagation(); nav('up'); }); chevDn.addEventListener('click', e => { e.stopPropagation(); nav('down'); });
+ui.append(chevUp, chevDn);
+const bar = document.createElement('div'); bar.id = 'bar';
+bar.innerHTML = '<div class="orbs"></div><div class="desc"><b></b><span></span></div>'; ui.appendChild(bar);
+const orbs = bar.querySelector('.orbs') as HTMLElement, descB = bar.querySelector('.desc b') as HTMLElement, descS = bar.querySelector('.desc span') as HTMLElement;
+CATS.forEach((_, i) => { const o = document.createElement('button'); o.className = 'orb'; o.setAttribute('aria-label', CATS[i].label); o.addEventListener('click', e => { e.stopPropagation(); if (state === 'menu') goCat(i); }); orbs.appendChild(o); });
+function describe() {
+  const c = CATS[cat], it = c.items[sel[cat]];
+  [...orbs.children].forEach((o, i) => o.classList.toggle('on', i === cat));
+  descB.textContent = focus === 'cats' ? c.label : it.t;
+  descS.textContent = focus === 'cats' ? c.blurb : (it.body ?? it.s);
+}
 function renderList() {
   list.innerHTML = '';
   CATS[cat].items.forEach((it, i) => {
@@ -375,7 +392,7 @@ function renderList() {
 }
 function placeList() {
   const s = sel[cat];
-  document.body.classList.toggle('in-items', focus === 'items');
+  document.body.classList.toggle('in-items', focus === 'items'); describe();
   [...list.children].forEach((el, i) => {
     const e = el as HTMLElement, d = i - s;
     e.classList.toggle('sel', d === 0 && focus === 'items');
@@ -387,14 +404,20 @@ function setFocus(f: 'cats' | 'items') { if (focus !== f) { focus = f; f === 'it
 const V = new THREE.Vector3();
 function placeDom() {
   const portrait = W < H;
+  // up/down arrows at the top and bottom of the loop
+  wheel.getWorldPosition(V); V.y += R * 1.02; V.z += 0; const top = V.clone().project(camera); wheel.getWorldPosition(V); V.y -= R * 1.02; const bot = V.project(camera);
+  chevUp.style.transform = `translate(${(top.x * .5 + .5) * W}px, ${(-top.y * .5 + .5) * H - 26}px) translateX(-50%)`;
+  chevDn.style.transform = `translate(${(bot.x * .5 + .5) * W}px, ${(-bot.y * .5 + .5) * H + 6}px) translateX(-50%)`;
   icons.forEach((ic, i) => {
     ic.getWorldPosition(V); const front = ic.userData.front as number; V.project(camera);
     const sx = (V.x * .5 + .5) * W, sy = (-V.y * .5 + .5) * H, on = i === cat, e = labels[i];
-    const sc = on ? 1 : .45 + .3 * Math.max(0, front);
-    e.style.transform = `translate(${sx + (on ? 58 : 34) * iconScale * (H / 760) + 10}px, ${sy}px) translateY(-50%) scale(${sc})`;
-    e.style.opacity = String(on ? 1 : (portrait && sy > H / 2) ? 0 : Math.max(0, front - .15) * (focus === 'items' ? .25 : .7));
+    // labels ride a drum: they tip back and shrink as they turn away from the front
+    const sc = on ? 1 : .5 + .3 * Math.max(0, front), tip = -(ic.userData.side as number) * 62;
+    e.style.transform = `translate(${sx + (on ? 58 : 34) * iconScale * (H / 760) + 10}px, ${sy}px) translateY(-50%) perspective(500px) rotateX(${on ? 0 : tip}deg) scale(${sc})`;
+    e.style.opacity = String(on ? 1 : (portrait && sy > H / 2 && focus === 'items') ? 0 : Math.pow(Math.max(0, front), 1.5) * (focus === 'items' ? .3 : .85));
     e.classList.toggle('on', on);
     if (on) {
+      rail.style.top = sy + 'px';
       const lx = sx + 70 * iconScale * (H / 760) + 10;
       if (portrait) { list.style.left = (lx + 4) + 'px'; list.style.top = (sy + 34) + 'px'; }
       else { list.style.left = (lx + e.offsetWidth + 40) + 'px'; list.style.top = (sy - 23) + 'px'; }
@@ -558,7 +581,7 @@ renderer.setAnimationLoop(() => {
   runners.forEach((m, i) => { const a = i / runners.length * Math.PI * 2 - t * .15; m.position.set(0, Math.sin(a) * R * 1.07, Math.cos(a) * R * 1.07); });
   icons.forEach((ic, i) => {
     const on = i === cat, rel = i * STEP - spin, front = Math.cos(rel);
-    ic.userData.front = front;
+    ic.userData.front = front; ic.userData.side = Math.sin(rel);
     ic.position.set(0, -Math.sin(rel) * R, front * R);
     const s = (on ? 1.2 : .26 + .3 * Math.max(0, front)) * iconScale;
     ic.scale.lerp(V.set(s, s, s), Math.min(1, dt * 10));
