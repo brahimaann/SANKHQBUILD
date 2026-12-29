@@ -118,6 +118,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
+  if ((e.target as Element).closest('#list,.catalogue')) return;
   unlock();
   blockClick = false;
   // A new gesture starts from the committed detent, even mid-spring.
@@ -213,10 +214,10 @@ function pollPad(now: number) {
   const b = (i: number) => !!p.buttons[i]?.pressed,
     ax = p.axes[0] ?? 0,
     ay = p.axes[1] ?? 0;
-  const L = b(14) || ax < -0.5,
-    R = b(15) || ax > 0.5,
-    U = b(12) || ay < -0.5,
-    D = b(13) || ay > 0.5;
+  const L = b(14) || ax < -0.3,
+    R = b(15) || ax > 0.3,
+    U = b(12) || ay < -0.3,
+    D = b(13) || ay > 0.3;
   if (now > padLock && (L || R || U || D)) {
     nav(L ? 'left' : R ? 'right' : U ? 'up' : 'down');
     padLock = now + (padLock ? 105 : 280);
@@ -262,3 +263,7 @@ function bootUI(t: number) {
   }
 }
 export { bootUI, par, pollPad };
+
+document
+  .getElementById('gl')!
+  .addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });

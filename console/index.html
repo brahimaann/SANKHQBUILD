@@ -6,16 +6,16 @@
     <meta name="theme-color" content="#000000" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <link rel="icon" href="./icon-192.png" />
+    <link rel="icon" href="./favicon.svg" />
     <title>Sanktuary Console</title>
     <meta
       name="claude:search"
-      content="A Y2K-style 3D menu system. Chrome icons ride an upright wheel that you spin to pick a section, then step into its items; it has an icy blue theme and a dark night-city theme, a boot animation of rising light towers, synthesized menu chimes and a small generative radio. Similar to early-2000s game console menus."
+      content="A Y2K-style 3D menu system. Chrome icons ride an upright wheel that you spin to pick a section, then step into its items; it has an icy blue theme and a dark night-city theme, a city flythrough, synthesized menu chimes and Renaissance Radio."
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <canvas id="gl"></canvas>
+    <canvas aria-hidden="true" tabindex="-1" id="gl"></canvas>
 
     <!-- start gate: unlocks audio -->
     <div id="gate" role="button" tabindex="0">
@@ -34,6 +34,7 @@
 
     <!-- menu chrome -->
     <div id="ui" inert>
+      <div id="hud"><button id="mute">Mute</button><button hidden id="mini"></button></div>
       <div id="top">
         <div class="top-l"><span class="led"></span>Online <b>&middot;</b> <span id="clock"></span></div>
         <div class="top-r wm">SANKTUARY</div>
@@ -60,7 +61,7 @@
       </div>
     </div>
 
-    <div id="announcement" role="status" aria-live="polite"></div>
+    <div id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

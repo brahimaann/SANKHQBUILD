@@ -1,3 +1,4 @@
+import { directory } from '../feeds';
 import * as THREE from 'three';
 import { sfx } from '../audio';
 import { CATS } from '../content';
@@ -68,15 +69,32 @@ CATS.forEach((_, i) => {
   });
   orbs.appendChild(o);
 });
+let announceTimer = 0;
+directory.then((data) => {
+  const title = data?.posts?.[0]?.title;
+  if (title) {
+    CATS[0].blurb = 'Latest · ' + title;
+    describe();
+  }
+});
 function describe() {
   const c = CATS[model.cat],
     it = c.items[model.sel[model.cat]];
   [...orbs.children].forEach((o, i) =>
     o.setAttribute('aria-current', String(o.classList.toggle('on', i === model.cat))),
   );
-  $('announcement').textContent =
-    c.label + ' ' + (model.focus === 'items' ? it.t + ' ' + it.s : c.blurb);
-  descB.textContent = model.focus === 'cats' ? c.label : it.t;
+  clearTimeout(announceTimer);
+  announceTimer = window.setTimeout(() => {
+    $('announcement').textContent =
+      c.label +
+      ' — ' +
+      (model.cat + 1) +
+      ' of ' +
+      CATS.length +
+      '. ' +
+      (model.focus === 'items' ? it.t + ' ' + it.s : c.blurb);
+  }, 180);
+  descB.textContent = model.focus === 'cats' ? (c.id === 'hq' ? 'HQ · Members' : c.label) : it.t;
   descS.textContent = model.focus === 'cats' ? c.blurb : (it.body ?? it.s);
 }
 function renderList() {
@@ -114,6 +132,7 @@ function placeList() {
     e.classList.toggle('sel', d === 0 && model.focus === 'items');
 
     e.setAttribute('aria-current', String(d === 0 && model.focus === 'items'));
+    if (!d && model.focus === 'items') e.scrollIntoView({ block: 'nearest' });
   });
 }
 function setFocus(f: 'cats' | 'items') {
@@ -226,7 +245,15 @@ mirror.setAttribute('aria-label', 'Sections');
 mirror.className = 'mirror';
 for (const [index, c] of CATS.entries()) {
   const button = document.createElement('button');
-  button.textContent = c.label;
+  button.textContent = c.id === 'hq' ? 'HQ · Members' : c.label;
+  button.onfocus = () => goCat(index);
+  button.onkeydown = (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const step = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1;
+    (mirror.children[(index + step + CATS.length) % CATS.length] as HTMLElement).focus();
+  };
   button.onclick = () => {
     goCat(index);
     setFocus('items');
@@ -234,6 +261,14 @@ for (const [index, c] of CATS.entries()) {
   };
   mirror.append(button);
 }
+function rove() {
+  Array.from(mirror.children).forEach((el, i) => {
+    (el as HTMLElement).tabIndex = i === model.cat ? 0 : -1;
+    el.setAttribute('aria-current', String(i === model.cat));
+  });
+}
+watch('cat', rove);
+rove();
 ui.insertBefore(mirror, list);
 renderList();
 export { goCat, nav, placeDom, setFocus };

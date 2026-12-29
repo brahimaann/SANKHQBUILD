@@ -1,6 +1,32 @@
-import { model } from './state';
+import { model, watch } from './state';
 let actx: AudioContext | null = null,
-  master: GainNode;
+  master: GainNode,
+  ambient: GainNode,
+  effects: GainNode;
+export function session(type: 'ambient' | 'playback') {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = type;
+  } catch {}
+}
+session('ambient');
+let ducked = false;
+export function duck(value: boolean) {
+  ducked = value;
+  mix();
+}
+function mix() {
+  if (!actx) return;
+  master.gain.value = model.muted ? 0 : 0.8;
+  effects.gain.value = model.sound ? 1 : 0;
+  ambient.gain.setTargetAtTime(ducked || radio.on || !model.sound ? 0 : 0.4, actx.currentTime, 0.08);
+}
+watch('muted', mix);
+watch('sound', mix);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && actx) void actx.suspend().catch(() => {});
+});
+
 function audio() {
   if (actx) return actx;
   const AC =
@@ -8,8 +34,17 @@ function audio() {
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   actx = new AC();
   master = actx.createGain();
-  master.gain.value = 0.8;
+  effects = actx.createGain();
+  ambient = actx.createGain();
+  effects.connect(master);
+  ambient.connect(master);
+  mix();
   const comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.knee.value = 12;
+  comp.ratio.value = 4;
+  comp.attack.value = 0.005;
+  comp.release.value = 0.15;
   master.connect(comp).connect(actx.destination);
   return actx;
 }
@@ -32,7 +67,7 @@ function tone(
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(dest ?? master);
+  o.connect(g).connect(dest ?? effects);
   o.start(t);
   o.stop(t + dur + 0.05);
 }
@@ -78,7 +113,7 @@ const sfx = {
     g.gain.linearRampToValueAtTime(0.16, t + 2.6);
     g.gain.linearRampToValueAtTime(0.12, t + 3.6);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 7.5);
-    f.connect(g).connect(master);
+    f.connect(g).connect(ambient);
     for (const [n, d] of [
       [55, 0],
       [82.4, 4],
@@ -178,16 +213,20 @@ const radio = {
     if (i === undefined) i = this.st;
     this.ensure();
     this.st = (i + STATIONS.length) % STATIONS.length;
+    this.bus!.gain.value = 0.5;
     this.step = 0;
     this.next = actx!.currentTime + 0.05;
     this.startedAt = actx!.currentTime;
     if (!this.on) {
       this.on = true;
+      mix();
       this.timer = window.setInterval(() => this.tick(), 25);
     }
   },
   stop() {
     this.on = false;
+    mix();
+    if (this.bus) this.bus.gain.value = 0;
     clearInterval(this.timer);
   },
   tick() {

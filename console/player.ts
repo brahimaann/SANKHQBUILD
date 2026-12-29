@@ -1,0 +1,136 @@
+import { actx, audio, duck, radio, session, STATIONS } from './audio';
+import { origin, uploads, type Upload } from './feeds';
+import { model, watch } from './state';
+import { $ } from './dom';
+
+const media = new Audio();
+media.preload = 'none';
+const mute = $('mute'),
+  mini = $('mini');
+let tracks: Upload[] = [],
+  index = 0,
+  started = false,
+  loading: Promise<void> | undefined;
+let notify = () => {};
+function current() {
+  return tracks[index];
+}
+export function playing() {
+  return current() ? !media.paused : radio.on;
+}
+export function seconds() {
+  return current() ? media.currentTime : Math.max(0, (actx?.currentTime ?? 0) - radio.startedAt);
+}
+export function title() {
+  return current()?.title ?? STATIONS[radio.st].name + ' · Synthesized preview';
+}
+function sync() {
+  const active = playing();
+  mini.hidden = !started;
+  mini.textContent = (active ? 'Playing · ' : 'Paused · ') + title();
+  mini.setAttribute('aria-label', 'Open radio. ' + mini.textContent);
+  mini.dataset.playing = String(active);
+  duck(active);
+  notify();
+  if (started && 'mediaSession' in navigator) {
+    try {
+      const track = current();
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title(),
+        artist: track?.by || 'Sanktuary',
+        album: track?.station || 'Renaissance Radio',
+        artwork: [
+          { src: new URL(track?.art || './icon-512.png', track?.art ? origin : document.baseURI).href },
+        ],
+      });
+      navigator.mediaSession.playbackState = active ? 'playing' : 'paused';
+    } catch {}
+  }
+}
+function applyMute() {
+  media.muted = model.muted;
+  mute.textContent = model.muted ? 'Unmute' : 'Mute';
+  mute.setAttribute('aria-pressed', String(model.muted));
+}
+mute.onclick = () => {
+  model.muted = !model.muted;
+};
+watch('muted', applyMute);
+applyMute();
+
+export function prepare(render: () => void) {
+  session('playback');
+  radio.ensure();
+  duck(true);
+  notify = render;
+  loading ??= uploads().then((items) => {
+    tracks = items;
+    sync();
+  });
+  return loading;
+}
+export function minimize() {
+  notify = () => {};
+  duck(playing());
+  if (!playing()) session('ambient');
+}
+export function play(step = 0) {
+  session('playback');
+  if (!started) registerMediaControls();
+  started = true;
+  if (tracks.length) {
+    index = (index + step + tracks.length) % tracks.length;
+    const url = origin + current().audio;
+    if (media.src !== url) media.src = url;
+    void media.play().catch(() => {
+      if (media.paused) sync();
+    });
+  } else {
+    void audio()
+      .resume()
+      .catch(() => {});
+    radio.play(radio.st + step);
+  }
+  sync();
+}
+export function pause() {
+  media.pause();
+  radio.stop();
+  sync();
+}
+// Keep the native media element playing in the background. Analyse a copy when supported.
+let tapped = false;
+media.addEventListener('playing', () => {
+  const source = media as HTMLAudioElement & { captureStream?: () => MediaStream };
+  if (tapped || !source.captureStream || !radio.an) return;
+  try {
+    const stream = source.captureStream();
+    if (stream.getAudioTracks().length) {
+      audio().createMediaStreamSource(stream).connect(radio.an);
+      tapped = true;
+    }
+  } catch {}
+});
+media.onended = () => play(1);
+media.onplay = media.onpause = sync;
+media.onerror = () => {
+  if (!tracks.length) return;
+  tracks.splice(index, 1);
+  index = 0;
+  play();
+};
+function registerMediaControls() {
+  if (!('mediaSession' in navigator)) return;
+  const actions: Partial<Record<MediaSessionAction, () => void>> = {
+    play: () => play(),
+    pause,
+    previoustrack: () => play(-1),
+    nexttrack: () => play(1),
+    stop: pause,
+  };
+  for (const [action, handler] of Object.entries(actions)) {
+    try {
+      navigator.mediaSession.setActionHandler(action as MediaSessionAction, handler);
+    } catch {}
+  }
+}
