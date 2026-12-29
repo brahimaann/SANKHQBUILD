@@ -2,7 +2,7 @@
   "name": "Sanktuary Console",
   "short_name": "Sanktuary",
   "start_url": "./",
-  "display": "fullscreen",
+  "display":"standalone","scope":"./","id":"./",
   "background_color": "#020620",
   "theme_color": "#102b72",
   "icons": [

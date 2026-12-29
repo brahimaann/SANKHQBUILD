@@ -1,5 +1,5 @@
 import * as player from '../player';
-import { catalogue } from '../feeds';
+import { catalogue, roster } from '../feeds';
 import { save } from '../state';
 import { radio, sfx } from '../audio';
 import { CATS } from '../content';
@@ -34,7 +34,17 @@ function open(fromMini = false) {
     pBody.appendChild(b);
     return b as HTMLButtonElement;
   };
-  if (it.kind === 'link') {
+  if (it.kind === 'artists') {
+    const entries = h('div', 'catalogue', '');
+    pLcd.append(h('h2', '', it.t), entries);
+    const a = h('a', 'pill', 'View roster') as HTMLAnchorElement;
+    a.href = it.url!;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    pBody.append(a);
+    void roster(entries, it.artists ?? []);
+    btn('Back', close, true);
+  } else if (it.kind === 'link') {
     pLcd.append(h('h2', '', it.t), h('p', '', it.body ?? it.s));
     const a = h('a', 'pill', 'Enter  \u203A') as HTMLAnchorElement;
     a.href = it.url!;

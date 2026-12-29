@@ -74,9 +74,24 @@
         {
           "t": "Talent directory",
           "s": "Meet the roster.",
-          "kind": "link",
+          "kind": "artists",
           "url": "https://sanktuary.studio/welcome/mrnd",
-          "todo": "Add verified Book [Artist] destinations when published."
+          "todo": "Add verified Book [Artist] destinations when published.",
+          "artists": [
+            {
+              "username": "boroma",
+              "displayName": "boroma"
+            },
+            {
+              "username": "malik",
+              "displayName": "Malik"
+            }
+          ]
+        },
+        {
+          "kind": "shortcut",
+          "t": "Streaming links",
+          "s": "Open albums and tracks in Library."
         }
       ]
     },
@@ -121,6 +136,13 @@
           "s": "Revisit sold-out and retired pieces.",
           "kind": "link",
           "url": "https://sanktuary.studio/shop?c=vault"
+        },
+        {
+          "kind": "link",
+          "t": "Drop alerts",
+          "s": "Join the list on Sanktuary’s site.",
+          "url": "https://sanktuary.studio/welcome#join",
+          "todo": "Confirm a dedicated drop list. The current signup is for Sanktuary updates."
         }
       ]
     },
@@ -204,11 +226,11 @@
           "t": "About",
           "s": "Sanktuary Console",
           "kind": "about",
-          "body": "Use the wheel to explore. Choose HQ to sign in to the member workspace."
+          "body": "The chrome and light draw on our music, photography and the Twin Cities skyline. To keep this console on iPhone, open Safari’s Share menu and choose Add to Home Screen."
         },
         {
           "t": "What is Sanktuary?",
-          "s": "Our collective and our artists.",
+          "s": "Our manifesto",
           "kind": "about",
           "body": "Sanktuary is a Twin Cities creative collective rooted in the African diaspora. Films, music and photography bring people to our gatherings. That community supports new collections and creative work. Artists keep 100% ownership of their masters."
         }

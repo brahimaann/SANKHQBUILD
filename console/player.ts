@@ -121,6 +121,11 @@ media.onerror = () => {
 };
 function registerMediaControls() {
   if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.setActionHandler('seekto', ({ seekTime }) => {
+      if (current() && seekTime !== undefined) media.currentTime = seekTime;
+    });
+  } catch {}
   const actions: Partial<Record<MediaSessionAction, () => void>> = {
     play: () => play(),
     pause,

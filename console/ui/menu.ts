@@ -7,7 +7,7 @@ import { H, iconScale, R, W } from '../scene/layout';
 import { camera } from '../scene/sky';
 import { icons, wheel } from '../scene/wheel';
 import { model, motion, moveCat, select, watch } from '../state';
-import { close, open } from './panel';
+import { close, open as showPanel } from './panel';
 
 const cache = new WeakMap<HTMLElement, Record<string, string>>();
 function paint(el: HTMLElement, key: 'transform' | 'opacity', value: string) {
@@ -97,7 +97,17 @@ function describe() {
   descB.textContent = model.focus === 'cats' ? (c.id === 'hq' ? 'HQ · Members' : c.label) : it.t;
   descS.textContent = model.focus === 'cats' ? c.blurb : (it.body ?? it.s);
 }
+function open() {
+  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'shortcut') {
+    const library = CATS.findIndex((c) => c.id === 'library');
+    goCat(library);
+    select(CATS[library].items.findIndex((i) => i.kind === 'streams'));
+    setFocus('items');
+  }
+  showPanel();
+}
 function renderList() {
+  list.scrollTop = 0;
   list.innerHTML = '';
   if (motion.matches) list.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 180 });
   CATS[model.cat].items.forEach((it, i) => {

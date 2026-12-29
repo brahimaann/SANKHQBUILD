@@ -1,3 +1,5 @@
+import { actx } from './audio';
+import { playing } from './player';
 import * as THREE from 'three';
 import { clock, gate, Q, ui } from './dom';
 import { bootUI, par, pollPad } from './input';
@@ -60,6 +62,13 @@ for (const event of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'resize']
 watch('catGo', wake);
 watch('theme', wake);
 watch('state', wake);
+const debug = Q.get('debug') === '1' ? document.createElement('output') : null;
+let since = performance.now(),
+  count = 0;
+if (debug) {
+  debug.id = 'debug';
+  document.body.append(debug);
+}
 function frame() {
   const now = performance.now(),
     ms = now - prev,
@@ -108,6 +117,20 @@ function frame() {
   camera.position.lerp(camP, 0.04);
   camera.lookAt(par.x * 0.4, 0, 0);
   renderer.render(scene, camera);
+  if (debug && ++count && now - since > 1000) {
+    const info = renderer.info;
+    debug.textContent = [
+      Math.round((1000 * count) / (now - since)) + ' fps',
+      renderer.getPixelRatio() + ' DPR',
+      info.render.calls + ' calls',
+      info.memory.geometries + ' geo',
+      info.memory.textures + ' tex',
+      actx?.state ?? 'idle',
+      playing() ? 'playing' : 'paused',
+    ].join(' · ');
+    count = 0;
+    since = now;
+  }
   if (model.state === 'menu' || model.state === 'panel' || model.state === 'boot') placeDom();
 }
 let lost = false;

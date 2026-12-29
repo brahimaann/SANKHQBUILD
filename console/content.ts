@@ -1,10 +1,12 @@
-type Kind = 'motion' | 'streams' | 'link' | 'radio' | 'theme' | 'sound' | 'about';
+type Kind =
+  'artists' | 'shortcut' | 'motion' | 'streams' | 'link' | 'radio' | 'theme' | 'sound' | 'about';
 interface Item {
   t: string;
   s: string;
   kind: Kind;
   url?: string;
   body?: string;
+  artists?: import('./feeds').Artist[];
 }
 interface Cat {
   id: string;
@@ -31,7 +33,17 @@ async function load(): Promise<Cat[]> {
           (i: Item) =>
             typeof i.t === 'string' &&
             typeof i.s === 'string' &&
-            ['motion', 'streams', 'radio', 'theme', 'sound', 'about', 'link'].includes(i.kind) &&
+            [
+              'artists',
+              'shortcut',
+              'motion',
+              'streams',
+              'radio',
+              'theme',
+              'sound',
+              'about',
+              'link',
+            ].includes(i.kind) &&
             (i.kind !== 'link' || i.url?.startsWith('https://')),
         ),
     )

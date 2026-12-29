@@ -13,7 +13,8 @@ type Entry = {
   stores?: Record<string, string>;
   tracks?: { title: string; links: Record<string, string> }[];
 };
-type Directory = { posts: { title: string }[]; releases: Entry[] };
+export type Artist = { username: string; displayName: string; links?: Record<string, string> };
+type Directory = { people?: Artist[]; posts: { title: string }[]; releases: Entry[] };
 async function get<T>(path: string): Promise<T | null> {
   // The OS currently serves same-origin JSON. A static export can supply a snapshot.
   const base = location.origin === origin ? '' : './snapshot';
@@ -71,5 +72,19 @@ export async function catalogue(container: HTMLElement) {
     anchor(r.title, origin + '/release/' + slug);
     for (const [name, url] of Object.entries(album?.stores ?? {})) anchor(name, url);
     for (const track of album?.tracks ?? []) row(track.title, track.links);
+  }
+}
+
+export async function roster(el: HTMLElement, fallback: Artist[]) {
+  const people = (await directory)?.people;
+  for (const artist of people?.length ? people : fallback) {
+    const url = artist.links?.booking || artist.links?.book;
+    const approved = url?.startsWith('https://');
+    const a = document.createElement('a');
+    a.href = approved ? url! : origin + '/welcome/mrnd#p-' + encodeURIComponent(artist.username);
+    a.textContent = (approved ? 'Book ' : 'Profile · ') + artist.displayName;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    el.append(a);
   }
 }
