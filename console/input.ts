@@ -133,7 +133,10 @@ addEventListener('pointerup', (e) => {
   if ((e.target as HTMLElement).closest('button,.wlabel')) return; // tap on a 3D icon
   ndc.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(icons, true)[0];
+  const hit = ray.intersectObjects(
+    icons.filter((icon) => icon.visible && icon.userData.front > 0.2),
+    true,
+  )[0];
   if (hit) {
     let o: THREE.Object3D | null = hit.object;
     while (o && o.userData.cat === undefined) o = o.parent;

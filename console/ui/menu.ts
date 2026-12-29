@@ -144,26 +144,32 @@ function placeDom() {
     `translate(${(bot.x * 0.5 + 0.5) * W}px, ${(-bot.y * 0.5 + 0.5) * H + 6}px) translateX(-50%)`,
   );
   icons.forEach((ic, i) => {
+    if (!ic.visible) {
+      paint(labels[i], 'opacity', '0');
+      if (labels[i].classList.contains('available')) labels[i].classList.remove('available');
+      return;
+    }
     ic.getWorldPosition(V);
     const front = ic.userData.front as number;
     V.project(camera);
     const sx = Math.round((V.x * 0.5 + 0.5) * W),
       sy = Math.round((-V.y * 0.5 + 0.5) * H),
-      on = i === model.cat,
+      on = front > 0.86,
       e = labels[i];
     // labels ride a drum: they tip back and shrink as they turn away from the front
-    const sc = on ? (CATS[i].label.length >= 6 && !portrait ? 0.76 : 1) : 0.5 + 0.3 * Math.max(0, front),
-      tip = -(ic.userData.side as number) * 62;
+    const prominence = front * front;
+    const full = CATS[i].label.length >= 6 && !portrait ? 0.76 : 1;
+    const sc = 0.45 + (full - 0.45) * prominence;
+    const tip = -(ic.userData.side as number) * 62 * (1 - prominence);
     paint(
       e,
       'transform',
-      `translate(${sx + (on ? 58 : 34) * iconScale * (H / 760) + 10}px, ${sy}px) translateY(-50%) perspective(500px) rotateX(${on ? 0 : Math.round(tip)}deg) scale(${sc.toFixed(2)})`,
+      `translate(${sx + (24 + 34 * prominence) * iconScale * (H / 760) + 10}px, ${sy}px) translateY(-50%) perspective(500px) rotateX(${Math.round(tip)}deg) scale(${sc.toFixed(2)})`,
     );
-    const alpha = on
-      ? 1
-      : portrait && sy > H / 2
+    const alpha =
+      portrait && sy > H / 2
         ? 0
-        : Math.pow(Math.max(0, front), 1.5) * (model.focus === 'items' ? 0.3 : 0.95);
+        : Math.pow(front, 1.3) * (model.focus === 'items' ? 0.3 + 0.7 * prominence : 1);
     paint(e, 'opacity', alpha.toFixed(2));
     if (e.classList.contains('available') !== alpha > 0.15)
       e.classList.toggle('available', alpha > 0.15);

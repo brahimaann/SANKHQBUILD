@@ -19,6 +19,37 @@ try {
     }
   });
   page.setDefaultTimeout(15000);
+  if (process.argv.includes('--screens')) {
+    const city = await browser.newPage();
+    city.on('pageerror', (e) => errors.push(e));
+    city.on('console', (e) => {
+      if (e.type() === 'error') {
+        console.error(e.text());
+        errors.push(e.text());
+      }
+    });
+    await city.addInitScript(() => {
+      window.frameTime = 0;
+      performance.now = () => window.frameTime;
+    });
+    await city.goto(server.resolvedUrls.local[0] + '?boot');
+    await city.waitForFunction(() => document.querySelector('.orb'));
+    await city.locator('#gate').click();
+    for (const [name, width, height, ms] of [
+      ['city', 960, 540, 900],
+      ['city-phone', 390, 844, 1500],
+      ['skyline', 960, 540, 2550],
+    ]) {
+      await city.setViewportSize({ width, height });
+      await city.evaluate((t) => (window.frameTime = t), ms);
+      await city.waitForTimeout(1200);
+      await city.screenshot({ path: 'screens/' + name + '.png' });
+    }
+    await city.evaluate(() => (window.frameTime = 5400));
+    await city.waitForSelector('#ui.on');
+    await city.close();
+  }
+
   await page.goto(server.resolvedUrls.local[0] + '?skip');
   await page.waitForSelector('#ui.on');
   await page.evaluate(() => document.fonts.ready);

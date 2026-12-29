@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { spkMat } from './background';
 import { bootCam } from './boot';
 import { camera, renderer } from './sky';
-import { track, track2, wheel } from './wheel';
+import { track, wheel } from './wheel';
 // ------------------------------------------------------------------ layout
 let W = 1,
   H = 1,
@@ -25,7 +25,6 @@ function layout() {
   wheelY = portrait ? vh * 0.14 : 0;
   rowX = portrait ? -vw * 0.265 - R * Math.sin(0.22) : -vw * 0.36 + 0.2;
   track.scale.setScalar(R);
-  track2.scale.setScalar(R * 1.07);
   wheel.position.set(rowX, wheelY, -R);
   wheel.rotation.y = portrait ? 0.22 : 0.5;
   spkMat.uniforms.px.value = renderer.getPixelRatio() * Math.min(1, H / 800) * 1.2;

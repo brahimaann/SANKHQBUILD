@@ -17,24 +17,42 @@ const icons = CATS.map((c) => {
   wheel.add(w);
   return w;
 });
+// Give each icon its own opacity without fading the chrome planets.
+const finishes = icons.map((icon) => {
+  const copies = new Map<THREE.Material, THREE.Material>();
+  icon.traverse((part) => {
+    if (!(part instanceof THREE.Mesh)) return;
+    const source = part.material;
+    if (!copies.has(source)) copies.set(source, source.clone());
+    part.material = copies.get(source);
+  });
+  return Array.from(copies.values());
+});
+
+// Stretch the orbit into depth, keeping the front tangent on the rail.
+const depth = 1.65;
+const arc = new THREE.TorusGeometry(1, 0.004, 6, 100, Math.PI);
+arc.rotateZ(-Math.PI / 2);
+arc.scale(depth, 1.08, 1);
+arc.translate(1 - depth, 0, 0);
+arc.rotateY(-Math.PI / 2);
+const uv = arc.getAttribute('uv');
+const colors = new Float32Array(uv.count * 4);
+for (let i = 0; i < uv.count; i++) {
+  const facing = Math.sin(uv.getX(i) * Math.PI);
+  colors.set([1, 1, 1, facing * facing], i * 4);
+}
+arc.setAttribute('color', new THREE.BufferAttribute(colors, 4));
 const trackMat = new THREE.MeshBasicMaterial({
   color: '#cfe4ff',
   transparent: true,
-  opacity: 0.6,
+  opacity: 0.38,
+  vertexColors: true,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
 });
-const track = new THREE.Mesh(new THREE.TorusGeometry(1, 0.007, 8, 220), trackMat);
-track.rotation.y = Math.PI / 2;
+const track = new THREE.Mesh(arc, trackMat);
 wheel.add(track);
-const track2 = new THREE.Mesh(new THREE.TorusGeometry(1, 0.003, 8, 220), trackMat);
-track2.rotation.y = Math.PI / 2;
-wheel.add(track2);
-const runners = Array.from({ length: 28 }, () => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), trackMat);
-  wheel.add(m);
-  return m;
-});
 
 // halo behind selected icon
 const haloTex = (() => {
@@ -66,7 +84,6 @@ const key = new THREE.DirectionalLight('#ffffff', 1.2);
 key.position.set(3, 5, 6);
 scene.add(key);
 
-const V = new THREE.Vector3();
 let passed = model.catGo,
   settling = false;
 watch('catGo', () => {
@@ -97,19 +114,32 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
     passed = crossing;
   }
   const spin = spring.position * STEP;
-  runners.forEach((m, i) => {
-    const a = (i / runners.length) * Math.PI * 2 - t * 0.15;
-    m.position.set(0, Math.sin(a) * R * 1.07, Math.cos(a) * R * 1.07);
-  });
   icons.forEach((ic, i) => {
-    const on = i === model.cat,
-      rel = i * STEP - spin,
-      front = Math.cos(rel);
+    const rel = i * STEP - spin;
+    const front = Math.cos(rel);
+    const side = Math.sin(rel);
     ic.userData.front = front;
-    ic.userData.side = Math.sin(rel);
-    ic.position.set(0, -Math.sin(rel) * R + (on ? 0.035 * Math.sin(t * 1.7) : 0), front * R);
-    const s = (on ? 1.2 : 0.26 + 0.3 * Math.max(0, front)) * iconScale;
-    ic.scale.lerp(V.set(s, s, s), motion.matches ? 1 : Math.min(1, dt * 10));
+    ic.userData.side = side;
+    ic.visible = front > 0.001;
+    if (!ic.visible) return;
+
+    const prominence = front * front;
+    const alpha = THREE.MathUtils.smoothstep(front, 0, 0.62);
+    for (const material of finishes[i]) {
+      if (material.transparent !== alpha < 1) {
+        material.transparent = alpha < 1;
+        material.depthWrite = alpha === 1;
+        material.needsUpdate = true;
+      }
+      material.opacity = alpha;
+    }
+    ic.position.set(
+      0,
+      -side * R * 1.08 + prominence * 0.035 * Math.sin(t * 1.7),
+      R * (1 - depth * (1 - front)),
+    );
+    ic.scale.setScalar((0.25 + 0.95 * prominence) * iconScale);
+    const on = front > 0.86;
     const u = ic.userData as { ry?: number };
     u.ry = u.ry ?? 0;
     if (motion.matches) u.ry = 0.24;
@@ -121,8 +151,9 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
     ic.rotation.y = u.ry - wheel.rotation.y;
     ic.rotation.x = Math.sin(t * 0.7 + i) * 0.12;
   });
-  icons[model.cat].getWorldPosition(halo.position);
+  halo.position.set(0, 0, R);
+  wheel.localToWorld(halo.position);
   halo.position.z -= 0.5;
   halo.scale.setScalar(2.4 * iconScale * (1 + Math.sin(t * 2) * 0.04));
 }
-export { halo, haloTex, icons, track, track2, wheel };
+export { halo, haloTex, icons, track, wheel };
