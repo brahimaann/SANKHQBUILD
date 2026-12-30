@@ -433,3 +433,51 @@ dialog img {
     margin-top: 5px;
   }
 }
+
+.loop-control {
+  margin-right: 8px;
+  background: var(--wash);
+  color: var(--blue);
+  font-weight: 750;
+}
+.loop-control[aria-pressed='true'] {
+  color: white;
+  background: #2246bf;
+}
+.loop-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity 0.18s;
+}
+.loop-frame.ready {
+  opacity: 1;
+}
+.shot {
+  border-radius: 12px;
+}
+.shot .overlay {
+  z-index: 1;
+}
+.zoom-view {
+  position: relative;
+  overflow: hidden;
+  width: fit-content;
+  margin: 12px auto;
+  border-radius: 10px;
+}
+.zoom-view img {
+  margin: 0;
+}
+dialog h2 {
+  padding-right: 70px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loop-frame {
+    transition: none;
+  }
+}

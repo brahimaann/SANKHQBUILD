@@ -1,3 +1,4 @@
+import { loopControl, stopLoop, isPlaying } from './loop-control.js';
 import cards from './cards.json';
 import slots from '../design/slots.json';
 import tokens from '../design/tokens.json';
@@ -18,7 +19,7 @@ const button = (name, fn) => {
 const notes = {},
   previews = new Map();
 const tabs = {
-  Screens: 'Open any shot to enlarge it. Drop an image on the shot to test placement.',
+  Screens: 'Play a silent loop or open a shot to enlarge it. Drop an image to test placement.',
   Content: 'Select an area to inspect its section, panel text and destinations.',
   Functions: 'Inspect the code behind a behavior and see how to try it.',
   Design: 'Compare defaults with design/drop/. Temporary previews stay in this tab.',
@@ -291,16 +292,32 @@ function preview(c) {
     }
   } else if (c.shot) {
     const box = el('div', undefined, 'shot ' + $('device').value);
+    const control = loopControl(box, c, $('theme').value, $('device').value, message);
     const full = button('', () => {
       const d = $('zoom');
       d.querySelector('img').src = shot(c);
       d.querySelector('h2').textContent = c.title;
+      const resume = isPlaying(control);
+      stopLoop();
+      const big = loopControl(
+        d.querySelector('.zoom-view'),
+        c,
+        $('theme').value,
+        $('device').value,
+        message,
+      );
+      d.append(big);
+      d.onclose = () => {
+        stopLoop();
+        big.remove();
+      };
       d.showModal();
+      if (resume) big.click();
     });
     full.append(img(shot(c), c.title));
     box.append(full);
     block.append(box);
-    block.append(droppable(box, c));
+    block.append(control, droppable(box, c));
   } else if (c.live) {
     const cv = el('canvas');
     cv.dataset.live = c.live;
@@ -375,6 +392,7 @@ let stop,
   version = 0;
 function render() {
   const current = ++version;
+  stopLoop();
   stop?.();
   document.body.classList.toggle('night', $('theme').value === 'mercury');
   const q = $('search').value.trim().toLowerCase();

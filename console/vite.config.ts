@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         console: import.meta.dirname + '/index.html',
+        loop: import.meta.dirname + '/atlas-loop.html',
         atlas: import.meta.dirname + '/atlas.html',
       },
     },

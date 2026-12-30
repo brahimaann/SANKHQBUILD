@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
 const used = new Set();
 function trace(key) {
@@ -9,7 +9,18 @@ function trace(key) {
   item.css?.forEach((file) => used.add(file));
   item.imports?.forEach(trace);
 }
-trace('index.html');
+// Vite may inline the entry tags when the preview shares the whole Console.
+const html = readFileSync('dist/index.html', 'utf8');
+for (const [, file] of html.matchAll(/(?:href|src)="(?:[.]\/)?(assets\/[^"]+\.(?:css|js))"/g)) {
+  const key = Object.keys(manifest).find((k) => manifest[k].file === file);
+  if (key) trace(key);
+  else used.add(file);
+}
+if (
+  !Array.from(used).some((f) => f.endsWith('.js')) ||
+  !Array.from(used).some((f) => f.endsWith('.css'))
+)
+  throw Error('Console entry assets missing');
 const assets = Array.from(used)
   .filter((p) => p.startsWith('assets/'))
   .map((p) => 'dist/' + p);
