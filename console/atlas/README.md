@@ -16,3 +16,5 @@ The 2D wheel glyphs sit on chrome discs. Textures cover the named CSS surfaces. 
 ### Checks
 
 From `console/`, after the production build, run `node atlas/test.mjs` and `node atlas/examples.mjs`. The latter creates a fixture in dist and leaves the real drop folder alone. Run `node atlas/capture.mjs --compare` to check the production build against the committed shots in the same Chromium environment. Use an empty drop folder for default reference captures. The script fixes time, camera steps and randomness, disables transition effects and blocks external feeds. `snapshot.mjs` remains the OS metadata exporter. The inventory generator gets section and item data, functions, query flags, cues, slots and tokens from the Console. Update the editorial descriptions and roadmap in `atlas/generate.mjs` when decisions change.
+
+The comparison logs every byte mismatch. It flags a frame if over 0.15% of pixels have any channel change above 24 out of 255, or if the mean maximum channel difference exceeds 0.2. Inspect reported differences, particularly the radio timer, which uses the audio clock.

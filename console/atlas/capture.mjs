@@ -1,4 +1,4 @@
-import {compare} from './compare.mjs'
+import { compare } from './compare.mjs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import fs from 'node:fs';
@@ -69,7 +69,7 @@ try {
         });
         const file = dir + '/' + id + '.jpg';
         await p.screenshot({ type: 'jpeg', quality: 84, path: file });
-        if(check && !(await compare(p,file)))errors.push('Changed '+file);
+        if (check && !(await compare(p, file))) errors.push('Changed ' + file);
       }
       await open('boot');
       await shot('gate');
