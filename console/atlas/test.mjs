@@ -43,6 +43,10 @@ try {
     await p.locator('.overlay:visible').first().waitFor();
     await p.selectOption('#area', 'CITIES');
     await p.fill('#search', 'Heart of the Cities');
+    // Both the section overview and the panel mention this title.
+    assert.equal(await p.locator('article').count(), 2);
+    await p.selectOption('#kind', 'Panel');
+    await p.selectOption('#status', 'built');
     assert.equal(await p.locator('article').count(), 1);
     await p.click('#reset');
     for (const tab of ['Screens', 'Content', 'Functions', 'Planned', 'Design']) {
