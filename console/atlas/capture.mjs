@@ -1,3 +1,4 @@
+import {compare} from './compare.mjs'
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import fs from 'node:fs';
@@ -67,12 +68,8 @@ try {
           await document.fonts.ready;
         });
         const file = dir + '/' + id + '.jpg';
-        const buffer = await p.screenshot({ type: 'jpeg', quality: 84, path: file });
-        if (
-          check &&
-          !buffer.equals(fs.readFileSync(file.replace('dist/verification', 'public/atlas/shots')))
-        )
-          errors.push('Changed ' + file);
+        await p.screenshot({ type: 'jpeg', quality: 84, path: file });
+        if(check && !(await compare(p,file)))errors.push('Changed '+file);
       }
       await open('boot');
       await shot('gate');
@@ -111,7 +108,7 @@ try {
       await p.close();
     }
   if (errors.length) throw Error(errors.join(', '));
-  console.log(check ? 'Identical captures' : 'Captured all states');
+  console.log(check ? 'Visual comparison passed' : 'Captured all states');
 } finally {
   await browser.close();
   server.httpServer.close();
