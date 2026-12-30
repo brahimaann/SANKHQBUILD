@@ -7,6 +7,9 @@ owner's words win: list the difference in the PR instead of silently choosing.
 Finish or commit your current Round 2 work, then `git pull` (this brief and `console/handoff/orb/` were pushed to the branch), before starting this. Push only to
 `claude/project-thread-4905tf`.
 
+> **2026-12-30: the look changed to sand.** Read `../sand/CODEX-SAND.md` first. The listening,
+> events, `.viz.json`, sync and Phase 1 rules below still apply; the liquid surfaces and modes do not.
+
 ## Phase 1 scope (owner, 2026-12-29: read this first, it wins over everything below)
 
 The owner reviewed this brief: strong direction, too much for a first pass. Build only this now.
