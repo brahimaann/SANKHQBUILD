@@ -69,6 +69,8 @@ type into (saved in localStorage, included in exports). Filters for area/kind/st
   - **Copy AI build prompt**: a paste-ready prompt for GPT/Codex: what to change, which slot and files,
     the drop path, constraints (branch, no prices, iPhone 60 fps, reduced motion, no copied IP), and how
     to check it (screenshot + smoke test).
+- **Try it in place**: drag an image onto any screenshot or slot preview in the atlas to see it
+  dropped into that spot right away (browser-only preview, nothing saved), before making it a real file.
 - **Export**: `atlas.json` (all cards, slots, notes) and "Download as Markdown", so the owner can hand
   the whole inventory to a GPT in one file.
 
@@ -86,4 +88,6 @@ type into (saved in localStorage, included in exports). Filters for area/kind/st
 - Every slot has a working default and a working drop-in test (commit one sample override per kind under
   `design/drop-examples/`, not in `drop/`).
 - Before/after screenshots show the Console unchanged; type check, smoke test and CI pass.
-- In the PR: a short list of what you found broken or placeholder while building the inventory.
+- A **Gaps and suggestions** tab (or section in Planned): your ranked list of what's broken, missing or
+  weak, and ideas worth adding, each with effort (S/M/L) and the slot or card it touches. Same list in
+  the PR.
