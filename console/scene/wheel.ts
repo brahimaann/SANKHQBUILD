@@ -1,3 +1,4 @@
+import { tokens, drop } from '../design/runtime';
 import * as THREE from 'three';
 import { sfx } from '../audio';
 import { CATS } from '../content';
@@ -13,6 +14,25 @@ const icons = CATS.map((c) => {
   const o = MAKE[c.id]();
   const w = new THREE.Group();
   w.add(o);
+  const file = drop['icon-' + c.id];
+  if (file)
+    new THREE.TextureLoader().load(file, (map) => {
+      map.colorSpace = THREE.SRGBColorSpace;
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.51, 0.51, 0.065, 48),
+        new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.09 }),
+      );
+      disc.rotation.x = Math.PI / 2;
+      const face = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.72, 0.72),
+        new THREE.MeshBasicMaterial({ map, transparent: true }),
+      );
+      face.material.userData.glyph = true;
+      face.position.z = 0.04;
+      w.remove(o);
+      w.add(disc, face);
+      finishes[CATS.indexOf(c)] = [disc.material, face.material];
+    });
   w.userData.cat = c.id;
   wheel.add(w);
   return w;
@@ -96,7 +116,10 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
   } else if (!spring.dragging) {
     for (let remaining = dt; remaining > 0; remaining -= 0.008) {
       const h = Math.min(0.008, remaining);
-      spring.velocity += ((model.catGo - spring.position) * 300 - 28 * spring.velocity) * h;
+      spring.velocity +=
+        ((model.catGo - spring.position) * tokens.motion.stiffness -
+          tokens.motion.damping * spring.velocity) *
+        h;
       spring.position += spring.velocity * h;
     }
     if (Math.abs(model.catGo - spring.position) < 0.002 && Math.abs(spring.velocity) < 0.04) {
@@ -129,7 +152,7 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
     const alpha = THREE.MathUtils.smoothstep(front, 0, 0.62);
     for (const material of finishes[i]) {
       if (material.transparent !== alpha < 1) {
-        material.transparent = alpha < 1;
+        material.transparent = alpha < 1 || !!material.userData.glyph;
         material.depthWrite = alpha === 1;
         material.needsUpdate = true;
       }

@@ -1,15 +1,26 @@
+import { tokens } from '../design/runtime';
 import * as THREE from 'three';
 import { motion, spring } from '../state';
 import { scene } from './sky';
 // A smaller beaded loop beside the menu loop: a string of chrome and glass beads that turns like a
 // gear against the menu, with the bead at the front swelling. Decoration only.
-const N = 30;
+const N = tokens.layout.beads;
 const beads = new THREE.Group();
 scene.add(beads);
 const geo = new THREE.SphereGeometry(1, 20, 14);
-const chrome = new THREE.MeshPhysicalMaterial({ color: '#e8f0ff', metalness: 1, roughness: 0.12, clearcoat: 1 });
+const chrome = new THREE.MeshPhysicalMaterial({
+  color: tokens.colors.chrome,
+  metalness: 1,
+  roughness: 0.12,
+  clearcoat: 1,
+});
 const glass = new THREE.MeshPhysicalMaterial({
-  color: '#7fb4ff', metalness: 0.3, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85,
+  color: tokens.colors.glass,
+  metalness: 0.3,
+  roughness: 0.05,
+  clearcoat: 1,
+  transparent: true,
+  opacity: 0.85,
 });
 const kinds = [chrome, glass, glass, chrome, glass];
 const meshes = kinds.map((m) => new THREE.InstancedMesh(geo, m, N));
@@ -25,11 +36,20 @@ meshes.forEach((m, k) => {
 });
 const string = new THREE.Mesh(
   new THREE.TorusGeometry(1, 0.006, 6, 120),
-  new THREE.MeshBasicMaterial({ color: '#cfe4ff', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }),
+  new THREE.MeshBasicMaterial({
+    color: '#cfe4ff',
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  }),
 );
 string.rotation.y = Math.PI / 2;
 beads.add(string);
-const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+const M = new THREE.Matrix4(),
+  P = new THREE.Vector3(),
+  Q = new THREE.Quaternion(),
+  S = new THREE.Vector3();
 let r = 1;
 export function layoutBeads(x: number, y: number, z: number, radius: number, rotY: number) {
   r = radius;
@@ -43,7 +63,10 @@ export function updateBeads(t: number) {
     const a = (i / N) * Math.PI * 2 + turn;
     const front = Math.max(0, Math.cos(a));
     const big = Math.pow(front, 24); // only the bead right at the front swells
-    const s = r * (0.045 + (i % 5 === 0 ? 0.025 : 0) + big * 0.06) * (motion.matches ? 1 : 1 + 0.06 * Math.sin(t * 2 + i));
+    const s =
+      r *
+      (0.045 + (i % 5 === 0 ? 0.025 : 0) + big * 0.06) *
+      (motion.matches ? 1 : 1 + 0.06 * Math.sin(t * 2 + i));
     P.set(0, Math.sin(a) * r * 1.08, Math.cos(a) * r);
     S.setScalar(s);
     M.compose(P, Q, S);
@@ -52,3 +75,4 @@ export function updateBeads(t: number) {
   }
   meshes.forEach((m) => (m.instanceMatrix.needsUpdate = true));
 }
+export { beads };

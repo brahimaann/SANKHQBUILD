@@ -1,3 +1,4 @@
+import { tokens } from './design/runtime';
 import * as THREE from 'three';
 import { actx, audio, sfx } from './audio';
 import { flash, gate, mark, panel, Q, ui } from './dom';
@@ -69,7 +70,7 @@ addEventListener('keydown', (e) => {
       held = k;
       const step = () => {
         nav(m[k]);
-        repeat = window.setTimeout(step, 105);
+        repeat = window.setTimeout(step, tokens.motion.repeat);
       };
       repeat = window.setTimeout(step, 280);
     }

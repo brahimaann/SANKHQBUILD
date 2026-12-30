@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sanktuary · Console Atlas</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./atlas/atlas.css" />
+  </head>
+  <body>
+    <canvas hidden id="gl" aria-hidden="true"></canvas>
+    <header>
+      <a href="./" class="brand"><i></i>SANKTUARY</a>
+      <div class="actions">
+        <button id="json">Export JSON</button><button id="md">Download as Markdown</button>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="kicker" id="summary"></div>
+          <h1>Console Atlas</h1>
+        </div>
+        <div class="modes">
+          <select id="theme" aria-label="Theme">
+            <option value="ice">Ice</option>
+            <option value="mercury">Mercury</option></select
+          ><select id="device" aria-label="Viewport">
+            <option value="laptop">Laptop</option>
+            <option value="phone">iPhone</option>
+          </select>
+        </div>
+      </section>
+      <nav id="tabs" aria-label="Atlas views"></nav>
+      <div class="filters">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search this view"
+          aria-label="Search this view"
+        /><select aria-label="Area" id="area"></select
+        ><select aria-label="Kind" id="kind"></select
+        ><select aria-label="Status" id="status"></select
+        ><button id="reset">Clear</button>
+      </div>
+      <div class="summary"><span id="info"></span><span id="count" aria-live="polite"></span></div>
+      <div id="grid"></div>
+    </main>
+    <dialog id="zoom">
+      <button id="close">Close</button>
+      <h2></h2>
+      <img alt="" />
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="./atlas/app.js"></script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { copyFor } from './design/runtime';
 type Kind =
   'artists' | 'shortcut' | 'motion' | 'streams' | 'link' | 'radio' | 'theme' | 'sound' | 'about';
 interface Item {
@@ -49,6 +50,15 @@ async function load(): Promise<Cat[]> {
     )
   )
     throw Error('Invalid menu');
+  for (const c of sections as Cat[]) {
+    const copy = copyFor(c.id);
+    if (typeof copy.blurb === 'string') c.blurb = copy.blurb;
+    c.items.forEach((it, i) => {
+      const update = copyFor(c.id + '-' + i);
+      for (const key of ['t', 's', 'body'] as const)
+        if (typeof update[key] === 'string') it[key] = update[key];
+    });
+  }
   return sections;
 }
 export const CATS = await load().catch((error) => {

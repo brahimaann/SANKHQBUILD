@@ -1,3 +1,4 @@
+import { tokens } from '../design/runtime';
 import * as THREE from 'three';
 import { spkMat } from './background';
 import { bootCam } from './boot';
@@ -22,7 +23,9 @@ function layout() {
     vw = vh * camera.aspect;
   const portrait = W < H;
   iconScale = THREE.MathUtils.clamp(vw / 7, 0.7, 1);
-  R = portrait ? Math.min(vh * 0.28, 2.3) : Math.min(vh * 0.36, 3.2);
+  R = portrait
+    ? Math.min(vh * tokens.layout.phoneRadius, 2.3)
+    : Math.min(vh * tokens.layout.laptopRadius, 3.2);
   wheelY = portrait ? vh * 0.14 : 0;
   rowX = portrait ? -vw * 0.265 - R * Math.sin(0.22) : -vw * 0.36 + 0.2;
   track.scale.setScalar(R);
@@ -35,7 +38,7 @@ function layout() {
 let timer = 0;
 addEventListener('resize', () => {
   clearTimeout(timer);
-  timer = window.setTimeout(layout, 85);
+  timer = window.setTimeout(layout, tokens.motion.resize);
 });
 layout();
 export { H, iconScale, layout, R, W };

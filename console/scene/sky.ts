@@ -1,3 +1,4 @@
+import { tokens } from '../design/runtime';
 import * as THREE from 'three';
 import { canvas } from '../dom';
 const renderer = new THREE.WebGLRenderer({
@@ -22,30 +23,7 @@ interface Theme {
   envLo: string;
   exposure: number;
 }
-const THEMES: Record<string, Theme> = {
-  ice: {
-    top: '#f2f7ff',
-    mid: '#9ebcff',
-    bot: '#1c3cc2',
-    ribbon: '#ffffff',
-    arc: '#cfe4ff',
-    spark: '#ffffff',
-    envHi: '#ffffff',
-    envLo: '#2a4fd6',
-    exposure: 1.05,
-  },
-  mercury: {
-    top: '#05061a',
-    mid: '#141a63',
-    bot: '#000006',
-    ribbon: '#7f8cff',
-    arc: '#9aa8ff',
-    spark: '#d6dcff',
-    envHi: '#c9d2ff',
-    envLo: '#0a0f3a',
-    exposure: 1.15,
-  },
-};
+const THEMES: Record<string, Theme> = tokens.themes;
 // sky dome
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(80, 32, 16),

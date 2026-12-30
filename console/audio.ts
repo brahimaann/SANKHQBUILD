@@ -1,3 +1,4 @@
+import { drop } from './design/runtime';
 import { model, watch } from './state';
 let actx: AudioContext | null = null,
   master: GainNode,
@@ -71,7 +72,7 @@ function tone(
   o.start(t);
   o.stop(t + dur + 0.05);
 }
-const sfx = {
+export const originalSfx = {
   tick(speed: number) {
     if (model.sound) tone(960 + Math.min(speed, 12) * 80, 0.05, 0.035);
   },
@@ -137,6 +138,37 @@ const sfx = {
   },
 };
 
+const sfx = { ...originalSfx };
+const sounds = new Map<string, AudioBuffer>();
+export function playDrop(key: string) {
+  const url = drop['sound-' + key];
+  if (!url || !model.sound || model.muted) return false;
+  const ctx = audio();
+  const play = (buf: AudioBuffer) => {
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    source.connect(effects);
+    source.start();
+  };
+  const cached = sounds.get(url);
+  if (cached) play(cached);
+  else
+    void fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buf) => {
+        sounds.set(url, buf);
+        play(buf);
+      })
+      .catch(() => {});
+  return true;
+}
+for (const key of Object.keys(originalSfx) as (keyof typeof originalSfx)[]) {
+  if (drop['sound-' + key])
+    sfx[key] = (speed: number = 0) => {
+      if (!playDrop(key)) originalSfx[key](speed);
+    };
+}
 // generative "radio": three stations, scheduled with a lookahead loop
 interface Station {
   name: string;

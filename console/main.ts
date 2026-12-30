@@ -1,3 +1,4 @@
+import { applyDesign } from './design/runtime';
 import { renderOrb } from './radio/orb';
 import { actx } from './audio';
 import { playing } from './player';
@@ -28,6 +29,7 @@ function setTheme(n: string, instant = false) {
   document.body.classList.toggle('mercury', n === 'mercury');
   halo.material.opacity = n === 'mercury' ? 0.55 : 0.9;
 }
+applyDesign();
 setTheme(model.theme, true);
 
 watch('theme', () => setTheme(model.theme));
