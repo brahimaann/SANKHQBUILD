@@ -30,7 +30,7 @@ try {
     p.on('console', (msg) => {
       if (msg.type() === 'warning' && msg.text().includes('Error')) console.log(msg.text());
     });
-    await p.goto(server.resolvedUrls.local[0] + 'atlas.html');
+    await p.goto(server.resolvedUrls.local[0] + 'atlas.html#Screens');
     await p.waitForSelector('article');
     await p.selectOption('#device', width === 390 ? 'phone' : 'laptop');
     await p.waitForTimeout(500);
@@ -49,7 +49,7 @@ try {
     await p.selectOption('#status', 'built');
     assert.equal(await p.locator('article').count(), 1);
     await p.click('#reset');
-    for (const tab of ['Screens', 'Content', 'Functions', 'Planned', 'Design']) {
+    for (const tab of ['Screens', 'Content', 'Functions', 'Planned', 'Design', 'Components']) {
       await p.getByRole('button', { name: tab, exact: true }).click();
       await p.waitForFunction(
         (n) => document.querySelectorAll('article').length === n,
@@ -57,7 +57,7 @@ try {
       );
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tab + width);
       if (tab === 'Functions') await p.locator('.sample button').first().click();
-      if (tab === 'Planned' || tab === 'Design') {
+      if (tab === 'Planned' || tab === 'Design' || tab === 'Components') {
         await p.getByText('Copy AI build prompt', { exact: true }).first().click();
         await p.waitForFunction(async () =>
           (await navigator.clipboard.readText()).includes('smoke.mjs'),
@@ -65,6 +65,7 @@ try {
       }
     }
     await p.selectOption('#theme', 'mercury');
+    await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForFunction(() => document.querySelector('[data-live]')?.width === 320);
     await p.waitForTimeout(950);
     await p.screenshot({ path: 'dist/design' + width + '.png' });
@@ -75,6 +76,29 @@ try {
         await cv.elementHandle(),
       );
     }
+    await p.selectOption('#kind', 'Interface');
+    await p.fill('#search', 'Selection rail');
+    const rail = p
+      .locator('article')
+      .filter({ has: p.getByRole('heading', { name: 'Selection rail', exact: true }) });
+    await rail.waitFor();
+    await p.waitForFunction(() => document.querySelector('.plate canvas')?.height === 38);
+    const [kitFile] = await Promise.all([
+      p.waitForEvent('download'),
+      rail.getByText('Save kit', { exact: true }).click(),
+    ]);
+    const kit = JSON.parse(fs.readFileSync(await kitFile.path(), 'utf8'));
+    assert.equal(kit.component.id, 'rail');
+    assert(kit.reference.startsWith('data:image/png'));
+    assert(kit.measurements['ice-phone']);
+    await rail.getByText('View in scene').click();
+    await p.click('#close');
+    await p.getByRole('button', { name: 'Screens', exact: true }).click();
+    await p.getByText('View components · 1', { exact: true }).first().click();
+    await p.waitForSelector('#grid[data-view="Components"]');
+    assert.equal(await p.locator('article').count(), 1);
+    await p.click('#reset');
+    await p.waitForSelector('[data-live]');
     for (const id of ['json', 'md']) {
       const [file] = await Promise.all([p.waitForEvent('download'), p.click('#' + id)]);
       const data = fs.readFileSync(await file.path(), 'utf8');

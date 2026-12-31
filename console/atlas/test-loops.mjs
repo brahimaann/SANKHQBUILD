@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import assert from 'node:assert/strict';
@@ -13,9 +14,12 @@ page.on('pageerror', (err) => {
 });
 page.setDefaultTimeout(45000);
 try {
-  await page.goto(server.resolvedUrls.local[0] + 'atlas.html');
+  await page.goto(server.resolvedUrls.local[0] + 'atlas.html#Screens');
   await page.waitForSelector('.loop-control');
-  assert.equal(await page.locator('.loop-control').count(), 48);
+  assert.equal(
+    await page.locator('.loop-control').count(),
+    JSON.parse(fs.readFileSync('atlas/cards.json', 'utf8')).filter((c) => c.tab === 'Screens').length,
+  );
   const play = async (id) => {
     const box = page
       .locator('article')

@@ -109,7 +109,7 @@ let passed = model.catGo,
 watch('catGo', () => {
   settling = true;
 });
-export function updateWheel(dt: number, t: number, R: number, iconScale: number) {
+export function updateWheel(dt: number, t: number, R: number, iconScale: number, audible = true) {
   if (motion.matches) {
     spring.position = model.catGo;
     spring.velocity = 0;
@@ -126,14 +126,14 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number)
       spring.position = model.catGo;
       spring.velocity = 0;
       if (settling) {
-        sfx.cat();
+        if (audible) sfx.cat();
         settling = false;
       }
     }
   }
   const crossing = Math.round(spring.position);
   if (crossing !== passed) {
-    sfx.tick(spring.velocity < 0 ? -spring.velocity : spring.velocity);
+    if (audible) sfx.tick(spring.velocity < 0 ? -spring.velocity : spring.velocity);
     if (!motion.matches)
       document.getElementById('rail')?.animate([{ opacity: 0.4 }, { opacity: 1 }], 130);
     passed = crossing;

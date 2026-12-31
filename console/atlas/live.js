@@ -1,3 +1,6 @@
+import { boot, bootCam, bootFrame } from '../scene/boot';
+import { wheel, track, halo, updateWheel } from '../scene/wheel';
+import { model } from '../state';
 import * as THREE from 'three';
 import { renderer, scene, camera, buildEnv, THEMES, sky } from '../scene/sky';
 import * as bg from '../scene/background';
@@ -10,10 +13,22 @@ renderer.setSize(320, 200, false);
 camera.aspect = 1.6;
 camera.updateProjectionMatrix();
 layoutBeads(0, 0, 0, 2.7, 1);
+bootCam.aspect = camera.aspect;
+bootCam.updateProjectionMatrix();
+wheel.position.set(-0.55, 0, -2.8);
+wheel.rotation.y = 0.48;
+track.scale.setScalar(2.8);
+let lastWheel = 0;
 let theme;
 function draw(cv, t, th) {
   const id = cv.dataset.live;
   camera.position.z = 10;
+  if (id === 'city') {
+    bootFrame(t % 3.25);
+    renderer.render(boot, bootCam);
+    cv.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    return;
+  }
   let world = scene;
   if (id.startsWith('icon-') || bg[id]?.isMaterial) {
     world = stage;
@@ -37,12 +52,18 @@ function draw(cv, t, th) {
       o.visible =
         o === sky ||
         {
+          wheel: o === wheel || o === halo || o.isLight,
           ribbons: bg.ribbons.includes(o),
           arcs: o.material === bg.arcMat,
           stars: o.material === bg.spkMat,
           beads: o === beads,
           planets: o.isInstancedMesh,
         }[id] === true;
+    if (id === 'wheel') {
+      model.catGo = Math.floor(t / 1.65);
+      updateWheel(Math.min(0.05, Math.max(0, t - lastWheel)), t, 2.8, 1.35, false);
+      lastWheel = t;
+    }
     if (id === 'beads') updateBeads(t);
     if (id === 'planets') bg.updatePlanets(t);
     for (const [mat, col] of [
@@ -74,7 +95,8 @@ export function run(nodes, name) {
   function tick(now) {
     frame = 0;
     if (now - last >= 50 || reduce.matches) {
-      for (const cv of visible) draw(cv, reduce.matches ? 0 : now / 1000, th);
+      for (const cv of visible)
+        if (!cv.hasAttribute('data-held')) draw(cv, reduce.matches ? 0 : now / 1000, th);
       last = now;
     }
     if (!reduce.matches && visible.size) frame = requestAnimationFrame(tick);

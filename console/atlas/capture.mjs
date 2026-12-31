@@ -1,3 +1,4 @@
+import { regions } from './regions.mjs';
 import { compare } from './compare.mjs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -13,6 +14,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 });
 const errors = [];
+const bounds = {};
 try {
   for (const [device, width, height] of [
     ['laptop', 960, 540],
@@ -67,6 +69,21 @@ try {
         await p.evaluate(async () => {
           await document.fonts.ready;
         });
+        if (!check && regions[id]) {
+          const viewport = theme + '-' + device;
+          bounds[viewport] ??= {};
+          for (const [key, selector] of Object.entries(regions[id])) {
+            const rect = await p
+              .locator(selector)
+              .first()
+              .evaluateAll((nodes) => {
+                const r = nodes[0]?.getBoundingClientRect();
+                if (r?.width && r.height) return [r.left, r.top, r.width, r.height].map(Math.round);
+              });
+            if (rect) bounds[viewport][key] = rect;
+            else console.warn('Missing', key, selector);
+          }
+        }
         const file = dir + '/' + id + '.jpg';
         await p.screenshot({ type: 'jpeg', quality: 84, path: file });
         if (check && !(await compare(p, file))) errors.push('Changed ' + file);
@@ -107,6 +124,7 @@ try {
       }
       await p.close();
     }
+  if (!check) fs.writeFileSync('atlas/bounds.json', JSON.stringify(bounds, null, 2) + '\n');
   if (errors.length) throw Error(errors.join(', '));
   console.log(check ? 'Visual comparison passed' : 'Captured all states');
 } finally {

@@ -1,3 +1,4 @@
+import bounds from './bounds.json';
 import { loopControl, stopLoop, isPlaying } from './loop-control.js';
 import cards from './cards.json';
 import slots from '../design/slots.json';
@@ -19,6 +20,8 @@ const button = (name, fn) => {
 const notes = {},
   previews = new Map();
 const tabs = {
+  Components:
+    'Inspect one asset at a time. Save a PNG or a JSON kit with the reference, specs and prompts.',
   Screens: 'Play a silent loop or open a shot to enlarge it. Drop an image to test placement.',
   Content: 'Select an area to inspect its section, panel text and destinations.',
   Functions: 'Inspect the code behind a behavior and see how to try it.',
@@ -33,7 +36,7 @@ for (const c of cards)
     notes[c.id] = '';
   }
 const filters = ['area', 'kind', 'status'];
-let tab = Object.keys(tabs).find((t) => t === location.hash.slice(1)) || 'Screens',
+let tab = Object.keys(tabs).find((t) => t === location.hash.slice(1).split('/')[0]) || 'Components',
   timer;
 function message(text) {
   $('toast').textContent = text;
@@ -53,6 +56,17 @@ function prompt(c, build) {
   const context = [
     c.title + ' · ' + c.id,
     c.description,
+    c.family && c.recipe,
+    c.selector &&
+      'CSS selector ' +
+        c.selector +
+        ' · Measured box [x,y,width,height] ' +
+        JSON.stringify(dimensions(c)) +
+        ' in ' +
+        $('device').value +
+        ' / ' +
+        $('theme').value,
+    c.family && 'Reference ' + (c.image || shot(c)) + ' · Used in ' + c.uses.join(', '),
     'Area ' + c.area,
     'Target ' + (c.target || c.id),
     'Sources ' +
@@ -64,7 +78,10 @@ function prompt(c, build) {
         slot.format +
         '). Current default ' +
         JSON.stringify(slot.default)
-      : 'Integration task. No file override exists. For a visual study use opaque PNG mockups at 960 × 540 and 390 × 844. Show the neighboring controls and the affected state.',
+      : c.family
+        ? c.format +
+          '. Recreate only this component in the named source files. Supply a separate isolated reference and match the existing motion and scale.'
+        : 'Integration task. No file override exists. For a visual study use opaque PNG mockups at 960 × 540 and 390 × 844. Show the neighboring controls and the affected state.',
     slot?.rule,
     slot?.description,
     target &&
@@ -112,6 +129,9 @@ async function copy(c, build) {
 function output(md) {
   const all = cards.map((c) => ({
     ...c,
+    measurements: c.selector
+      ? Object.fromEntries(Object.entries(bounds).map(([k, v]) => [k, v[c.id]]))
+      : undefined,
     note: notes[c.id],
     screens: c.shot
       ? ['ice', 'mercury'].flatMap((theme) =>
@@ -250,8 +270,127 @@ function cue(id) {
     originalSfx[id](4);
   });
 }
+function dimensions(c) {
+  return bounds[$('theme').value + '-' + $('device').value]?.[c.id];
+}
+function contextView(screen, play = false) {
+  const d = $('zoom');
+  stopLoop();
+  d.querySelector('img').src = shot(screen);
+  d.querySelector('h2').textContent = screen.title;
+  const big = loopControl(
+    d.querySelector('.zoom-view'),
+    screen,
+    $('theme').value,
+    $('device').value,
+    message,
+  );
+  d.append(big);
+  d.onclose = () => {
+    stopLoop();
+    big.remove();
+  };
+  d.showModal();
+  if (play) big.click();
+}
+function downloadKit(c, cv) {
+  const name = c.id + '-' + $('theme').value + '-' + $('device').value;
+  const kit = {
+    component: c,
+    theme: $('theme').value,
+    device: $('device').value,
+    reference: cv.toDataURL('image/png'),
+    referenceType: c.selector ? 'Screen detail including backdrop' : 'Rendered sample',
+    dimensions: c.selector
+      ? Object.fromEntries(Object.entries(bounds).map(([k, v]) => [k, v[c.id]]))
+      : undefined,
+    screens: c.uses.map((id) => ({
+      id,
+      title: cards.find((x) => x.id === 'screen-' + id).title,
+      image: shot({ shot: id }),
+    })),
+    sources: c.files.map(fileUrl),
+    tokens,
+    notes: notes[c.id],
+    designBrief: prompt(c, false),
+    buildPrompt: prompt(c, true),
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(kit, null, 2)], { type: 'application/json' }),
+  );
+  const a = el('a');
+  a.download = name + '.json';
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function reference(c, block) {
+  const cv = el('canvas');
+  cv.ariaLabel = c.title + ' reference';
+  const surface = el('div', undefined, 'plate');
+  const controls = el('div', undefined, 'actions');
+  const stage = el('div', undefined, 'reference');
+  const box = dimensions(c);
+  block.append(stage, controls);
+  stage.append(surface);
+  surface.append(cv);
+  if (c.live) {
+    cv.dataset.live = c.live;
+    const pause = button('Pause', () => {
+      const held = cv.toggleAttribute('data-held');
+      pause.textContent = held ? 'Resume' : 'Pause';
+    });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) controls.append(pause);
+  } else {
+    const source = new Image();
+    source.onload = () => {
+      const [x, y, w, h] = box || [0, 0, source.width, source.height];
+      const pad = c.id === 'gate-light' ? 26 : c.id === 'rail' ? 18 : box ? 5 : 0;
+      const left = Math.max(0, x - pad),
+        top = Math.max(0, y - pad);
+      cv.width = Math.min(source.width, x + w + pad) - left;
+      cv.height = Math.min(source.height, y + h + pad) - top;
+      cv.getContext('2d').drawImage(source, -left, -top);
+    };
+    source.src = c.image || shot(c);
+  }
+  if (drop[c.id]) {
+    const custom = el('div', undefined, 'plate');
+    stage.append(custom);
+    custom.append(img(drop[c.id], c.title + ' override'));
+    block.append(el('small', 'Default / Your file'));
+  }
+  if (!c.image) controls.append(droppable(drop[c.id] ? stage.lastChild : surface, c));
+  controls.append(
+    button(c.image ? 'Save asset' : 'Save PNG', () => {
+      const a = el('a');
+      a.download = c.image
+        ? c.image.split('/').pop()
+        : c.id + '-' + $('theme').value + '-' + $('device').value + '.png';
+      a.href = c.image || cv.toDataURL('image/png');
+      a.click();
+    }),
+  );
+  controls.append(button('Save kit', () => downloadKit(c, cv)));
+  if (box) block.append(el('code', box[2] + ' × ' + box[3] + ' px · ' + c.selector));
+  if (c.uses.length) {
+    const row = el('div', undefined, 'context');
+    const menu = el('select');
+    menu.ariaLabel = 'Where ' + c.title + ' appears';
+    const screens = c.uses.map((id) => cards.find((s) => s.id === 'screen-' + id));
+    for (const s of screens) menu.add(new Option(s.title, s.shot));
+    if (c.uses.includes(c.shot)) menu.value = c.shot;
+    row.append(
+      menu,
+      button('View in scene', () => contextView(screens[menu.selectedIndex])),
+    );
+    block.append(row);
+  }
+  return block;
+}
 function preview(c) {
   const block = el('div', undefined, 'sample');
+  if (c.family) return reference(c, block);
   if (c.slot) {
     const pair = el('div', undefined, 'pair');
     block.append(pair);
@@ -293,27 +432,7 @@ function preview(c) {
   } else if (c.shot) {
     const box = el('div', undefined, 'shot ' + $('device').value);
     const control = loopControl(box, c, $('theme').value, $('device').value, message);
-    const full = button('', () => {
-      const d = $('zoom');
-      d.querySelector('img').src = shot(c);
-      d.querySelector('h2').textContent = c.title;
-      const resume = isPlaying(control);
-      stopLoop();
-      const big = loopControl(
-        d.querySelector('.zoom-view'),
-        c,
-        $('theme').value,
-        $('device').value,
-        message,
-      );
-      d.append(big);
-      d.onclose = () => {
-        stopLoop();
-        big.remove();
-      };
-      d.showModal();
-      if (resume) big.click();
-    });
+    const full = button('', () => contextView(c, isPlaying(control)));
     full.append(img(shot(c), c.title));
     box.append(full);
     block.append(box);
@@ -338,12 +457,15 @@ function link(label, url) {
 function card(c) {
   const a = el('article'),
     head = el('div', undefined, 'meta');
-  head.append(el('span', c.area + ' / ' + c.kind), el('strong', c.status, c.status));
+  head.append(
+    el('span', c.area + ' / ' + (c.id.startsWith('icon-') ? '3D icon' : c.kind)),
+    el('strong', c.status, c.status),
+  );
   a.append(
     head,
     el('h2', (c.rank ? String(c.rank).padStart(2, '0') + ' · ' : '') + c.title),
     preview(c),
-    el('p', c.description),
+    el('p', c.recipe || c.description),
   );
   if (c.issue) a.append(el('p', 'Check · ' + c.issue, 'issue'));
   for (const str of [
@@ -359,7 +481,14 @@ function card(c) {
   const row = el('div', undefined, 'files');
   for (const f of c.files) row.append(link(f, fileUrl(f)));
   a.append(row);
-  if (c.slot || c.tab === 'Planned') {
+  if (c.components?.length)
+    a.append(
+      button('View components · ' + c.components.length, () => {
+        location.hash = 'Components/' + c.shot;
+        window.scrollTo(0, 0);
+      }),
+    );
+  if (c.slot || c.family || c.tab === 'Planned') {
     const actions = el('div', undefined, 'actions');
     actions.append(
       button('Copy design brief', () => copy(c, false)),
@@ -396,27 +525,37 @@ function render() {
   stop?.();
   document.body.classList.toggle('night', $('theme').value === 'mercury');
   const q = $('search').value.trim().toLowerCase();
+  const screen = tab === 'Components' && location.hash.split('/')[1];
+  if (screen)
+    $('info').textContent =
+      'Parts used in ' +
+      (cards.find((c) => c.id === 'screen-' + screen)?.title || screen) +
+      ' · Clear to see all components.';
   const list = cards.filter(
     (c) =>
       c.tab === tab &&
-      filters.every((k) => !$(k).value || c[k] === $(k).value) &&
+      (!screen || c.uses?.includes(screen)) &&
+      filters.every((k) => !$(k).value || fieldValue(c, k) === $(k).value) &&
       JSON.stringify([c, notes[c.id]]).toLowerCase().includes(q),
   );
   $('count').textContent = list.length + ' of ' + cards.filter((c) => c.tab === tab).length;
   const grid = $('grid');
+  grid.dataset.view = tab;
   grid.replaceChildren();
   const groups = new Map();
   for (const c of list) {
     const group =
-      tab === 'Content'
-        ? c.area
-        : tab === 'Design'
-          ? c.kind
-          : tab === 'Planned'
-            ? c.rank
-              ? 'Gaps and suggestions'
-              : 'Roadmap and ideas'
-            : '';
+      tab === 'Components'
+        ? c.family
+        : tab === 'Content'
+          ? c.area
+          : tab === 'Design'
+            ? c.kind
+            : tab === 'Planned'
+              ? c.rank
+                ? 'Gaps and suggestions'
+                : 'Roadmap and ideas'
+              : '';
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(c);
   }
@@ -425,7 +564,7 @@ function render() {
     grid.append(...items.map(card));
   }
   if (!list.length) grid.append(el('p', 'No matches. Clear filters to see all cards.'));
-  const live = grid.querySelectorAll('canvas');
+  const live = grid.querySelectorAll('canvas[data-live]');
   if (live.length)
     import('./live.js')
       .then((m) => {
@@ -442,13 +581,16 @@ function render() {
           );
       });
 }
+function fieldValue(c, k) {
+  return k === 'kind' && c.family ? c.family : c[k];
+}
 function selectTab(next) {
   tab = next;
   $('info').textContent = tabs[tab];
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.textContent === tab);
   $('search').value = '';
   for (const k of filters) {
-    const values = [...new Set(cards.filter((c) => c.tab === tab).map((c) => c[k]))].sort();
+    const values = [...new Set(cards.filter((c) => c.tab === tab).map((c) => fieldValue(c, k)))].sort();
     $(k).replaceChildren(
       new Option('All ' + (k === 'status' ? 'statuses' : k + 's'), ''),
       ...values.map((v) => new Option(v, v)),
@@ -464,10 +606,13 @@ for (const t of Object.keys(tabs))
     }),
   );
 window.onhashchange = () =>
-  selectTab(Object.keys(tabs).find((t) => t === location.hash.slice(1)) || 'Screens');
+  selectTab(Object.keys(tabs).find((t) => t === location.hash.slice(1).split('/')[0]) || 'Components');
 $('close').onclick = () => $('zoom').close();
 $('summary').textContent = cards.length + ' cards   /   ' + slots.length + ' design slots';
-$('reset').onclick = () => selectTab(tab);
+$('reset').onclick = () => {
+  if (location.hash.includes('/')) location.hash = tab;
+  else selectTab(tab);
+};
 for (const k of [...filters, 'theme', 'device']) $(k).onchange = render;
 $('search').oninput = render;
 selectTab(tab);

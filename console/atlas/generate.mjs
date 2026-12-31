@@ -1,3 +1,4 @@
+import { organize } from './components.mjs';
 import fs from 'node:fs';
 import ts from 'typescript';
 const read = (p) => fs.readFileSync(p, 'utf8');
@@ -527,7 +528,7 @@ const gaps = [
   [
     'Publish artist links',
     'S',
-    'screen-mrnd-4',
+    'screen-mrnd-1',
     'MRND',
     'planned',
     'Confirm booking, visual destinations and platform links.',
@@ -596,6 +597,7 @@ for (const [i, [title, target, area, description]] of [
     ['handoff/CODEX-ATLAS.md', ...slots.find((s) => s.id === target).files],
     { kind: 'Concept', area, target, status: 'idea' },
   );
+organize(cards);
 for (const c of cards) c.files = [...new Set(c.files)];
 write('atlas/cards.json', cards);
 console.log(cards.length + ' cards, ' + slots.length + ' slots');

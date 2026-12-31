@@ -481,3 +481,65 @@ dialog h2 {
     transition: none;
   }
 }
+
+.reference,
+.context {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.plate {
+  min-width: 0;
+  flex: 1;
+  height: 190px;
+  border-radius: 14px;
+  background: var(--wash);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.plate canvas,
+.plate img:not(.overlay) {
+  display: block;
+  max-height: 190px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+.plate canvas[data-live] {
+  width: 100%;
+}
+.plate canvas:not([data-live]) {
+  min-width: 76px;
+}
+.reference + .actions,
+.context {
+  margin: 10px 0;
+}
+.context select {
+  flex: 1;
+  min-width: 0;
+}
+.context button {
+  white-space: nowrap;
+}
+.reference ~ code {
+  display: block;
+}
+#grid[data-view='Components'] article {
+  gap: 7px;
+}
+#grid[data-view='Components'] .files {
+  margin-bottom: 6px;
+}
+@media (max-width: 720px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-radius: 18px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+}
