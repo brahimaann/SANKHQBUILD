@@ -33,3 +33,13 @@ One HTML audio element plays uploads. A Web Audio analyser reads a copy where ca
 ## Release checks
 
 On physical iPhone Safari and Home Screen, time a cold start and flick through both themes while watching the debug display. Check rotation with safe areas, reduced motion, reduced transparency and VoiceOver. With an uploaded track, test the silent switch, lock-screen controls, automatic advance, interruption and return from another app. Check plain links in the Claude iOS preview and test a hardware controller. Chromium cannot certify these checks.
+
+## Menu stage
+
+The existing city intro leads straight into a 900 ms welcome. Use `?skip` to jump to the menu. A fresh session arrives at CITIES. Returning visitors keep their last section. Arrows or a vertical flick spin the wheel. Right moves into the list and Left backs out.
+
+The six light profiles and camera rig live in `scene/stage.ts`. The stage adds four WebGL draws. The rail packet is a composited DOM animation. Slow frames shed the rays and bokeh before lowering DPR. With reduced motion the scene settles immediately, including when the preference changes while browsing.
+
+The monitor uses the CITIES Vol. 1 cover from the site's public magazine, a 96 px copy of the existing radio surface, and original animated symbols for destinations without confirmed art. It never starts playback. The preview moves into the footer on portrait and short landscape screens.
+
+Run `node energy-motion.mjs` for fixed-step camera, draw count, color and reduced-motion checks. After building, run `node energy.mjs` to exercise phone rows and save 26 screen references. Test actual frame pacing and screen-reader focus on an iPhone before release.
