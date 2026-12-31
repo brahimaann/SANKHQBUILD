@@ -1,3 +1,4 @@
+import { board } from './ui/songs';
 import './account';
 import { previewOrb } from './ui/preview';
 import { stage, trimEffects } from './scene/stage';
@@ -55,7 +56,8 @@ function quality(ms: number) {
   }
   frames = sample = 0;
 }
-if (Q.has('skip')) {
+if (Q.has('skip') || Q.has('verses')) {
+  if(Q.has('verses')) board();
   gate.classList.add('gone');
   model.state = 'menu';
   ui.classList.add('on');

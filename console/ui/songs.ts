@@ -12,6 +12,8 @@ let songs: Song[] = [], status = '', artist = '';
 let session: AbortController;
 $('songs-close').onclick = () => dialog.close();
 dialog.onclose = () => {
+  if(dialog.open) return;
+  dialog.setAttribute('aria-label','Library');
   session.abort();
   albums = [];
   songs = [];
@@ -20,6 +22,7 @@ dialog.onclose = () => {
 };
 export async function openSongs() {
   if (!member) return $('account').click();
+  session?.abort();
   dialog.showModal();
   body.textContent = 'Loading songs…';
   session = new AbortController();
@@ -44,7 +47,7 @@ function options(select: HTMLSelectElement, choices: string[], value: string) {
   select.value = value;
 }
 function list() {
-  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-takes">Open Verses</button><button id="to-albums">Albums</button><button class="pill">New song</button></div>
+  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-takes">Crew takes</button><button id="to-albums">Albums</button><button class="pill">New song</button></div>
     <div class="song-line"><select aria-label="Filter by status"><option value="">All statuses</option></select>
     <select aria-label="Filter by artist"><option value="">All artists</option></select></div><div id="song-list"></div>`;
   const [stage, person] = body.querySelectorAll('select');
@@ -370,6 +373,7 @@ function albumPage(album?:Album){
 }
 
 export async function releases(){
+  session?.abort();
   dialog.showModal();
   session = new AbortController();
   const {signal} = session;
@@ -443,4 +447,104 @@ async function picks(){
     }
     if(!rows.childElementCount) rows.textContent='No takes waiting for a pick.';
   }catch{rows.textContent='Takes are unavailable right now.'}
+}
+
+type Post={id:string;title:string;by:string;bpm:string;key:string;beat:{path:string};picked:string|null;slots:{id:string;by:string;take:{path:string}}[]};
+export function board(){
+  session?.abort();
+  dialog.showModal();
+  dialog.setAttribute('aria-label','Open Verses');
+  session=new AbortController();
+  const {signal}=session, api='/api/verses/board';
+  body.innerHTML=`<div class="song-heading"><h2>Open Verses</h2><button class="pill">+ Post</button></div>
+    <small>Share a beat or hook. Hop on with your own verse.</small>
+    <output role="status"></output><div id="board"></div>`;
+  const rows=$('board'), notice=body.querySelector('output')!;
+  body.querySelector('button')!.onclick=()=>compose();
+  async function request(path:string,init:RequestInit={}){
+    const res=await fetch(path,{...init,cache:'no-store',signal});
+    if(!res.ok) throw Error((await res.text()).slice(0,140)||'Request failed.');
+    if(!res.headers.get('content-type')?.includes('application/json')) throw Error('Board unavailable.');
+    return res.json();
+  }
+  function compose(post?:Post){
+    body.querySelector('form')?.remove();
+    const form=document.createElement('form');
+    form.innerHTML=`<b></b><label>Your name<input required maxlength="80" name="by"></label>
+      ${post?'':'<label>Title<input required name="title" maxlength="80"></label><div class="song-line"><label>BPM (optional)<input name="bpm" inputmode="decimal" maxlength="5"></label><label>Key (optional)<input name="key" maxlength="20"></label></div>'}
+      <label>Audio<input required type="file" accept=".mp3,.wav,.flac,.m4a,.aac"></label>
+      <small>Public upload · MP3, WAV, FLAC, M4A or AAC · 25 MB max · 5 per hour</small>
+      <button class="pill">Upload</button> <button type="button">Cancel</button><output role="alert"></output>`;
+    form.querySelector('b')!.textContent=post?'Hop on · '+post.title:'New beat or hook';
+    const [send,cancel]=form.querySelectorAll('button'), status=form.querySelector('output')!;
+    cancel.onclick=()=>form.remove();
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const file=form.querySelector<HTMLInputElement>('[type=file]')!.files![0];
+      if(!file.size||file.size>25000000){status.textContent='Choose audio up to 25 MB.';return}
+      const data={...Object.fromEntries(new FormData(form)),ext:file.name.slice(file.name.lastIndexOf('.')).toLowerCase()};
+      send.disabled=cancel.disabled=true;
+      status.textContent='Uploading…';
+      try{
+        await request(api+(post?'/'+post.id:''),{method:'POST',headers:{'X-Verse':encodeURIComponent(JSON.stringify(data))},body:file});
+        form.remove();
+        await refresh(post?'Take posted.':'Beat or hook posted.');
+      }catch(e){status.textContent=String(e);send.disabled=cancel.disabled=false}
+    };
+    notice.before(form);
+    form.querySelector('input')!.focus();
+  }
+  async function refresh(message=''){
+    notice.textContent='Loading…';
+    try{
+      const {items}:{items:Post[]}=await request(api);
+      rows.replaceChildren();
+      notice.textContent=message;
+      if(!items.length) rows.textContent='No posts yet. Be the first to share a beat.';
+      for(const p of items){
+        const card=document.createElement('section'), path=api+'/'+p.id;
+        card.innerHTML='<h3></h3><small></small><div class="song-heading"></div>';
+        card.querySelector('h3')!.textContent=p.title;
+        card.querySelector('small')!.textContent=[p.by,p.bpm&&p.bpm+' BPM',p.key,p.picked?'Picked':'Open'].filter(Boolean).join(' · ');
+        const actions=card.querySelector('div')!;
+        function button(parent:Element,label:string,click:()=>void){
+          const b=document.createElement('button');b.textContent=label;b.onclick=click;parent.append(b);return b;
+        }
+        function listen(parent:Element,file:string,by:string){
+          const audio=path+'/'+file;
+          const b=button(parent,'▶ Play',()=>{
+            if(previewing(audio)&&!media.paused) media.pause();
+            else playSongs([{title:p.title,by,station:'Open Verses',kind:'Verse',audio}]);
+          });
+          b.dataset.audio=audio;
+        }
+        async function change(slot?:string){
+          if(!slot&&!confirm('Remove this post and its takes from Open Verses?')) return;
+          try{
+            await request(path,slot?{method:'PATCH',body:JSON.stringify({promote:slot})}:{method:'DELETE'});
+            await refresh(slot?'Picked · Find the new Idea in Song Projects.':'Post removed.');
+          }catch(e){notice.textContent=String(e)}
+          notice.scrollIntoView({block:'nearest'});
+        }
+        listen(actions,p.beat.path,p.by);
+        if(!p.picked) button(actions,'Hop on',()=>compose(p));
+        if(member) button(actions,'Remove',()=>change());
+        for(const s of p.slots){
+          const line=document.createElement('div');line.className='song-heading';
+          line.append('Verse · '+s.by+(p.picked===s.id?' ✓':''));
+          listen(line,s.take.path,s.by);
+          if(member&&!p.picked) button(line,'Pick take',()=>change(s.id));
+          card.append(line);
+        }
+        rows.append(card);
+      }
+      sync();
+    }catch(e){notice.textContent=String(e)}
+  }
+  function sync(){
+    for(const b of rows.querySelectorAll<HTMLButtonElement>('[data-audio]'))
+      b.textContent=previewing(b.dataset.audio!)&&!media.paused?'Ⅱ Pause':'▶ Play';
+  }
+  for(const event of ['play','pause','ended','playing']) media.addEventListener(event,sync,{signal});
+  void refresh();
 }

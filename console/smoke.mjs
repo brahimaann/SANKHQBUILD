@@ -162,6 +162,7 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith('/console/'))
       return route.fulfill({ path: 'dist/' + (url.pathname.slice(9) || 'index.html') });
+    if(url.pathname==='/api/verses/board') return route.fulfill({json:{items:[{id:'demo',by:'Ray',title:'Solar',beat:{path:'beat.wav'},slots:[]}]}});
     if(url.pathname==='/api/public/songs') return route.fulfill({json:{items:[{title:'Daylight',by:'crew',kind:'Song',station:'Out'}]}});
     if(url.pathname==='/api/verses') return route.fulfill({json:{items:[{id:'v',canPick:true,title:'First Light',by:'crew',slots:[{id:'s',by:'Ray',take:{space:'view',path:'ray.wav'}}]}]}});
     if(url.pathname==='/api/verses/v'){
@@ -273,8 +274,17 @@ try {
     assert.equal(await hud.textContent(), 'Sign in');
     await account.locator('#identity-close').click();
     await account.waitForSelector('.orb[aria-label="CITIES"].on');
-    for(const key of ['2','ArrowRight','ArrowDown','ArrowDown','Enter']) await account.keyboard.press(key);
+    for(const key of ['2','ArrowRight','ArrowDown','Enter']) await account.keyboard.press(key);
     await songs.getByText('Daylight').waitFor();
+    await account.keyboard.press('Escape');
+    await account.keyboard.press('ArrowDown');
+    await account.keyboard.press('Enter');
+    await songs.getByText('Hop on',{exact:true}).click();
+    await songs.getByText('Hop on · Solar').waitFor();
+    assert.equal(await songs.getByText('Remove').count(),0);
+    await songs.getByText('Cancel').click();
+    await songs.getByText('+ Post').click();
+    await songs.getByLabel('Title').waitFor();
   }
   await account.close();
   assert.deepEqual(errors, []);

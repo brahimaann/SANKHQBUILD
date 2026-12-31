@@ -2358,3 +2358,10 @@ body.mercury { --ink: #e6ecff; }
 #songs #replace-out[hidden]{display:none}
 #songs #publish-latest{width:20px;display:inline-block;vertical-align:middle}
 #picks output {display:block}
+
+#board section {background:linear-gradient(135deg,#163d7c,#071638);color:#fff;border:1px solid #7996c9;border-radius:18px;padding:14px 16px}
+#board h3 {font:700 19px var(--wide);margin:0}
+#board section small {margin:5px 0;color:#beeaff}
+#board .song-heading {border-top:1px solid #719ad860;padding-top:10px;margin-bottom:0}
+#songs #board button[data-audio] {color:#90f8ff}
+#songs-body output {display:block;overflow-wrap:anywhere}

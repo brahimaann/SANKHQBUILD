@@ -50,6 +50,11 @@
           "t": "Out now",
           "s": "Play the latest releases.",
           "kind": "releases"
+        },
+        {
+          "t": "Open Verses",
+          "s": "Post a beat or hop on a hook.",
+          "kind": "verses"
         }
       ]
     },
