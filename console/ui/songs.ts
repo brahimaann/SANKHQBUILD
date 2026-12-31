@@ -1,8 +1,9 @@
+import { media, previewTake, previewing, stopPreview } from '../player';
 import { $ } from '../dom';
 import { member } from '../account';
 
 type Credit = { name: string; role: string };
-type Song = { id: string; title: string; status: string; credits: Credit[]; mentions: string[]; editable: boolean };
+type Song = { assets?:Asset[]; cover?:string; id: string; title: string; status: string; credits: Credit[]; mentions: string[]; editable: boolean };
 const statuses = ['Idea', 'Recording', 'Mixing', 'Mastered', 'Out'];
 const dialog = $<HTMLDialogElement>('songs'), body = $('songs-body');
 const api = '/api/tracks/songs';
@@ -10,6 +11,7 @@ let songs: Song[] = [], status = '', artist = '';
 let session: AbortController;
 $('songs-close').onclick = () => dialog.close();
 dialog.onclose = () => {
+  stopPreview();
   session.abort();
   songs = [];
   status = artist = '';
@@ -38,6 +40,7 @@ function options(select: HTMLSelectElement, choices: string[], value: string) {
   select.value = value;
 }
 function list() {
+  stopPreview();
   body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button class="pill">New song</button></div>
     <div class="song-line"><select aria-label="Filter by status"><option value="">All statuses</option></select>
     <select aria-label="Filter by artist"><option value="">All artists</option></select></div><div id="song-list"></div>`;
@@ -97,10 +100,11 @@ function edit(song?: Song) {
   (song?.credits || [{ name: member, role: '' }]).forEach(credit);
   $('add-credit').onclick = () => credit();
   const save = form.querySelector<HTMLButtonElement>('.pill')!, error = form.querySelector('p')!;
+  if (song) materials(song);
   if (locked) {
     form.querySelector('fieldset')!.disabled = true;
     save.remove();
-    error.textContent = 'View only';
+    error.textContent = 'You can upload files. Only credited or mentioned members can edit.';
     return;
   }
   if (!song) title.focus();
@@ -132,4 +136,122 @@ function edit(song?: Song) {
       error.textContent = err instanceof Error ? err.message : 'Couldn’t save this song.';
     }
   };
+}
+
+type Asset = {id:string; name:string; kind:string; notes:{id:string;seconds:number;text:string;by:string}[]};
+function materials(song: Song) {
+  const box = document.createElement('section'), url = api+'/'+song.id+'/assets';
+  body.insertBefore(box,body.querySelector('form'));
+  box.innerHTML = `<div id="take"></div><div id="drops">
+    <label>＋ Bounce<input type="file" accept="audio/*" id="bounce"></label>
+    <label>Drop files or browse<input type="file" multiple id="files"></label></div>
+    <output aria-live="polite"></output><div id="attachments"></div>`;
+  const output = box.querySelector('output')!, take = $('take'), files = $('attachments');
+  const signal = session.signal;
+  let busy = false, selected = '';
+  async function change(task:()=>Promise<void>) {
+    if (busy) return;
+    busy = true;
+    box.querySelectorAll('input,button').forEach(el=>el.setAttribute('disabled',''));
+    output.textContent = 'Saving…';
+    try { await task(); output.textContent = ''; }
+    catch (e) { output.textContent = e instanceof Error ? e.message : 'Please retry.'; }
+    finally { busy = false; box.querySelectorAll('input,button').forEach(el=>el.removeAttribute('disabled')); }
+  }
+  async function send(path:string, method:string, data?:BodyInit) {
+    const res = await fetch(url+'?'+path,{method,body:data,signal});
+    const result = await res.json();
+    if (!res.ok) throw Error(result.error || 'Cannot save this change.');
+    if (result.assets && box.isConnected && !signal.aborted) {
+      if (method==='PUT' && path.includes('&bounce')) selected='';
+      Object.assign(song,result);
+      render();
+    }
+  }
+  function upload(list:File[], bounce=false) {
+    void change(async()=>{
+      for (const f of list) {
+        if (!f.size) throw Error('Choose a nonempty file.');
+        const chunkSize=8*1024*1024, chunks=Math.ceil(f.size/chunkSize), id=crypto.randomUUID();
+        for(let i=0;i<chunks;i++){
+          output.textContent = f.name+' · '+(i+1)+' / '+chunks;
+          const params='upload='+id+'&name='+encodeURIComponent(f.name)+'&size='+f.size+'&chunkSize='+chunkSize+'&chunks='+chunks+'&chunk='+i;
+          await send(params+(bounce?'&bounce':''),'PUT',f.slice(i*chunkSize,(i+1)*chunkSize));
+        }
+      }
+    });
+  }
+  for(const input of box.querySelectorAll('input')) input.onchange=()=>{
+    upload(Array.from(input.files || []),input.id==='bounce');
+    input.value='';
+  };
+  const drop=$('drops');
+  drop.ondragover=e=>e.preventDefault();
+  drop.ondrop=e=>{e.preventDefault();upload(Array.from(e.dataTransfer?.files || []));};
+  const clock=(s:number)=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  function button(parent:HTMLElement,text:string,run:()=>void){
+    const b=document.createElement('button');
+    b.textContent=text; b.onclick=run;parent.append(b);
+  }
+  function render(){
+    const all=song.assets || [], versions=all.filter(a=>a.kind==='Versions');
+    const active=versions.find(a=>a.id===selected)||versions[0];
+    take.replaceChildren();files.replaceChildren();
+    if(song.cover){
+      const img=new Image();img.alt='Song cover';img.src=url+'?file='+song.cover;take.append(img);
+    }
+    if(active){
+      const path='file='+active.id, src=url+'?'+path;
+      const name=document.createElement('b');
+      name.textContent='V'+(versions.length-versions.indexOf(active))+' · '+active.name;
+      take.append(name);
+      button(take,'Play',()=>previewTake(src,take));
+      if (previewing(src)) take.append(media); else stopPreview();
+      let noteId = '';
+      for(const n of active.notes) {
+        const line = document.createElement('div');
+        button(line,clock(n.seconds)+' · '+n.text+' — '+n.by,()=>previewTake(src,take,n.seconds));
+        if(song.editable) button(line,'Edit',()=>{
+          const [time,text]=take.querySelectorAll('input');
+          time.value=clock(n.seconds); text.value=n.text; text.focus(); noteId=n.id;
+          take.querySelector('form button')!.textContent='Save';
+        });
+        take.append(line);
+      }
+      if(song.editable){
+        const notes=document.createElement('form');
+        notes.innerHTML='<input aria-label="Time" placeholder="0:00" pattern="[0-9]+:[0-5][0-9]"><input required maxlength="1000" aria-label="Note" placeholder="Note at playhead"><button>Add</button>';
+        const [at,text]=notes.querySelectorAll('input');
+        notes.onsubmit=e=>{
+          e.preventDefault();
+          const [m,s]=at.value.split(':').map(Number);
+          const seconds=at.value?m*60+s:previewing(src)?Math.floor(media.currentTime):0;
+          void change(()=>send(path,'PATCH',JSON.stringify({noteId,seconds,text:text.value})));
+        };
+        take.append(notes);
+      }
+    }
+    if (!active) stopPreview();
+    for(const kind of ['Versions','Stems','Sessions','Lyrics','Art']){
+      const group=all.filter(a=>a.kind===kind);
+      if(!group.length) continue;
+      const d=document.createElement('details');
+      d.innerHTML='<summary>'+kind+' · '+group.length+'</summary>';
+      for(const a of group){
+        const row=document.createElement('div'),path='file='+a.id;
+        if(kind==='Versions') button(row,'V'+(group.length-group.indexOf(a))+' · '+a.name,()=>{stopPreview();selected=a.id;render()});
+        else {
+          const link=document.createElement('a');
+          link.href=url+'?'+path+'&download';link.textContent=a.name;row.append(link);
+        }
+        if(song.editable){
+          if(kind==='Art' && song.cover!==a.id) button(row,'Set cover',()=>change(()=>send(path,'PATCH','{}')));
+          button(row,'Remove',()=>{if(confirm('Remove '+a.name+'?'))void change(()=>send(path,'DELETE'))});
+        }
+        d.append(row);
+      }
+      files.append(d);
+    }
+  }
+  render();
 }

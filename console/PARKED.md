@@ -13,7 +13,7 @@ Start with the matching tree at `archive/full-2026-12-31` for a runnable histori
 | Previous runbook and static export | `archive/README.md`, `archive/snapshot.mjs` | The Console will run on the same origin as its API. |
 | Pool, Ledger, Darkroom, video editor, Nodes, Canvas, ops board, People's Story, games and emulator | Existing OS and historical repos, unchanged | No current core job needs these in the Console. |
 
-Song projects currently cover creation, status and artist filters, credits and edit access. Versions, timestamped notes, uploads, covers, albums, playback, chosen takes and public releases follow at separate review checkpoints.
+Song projects currently cover creation, status and artist filters, credits and edit access. Versions, notes, file uploads and cover art are available inside a song. Albums, continuous playback, chosen takes and public releases follow at separate review checkpoints.
 
 - Songs · Campaigns, shot lists, lyric timing, splits, Ledger, release calendar, Foundry, A/B comparison, loudness, promo cuts, streaming links and private listening links are outside this pass.
 - Open Verses · Due dates, slot claiming, notifications and voting stay parked.

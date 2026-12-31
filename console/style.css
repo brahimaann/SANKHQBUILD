@@ -2318,3 +2318,23 @@ body.mercury { --ink: #e6ecff; }
 #songs #song-list small {grid-column:1/-1;margin:2px 0;color:#c8dcff}
 #songs-body button:focus-visible {outline:3px solid #4a9fff}
 #songs fieldset:disabled button, #songs fieldset:disabled small {display:none}
+
+#songs section {margin:14px 0;overflow-wrap:anywhere}
+#take {background:linear-gradient(135deg,#193e80,#061131);color:white;border-radius:16px;padding:14px;display:flow-root}
+#take:empty {display:none}
+#take img {float:left;width:76px;height:76px;object-fit:cover;border-radius:10px;margin:0 14px 10px 0}
+#take b {display:block;margin-bottom:8px}
+#take audio {width:100%;display:block;margin-top:8px}
+#take form,#drops,#attachments details div {display:flex;align-items:center;gap:6px;flex-wrap:wrap;clear:both}
+#take form {padding-top:10px}
+#songs #take input:first-child {width:68px}
+#songs #take input:nth-child(2) {flex:1}
+#take input::placeholder {color:#cbdbff}
+#songs #drops label {flex:auto;text-align:center;border:1px dashed #7097d5;border-radius:15px;padding:12px 5px;position:relative;cursor:pointer}
+#drops input {position:absolute;inset:0;height:100%;opacity:0}
+#drops label:focus-within {outline:2px solid #439cff}
+#attachments summary {cursor:pointer;padding:12px 0;font-weight:700;border-bottom:1px solid #6989bb66}
+#attachments a {color:inherit;flex:1}
+#attachments details div {margin:6px 0}
+#songs #attachments button {font-size:13px;overflow-wrap:anywhere}
+#take button {margin:3px 4px 3px 0;overflow-wrap:anywhere}

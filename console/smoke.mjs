@@ -222,6 +222,8 @@ try {
     await songs.locator('#mentions').fill('@carol');
     await songs.getByText('Create song').click();
     await songs.getByText('Midnight').click();
+    await songs.locator('#bounce').waitFor({state:'attached'});
+    assert.equal(await songs.locator('#files').count(),1);
     await songs.locator('#song-status').selectOption('Mixing');
     await songs.getByText('Save changes').click();
     await songs.getByLabel('Filter by status').selectOption('Idea');

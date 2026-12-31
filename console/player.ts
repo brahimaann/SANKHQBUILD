@@ -3,7 +3,32 @@ import { origin, uploads, type Upload } from './feeds';
 import { model, motion, watch } from './state';
 import { $ } from './dom';
 
-const media = new Audio();
+export const media = new Audio();
+let preview = '';
+export const previewing = (src:string) => preview===src;
+export function previewTake(src:string, parent:HTMLElement, at?:number) {
+  if (!preview) { pause(); mini.hidden=true; }
+  if (preview!==src) media.src=preview=src;
+  media.controls=true;
+  parent.append(media);
+  media.onloadedmetadata=null;
+  if (at!==undefined) {
+    if (media.readyState) media.currentTime=at;
+    else media.onloadedmetadata=()=>{media.currentTime=at;};
+  }
+  session('playback');
+  void media.play().catch(()=>{});
+}
+export function stopPreview(){
+  if (!preview) return;
+  media.pause();
+  media.onloadedmetadata=null;
+  media.removeAttribute('src');
+  media.load();
+  media.remove();
+  preview='';
+  sync();
+}
 media.preload = 'none';
 const mute = $('mute'),
   mini = $('mini');
@@ -28,6 +53,7 @@ export function title() {
   return current()?.title ?? STATIONS[radio.st].name + ' · Synthesized preview';
 }
 function sync() {
+  if (preview) return;
   const active = playing();
   mini.hidden = !started;
   mini.textContent = (active ? 'Playing · ' : 'Paused · ') + title();
@@ -79,6 +105,7 @@ export function minimize() {
   if (!playing()) session('ambient');
 }
 export function play(step = 0) {
+  if (preview) return void media.play().catch(()=>{});
   session('playback');
   if (!started) registerMediaControls();
   started = true;
@@ -115,10 +142,10 @@ media.addEventListener('playing', () => {
     }
   } catch {}
 });
-media.onended = () => play(1);
+media.onended = () => { if (!preview) play(1); };
 media.onplay = media.onpause = sync;
 media.onerror = () => {
-  if (!tracks.length) return;
+  if (preview || !tracks.length) return;
   tracks.splice(index, 1);
   index = 0;
   play();
