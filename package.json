@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "atlas": "cd console && node atlas/generate.mjs && vite build && node atlas/capture.mjs && vite build",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

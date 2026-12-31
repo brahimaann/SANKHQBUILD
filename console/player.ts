@@ -1,6 +1,6 @@
 import { actx, audio, duck, radio, session, STATIONS } from './audio';
 import { origin, uploads, type Upload } from './feeds';
-import { model, watch } from './state';
+import { model, motion, watch } from './state';
 import { $ } from './dom';
 
 const media = new Audio();
@@ -141,5 +141,31 @@ function registerMediaControls() {
     try {
       navigator.mediaSession.setActionHandler(action as MediaSessionAction, handler);
     } catch {}
+  }
+}
+
+const spectrum = new Uint8Array(256);
+export function drawMeter(preview: HTMLCanvasElement | null) {
+  const full = document.querySelector<HTMLCanvasElement>('#panel.on .meter');
+  if (!full && !preview && !miniOrb.isConnected) return;
+  if (full) {
+    const time = Math.floor(seconds());
+    const stamp = document.querySelector('#panel .big')!;
+    const label = [Math.floor(time / 60), time % 60].map((n) => String(n).padStart(2, '0')).join(':');
+    if (stamp.textContent !== label) stamp.textContent = label;
+  }
+  const live = playing() && !motion.matches && radio.an;
+  if (live) live.getByteFrequencyData(spectrum);
+  for (const canvas of [full, preview, miniOrb]) {
+    if (!canvas?.isConnected) continue;
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(canvas.width / 96, 0, 0, canvas.height / 96, 0, 0);
+    ctx.fillStyle = '#081845';
+    ctx.fillRect(0, 0, 96, 96);
+    ctx.fillStyle = model.theme === 'ice' ? '#70faff' : '#c1b7ff';
+    for (let i = 0; i < 13; i++) {
+      const h = live ? 3 + spectrum[i * i + 1] * 0.24 : 8 + 24 * Math.sin((i * Math.PI) / 12) ** 2;
+      ctx.fillRect(10 + i * 6, 48 - h / 2, 4, h);
+    }
   }
 }

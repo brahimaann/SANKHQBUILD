@@ -1,6 +1,4 @@
-import { mount, unmount } from '../radio/orb';
 import * as player from '../player';
-import { catalogue, roster } from '../feeds';
 import { save } from '../state';
 import { radio, sfx } from '../audio';
 import { CATS } from '../content';
@@ -34,17 +32,7 @@ function open(fromMini = false) {
     pBody.appendChild(b);
     return b as HTMLButtonElement;
   };
-  if (it.kind === 'artists') {
-    const entries = h('div', 'catalogue', '');
-    pLcd.append(h('h2', '', it.t), entries);
-    const a = h('a', 'pill', 'View roster') as HTMLAnchorElement;
-    a.href = it.url!;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    pBody.append(a);
-    void roster(entries, it.artists ?? []);
-    btn('Back', close, true);
-  } else if (it.kind === 'link') {
+  if (it.kind === 'link') {
     pLcd.append(h('h2', '', it.t), h('p', '', it.body ?? it.s));
     const a = h('a', 'pill', 'Enter  \u203A') as HTMLAnchorElement;
     a.href = it.url!;
@@ -89,12 +77,9 @@ function open(fromMini = false) {
       )
         pp.focus();
     });
-    mount(cv, big);
-  } else if (it.kind === 'streams') {
-    const entries = h('div', 'catalogue', 'Loading releases…');
-    pLcd.append(h('h2', '', it.t), entries);
-    void catalogue(entries);
-    btn('Back', close);
+    cv.className = 'meter';
+    cv.width = cv.height = 192;
+    cv.setAttribute('aria-hidden', 'true');
   } else if (it.kind === 'motion') {
     pLcd.append(h('h2', '', it.t), h('p', '', it.s));
     for (const value of [true, false]) {
@@ -162,9 +147,6 @@ function open(fromMini = false) {
       );
     (model.sound ? a : b).classList.add('on');
     btn('Back', close);
-  } else {
-    pLcd.append(h('h2', '', it.t), h('p', '', it.body ?? it.s));
-    btn('Back', close);
   }
   previous = document.activeElement as HTMLElement;
   ui.inert = true;
@@ -175,7 +157,6 @@ function open(fromMini = false) {
 }
 function close() {
   if (model.state !== 'panel') return;
-  unmount();
   player.minimize();
   sfx.back();
   model.state = 'menu';

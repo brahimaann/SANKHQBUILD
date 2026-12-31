@@ -1,4 +1,3 @@
-import { tokens } from './design/runtime';
 import * as THREE from 'three';
 import { actx, audio, sfx } from './audio';
 import { flash, gate, mark, panel, Q, ui } from './dom';
@@ -27,7 +26,7 @@ addEventListener('keyup', (e) => {
 addEventListener('blur', release);
 addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
-  if (model.state === 'menu' && /^[1-6]$/.test(e.key)) {
+  if (model.state === 'menu' && /^[1-9]$/.test(e.key) && Number(e.key) <= icons.length) {
     goCat(Number(e.key) - 1);
     return;
   }
@@ -70,7 +69,7 @@ addEventListener('keydown', (e) => {
       held = k;
       const step = () => {
         nav(m[k]);
-        repeat = window.setTimeout(step, tokens.motion.repeat);
+        repeat = window.setTimeout(step, 105);
       };
       repeat = window.setTimeout(step, 280);
     }

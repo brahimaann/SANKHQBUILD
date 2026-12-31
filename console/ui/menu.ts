@@ -95,17 +95,12 @@ function describe() {
       '. ' +
       (model.focus === 'items' ? it.t + ' ' + it.s : c.blurb);
   }, 180);
-  descB.dataset.index = String(model.cat + 1).padStart(2, '0') + '/06';
-  descB.textContent = model.focus === 'cats' ? (c.id === 'hq' ? 'HQ · Members' : c.label) : it.t;
+  descB.dataset.index =
+    String(model.cat + 1).padStart(2, '0') + '/' + String(CATS.length).padStart(2, '0');
+  descB.textContent = model.focus === 'cats' ? c.label : it.t;
   descS.textContent = model.focus === 'cats' ? c.blurb : W < H ? it.s : (it.body ?? it.s);
 }
 function open() {
-  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'shortcut') {
-    const library = CATS.findIndex((c) => c.id === 'library');
-    goCat(library);
-    select(CATS[library].items.findIndex((i) => i.kind === 'streams'));
-    setFocus('items');
-  }
   showPanel();
 }
 function renderList() {
@@ -258,7 +253,7 @@ mirror.setAttribute('aria-label', 'Sections');
 mirror.className = 'mirror';
 for (const [index, c] of CATS.entries()) {
   const button = document.createElement('button');
-  button.textContent = c.id === 'hq' ? 'HQ · Members' : c.label;
+  button.textContent = c.label;
   button.onfocus = () => goCat(index);
   button.onkeydown = (e) => {
     if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;

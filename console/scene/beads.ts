@@ -1,10 +1,9 @@
-import { tokens } from '../design/runtime';
 import * as THREE from 'three';
 import { motion, spring } from '../state';
 import { scene } from './sky';
 // A smaller beaded loop beside the menu loop: a string of chrome and glass beads that turns like a
 // gear against the menu, with the bead at the front swelling. Decoration only.
-const N = tokens.layout.beads;
+const N = 18;
 const beads = new THREE.Group();
 scene.add(beads);
 // Two raised lips and a dark, tapering longitudinal groove in one shared mesh.
@@ -27,14 +26,14 @@ geo.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
 geo.computeVertexNormals();
 const chrome = new THREE.MeshPhysicalMaterial({
   vertexColors: true,
-  color: tokens.colors.chrome,
+  color: '#eff5ff',
   metalness: 1,
   roughness: 0.12,
   clearcoat: 1,
 });
 const glass = new THREE.MeshPhysicalMaterial({
   vertexColors: true,
-  color: tokens.colors.glass,
+  color: '#4cbaff',
   metalness: 0.3,
   roughness: 0.05,
   clearcoat: 1,

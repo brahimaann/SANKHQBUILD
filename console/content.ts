@@ -1,13 +1,10 @@
-import { copyFor } from './design/runtime';
-type Kind =
-  'artists' | 'shortcut' | 'motion' | 'streams' | 'link' | 'radio' | 'theme' | 'sound' | 'about';
+type Kind = 'motion' | 'link' | 'radio' | 'theme' | 'sound';
 interface Item {
   t: string;
   s: string;
   kind: Kind;
   url?: string;
   body?: string;
-  artists?: import('./feeds').Artist[];
 }
 interface Cat {
   id: string;
@@ -25,7 +22,7 @@ async function load(): Promise<Cat[]> {
     !sections.length ||
     !sections.every(
       (c) =>
-        ['mrnd', 'hq', 'cities', 'library', 'shop', 'system'].includes(c.id) &&
+        ['cities', 'library', 'system'].includes(c.id) &&
         typeof c.label === 'string' &&
         typeof c.blurb === 'string' &&
         Array.isArray(c.items) &&
@@ -34,31 +31,12 @@ async function load(): Promise<Cat[]> {
           (i: Item) =>
             typeof i.t === 'string' &&
             typeof i.s === 'string' &&
-            [
-              'artists',
-              'shortcut',
-              'motion',
-              'streams',
-              'radio',
-              'theme',
-              'sound',
-              'about',
-              'link',
-            ].includes(i.kind) &&
+            ['motion', 'radio', 'theme', 'sound', 'link'].includes(i.kind) &&
             (i.kind !== 'link' || i.url?.startsWith('https://')),
         ),
     )
   )
     throw Error('Invalid menu');
-  for (const c of sections as Cat[]) {
-    const copy = copyFor(c.id);
-    if (typeof copy.blurb === 'string') c.blurb = copy.blurb;
-    c.items.forEach((it, i) => {
-      const update = copyFor(c.id + '-' + i);
-      for (const key of ['t', 's', 'body'] as const)
-        if (typeof update[key] === 'string') it[key] = update[key];
-    });
-  }
   return sections;
 }
 export const CATS = await load().catch((error) => {

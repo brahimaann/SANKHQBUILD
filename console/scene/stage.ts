@@ -2,15 +2,12 @@ import * as T from 'three';
 import { model, motion, spring, watch } from '../state';
 import { camera, scene } from './sky';
 import { halo, haloTex } from './wheel';
-import { ribbons, spkMat } from './background';
+import { ribbons } from './background';
 import { list, ui } from '../dom';
 
 const moods = [
   ['#5cc8ff', '#9d6bff', 1, 1, 0, 0, 0, 0.05, 0.22, 0.33],
-  ['#2e9bff', '#b47cff', 1.35, 1.38, 2.5, 0, 0, 0.05, 0.67, 0.4],
   ['#38d4ff', '#4ce6ff', 0.8, 0.86, 0, 0, -0.15, 0.05, 0.24, 0.6],
-  ['#d6eeff', '#d6bfff', 0.75, 0.84, 0, -3, 0, 0.05, 0.34, 0.4],
-  ['#0070e0', '#4ce6ff', 0.9, 0.93, -2.5, 0, 0, 0.14, 0.26, 0.45],
   ['#a8d4ff', '#8b74d6', 0.6, 0.66, 0, 0, 0, 0.14, 0.12, 0.85],
 ] as const;
 function profile(): {
@@ -82,14 +79,13 @@ const floor = new T.Mesh(
       clock: { value: 0 },
       strength: { value: 0 },
       accent: { value: current.color },
-      shine: { value: 0 },
     },
     vertexShader:
       'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 v;uniform float clock,strength,shine;uniform vec3 accent;
+    fragmentShader: `varying vec2 v;uniform float clock,strength;uniform vec3 accent;
  void main(){vec2 p=v*.65+vec2(0.,clock*.18);vec2 d=abs(fract(p-.5)-.5)/max(fwidth(p),vec2(.001));
  float line=1.-min(1.,min(d.x,d.y));float fog=smoothstep(-24.,-8.,v.y)*(1.-smoothstep(0.,19.,v.y));
- gl_FragColor=vec4(mix(accent,vec3(1.),.65),fog*(strength*line+shine*.19*exp(-abs(v.x+3.))*pow(.5+.5*cos(v.y*8.),3.)));}`,
+ gl_FragColor=vec4(mix(accent,vec3(1.),.65),fog*strength*line);}`,
   }),
 );
 floor.rotation.x = -Math.PI / 2;
@@ -114,7 +110,6 @@ let bank = 0,
   pointerX = 0,
   pointerY = 0,
   wave = 0,
-  glint = 0,
   aperture = 0;
 const bases = ribbons.map((r) => r.material.uniforms.amp.value as number);
 function ignite(now: number) {
@@ -205,8 +200,7 @@ export function stage(now: number, t: number, dt: number, par: T.Vector2, scale:
   );
   camera.lookAt(pointerX + 0.16 * dolly, pointerY, 0);
   camera.rotateZ((0.6 * Math.sin(0.87 * t) + bank) * rad);
-  glint += ((model.cat === 3 ? 1 : 0) - glint) * mix;
-  aperture += ((model.cat === 2 ? 1 : 0) - aperture) * mix;
+  aperture += ((model.cat === 1 ? 1 : 0) - aperture) * mix;
   if (!reduced) wave += dt * current.speed;
   else wave = 0;
   ribbons.forEach((r, i) => {
@@ -215,10 +209,8 @@ export function stage(now: number, t: number, dt: number, par: T.Vector2, scale:
     u.amp.value = bases[i] * current.amp * (1 + ripple * 0.38);
     u.col.value.lerp(current.color, 0.32);
   });
-  spkMat.uniforms.col.value.multiplyScalar(1 + 0.9 * glint);
   floor.material.uniforms.clock.value = t;
   floor.material.uniforms.strength.value = current.grid;
-  floor.material.uniforms.shine.value = glint;
   if (bokeh.visible) {
     bokeh.material.color.copy(current.color);
     for (let i = 0; i < 20; i++) {

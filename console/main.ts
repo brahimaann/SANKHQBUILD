@@ -1,9 +1,7 @@
 import { previewOrb } from './ui/preview';
 import { stage, trimEffects } from './scene/stage';
-import { applyDesign } from './design/runtime';
-import { renderOrb } from './radio/orb';
 import { actx } from './audio';
-import { playing } from './player';
+import { playing, drawMeter } from './player';
 import * as THREE from 'three';
 import { clock, gate, Q, ui } from './dom';
 import { bootUI, par, pollPad } from './input';
@@ -31,7 +29,6 @@ function setTheme(n: string, instant = false) {
   document.body.classList.toggle('mercury', n === 'mercury');
   halo.material.opacity = n === 'mercury' ? 0.55 : 0.9;
 }
-applyDesign();
 setTheme(model.theme, true);
 
 watch('theme', () => setTheme(model.theme));
@@ -124,7 +121,7 @@ function frame() {
   updateWheel(dt, t, R, iconScale);
   updateBeads(t);
   stage(now, t, dt, par, iconScale);
-  renderOrb(renderer, now, previewOrb);
+  drawMeter(previewOrb);
   renderer.render(scene, camera);
   if (debug && ++count && now - since > 1000) {
     const info = renderer.info;

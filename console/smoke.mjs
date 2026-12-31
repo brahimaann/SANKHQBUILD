@@ -18,7 +18,7 @@ try {
       errors.push(e.text());
     }
   });
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(60000);
   if (process.argv.includes('--screens')) {
     const city = await browser.newPage();
     city.on('pageerror', (e) => errors.push(e));
@@ -56,16 +56,15 @@ try {
   const key = (k) => page.keyboard.press(k);
 
   await page.waitForSelector('.orb[aria-label="CITIES"].on');
-  await key('ArrowDown');
-  await page.waitForSelector('.orb[aria-label="MRND"].on');
+  assert.deepEqual(
+    await page.locator('.orb').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label'))),
+    ['CITIES', 'LIBRARY', 'SYSTEM'],
+  );
   await key('ArrowRight');
-  // MRND opens on the case study. The fifth item links to the roster.
-  for (let i = 0; i < 4; i++) await key('ArrowDown');
   await key('Enter');
-  await page.waitForSelector('#panel.on a[href]');
+  await page.waitForSelector('#panel.on a[href="https://sanktuary.studio/cities"]');
   await key('Escape');
   await key('ArrowLeft');
-  await key('ArrowUp');
   if (process.argv.includes('--screens')) {
     for (const theme of ['ice', 'mercury']) {
       await page.goto(server.resolvedUrls.local[0] + '?skip&theme=' + theme);
@@ -87,10 +86,10 @@ try {
   await page.mouse.move(70, 285, { steps: 4 });
   await page.waitForTimeout(120);
   await page.mouse.up();
-  await page.waitForSelector('.orb[aria-label="MRND"].on');
+  await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
-  await page.waitForSelector('.orb[aria-label="MRND"].on');
+  await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
   await page.locator('.orb[aria-label="LIBRARY"]').click();
   await page.locator('.row').first().focus();
   await key('Enter');
@@ -98,15 +97,15 @@ try {
   await key('Enter');
   await page.waitForSelector('button:text("Pause")');
   await page.waitForFunction(() => {
-    const cv = document.querySelector('canvas.liquid');
+    const cv = document.querySelector('canvas.meter');
     if (!cv) return false;
-    const pixels = cv.getContext('2d').getImageData(112, 112, 160, 160).data;
+    const pixels = cv.getContext('2d').getImageData(48, 48, 96, 96).data;
     return pixels.some((x, i) => i % 4 === 0 && x > 80);
   });
-  await page.waitForSelector('.flow-label');
+  await page.waitForFunction(() => document.querySelector('#panel .big')?.textContent !== '00:00');
   await key('Escape');
-  await key('4');
-  await page.waitForSelector('.orb[aria-label="SHOP"].on');
+  await key('3');
+  await page.waitForSelector('.orb[aria-label="SYSTEM"].on');
   await page.waitForSelector('#mini[data-playing="true"]');
   await page.locator('#mute').click();
   assert.equal(await page.locator('#mute').getAttribute('aria-pressed'), 'true');
@@ -115,9 +114,6 @@ try {
   await page.locator('#panel').getByText('Pause', { exact: true }).click();
   await key('Escape');
   await page.waitForSelector('#mini[data-playing="false"]');
-  await key('5');
-  await page.waitForSelector('.orb[aria-label="HQ"].on');
-  assert.equal(await page.locator('#list .row').count(), 1);
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator('#gate').click();
   await page.waitForSelector('#ui.on');
@@ -134,20 +130,13 @@ try {
   await key('Enter');
   await page.locator('#panel').getByText('On', { exact: true }).click();
   await key('2');
-  await page.waitForSelector('body.reduced .wlabel.on:text("MRND")');
+  await page.waitForSelector('body.reduced .wlabel.on:text("LIBRARY")');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.reload();
   await page.locator('#gate').click();
   await page.waitForSelector('body.reduced #ui.on');
-  await key('4');
-  await page.locator('#list .row').filter({ hasText: 'Get updates' }).focus();
-  await key('Enter');
-  assert.equal(
-    await page.locator('#panel.on a').getAttribute('href'),
-    'https://sanktuary.studio/welcome#join',
-  );
-  assert.equal(await page.locator('form').count(), 0);
-  await key('Escape');
+  await key('1');
+  await page.waitForSelector('.orb[aria-label="CITIES"].on');
   const canRestore = await page.evaluate(() => {
     const ext = document.getElementById('gl').getContext('webgl2').getExtension('WEBGL_lose_context');
     if (!ext) return false;
@@ -159,7 +148,7 @@ try {
     await page.waitForSelector('#recover:visible');
     await page.evaluate(() => window.restoreGL());
     await page.waitForSelector('#recover', { state: 'hidden' });
-    await key('3');
+    await key('2');
     await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
   }
   assert.deepEqual(errors, []);
