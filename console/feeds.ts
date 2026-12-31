@@ -30,6 +30,7 @@ export async function published(signal?:AbortSignal):Promise<Upload[]> {
   return Array.isArray(items)?items:[];
 }
 export async function uploads() {
+  if(location.origin!==origin) return [];
   const [data,out] = await Promise.all([get<{ items: Upload[] }>('/api/public/library'),published(AbortSignal.timeout(4500)).catch(()=>[])]);
   return [...out.filter(t=>t.audio), ...(data?.items?.filter(
       (i) => i.kind === 'Classic' && /^\/api\/public\/library\/[a-zA-Z0-9_-]+$/.test(i.audio),

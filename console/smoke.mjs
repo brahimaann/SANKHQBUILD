@@ -94,6 +94,7 @@ try {
   await page.locator('.row').first().focus();
   await key('Enter');
   await page.waitForSelector('#panel.on canvas');
+  await page.waitForSelector('#panel.on button:enabled:text-is("Play")');
   await key('Enter');
   await page.waitForSelector('button:text("Pause")');
   await page.waitForFunction(() => {
