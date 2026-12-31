@@ -134,8 +134,7 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number,
   const crossing = Math.round(spring.position);
   if (crossing !== passed) {
     if (audible) sfx.tick(spring.velocity < 0 ? -spring.velocity : spring.velocity);
-    if (!motion.matches)
-      document.getElementById('rail')?.animate([{ opacity: 0.4 }, { opacity: 1 }], 130);
+
     passed = crossing;
   }
   const spin = spring.position * STEP;

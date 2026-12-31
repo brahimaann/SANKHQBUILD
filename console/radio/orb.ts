@@ -87,9 +87,13 @@ function sample(t: number) {
   return state;
 }
 // Draw into a scissor on the existing WebGL surface before the menu clears it.
-export function renderOrb(renderer: WebGLRenderer, now: number) {
+export function renderOrb(
+  renderer: WebGLRenderer,
+  now: number,
+  preview: HTMLCanvasElement | null = null,
+) {
   const full = screen?.isConnected;
-  if (!full && (!playing() || model.state !== 'menu')) return;
+  if (!full && ((!playing() && !preview) || model.state !== 'menu')) return;
   if (now - last < (full ? 14 : 42)) return;
   last = now;
   const cv = full ? screen! : miniOrb;
@@ -124,6 +128,7 @@ export function renderOrb(renderer: WebGLRenderer, now: number) {
   try {
     renderer.render(liquid.scene, liquid.camera);
     ctx.drawImage(gl, 0, gl.height - pixels, pixels, pixels, 0, 0, cv.width, cv.height);
+    if (!full && preview) preview.getContext('2d')!.drawImage(cv, 0, 0);
   } finally {
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, innerWidth, innerHeight);

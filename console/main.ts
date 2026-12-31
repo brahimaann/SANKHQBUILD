@@ -1,3 +1,5 @@
+import { previewOrb } from './ui/preview';
+import { stage, trimEffects } from './scene/stage';
 import { applyDesign } from './design/runtime';
 import { renderOrb } from './radio/orb';
 import { actx } from './audio';
@@ -43,6 +45,10 @@ function quality(ms: number) {
   if (sample < 1000) return;
   const ratio = renderer.getPixelRatio();
   if (sample / frames > 22) {
+    if (trimEffects()) {
+      sample = frames = 0;
+      return;
+    }
     if (ratio > 1.25) {
       renderer.setPixelRatio(ratio > 1.5 ? 1.5 : 1.25);
       layout();
@@ -56,7 +62,7 @@ if (Q.has('skip')) {
   model.state = 'menu';
   ui.classList.add('on');
 }
-const camP = new THREE.Vector3();
+
 let activeUntil = performance.now() + 1800;
 function wake() {
   activeUntil = performance.now() + 1300;
@@ -80,7 +86,7 @@ function frame() {
   pollPad(now);
   const idle =
     now > activeUntil && model.state !== 'boot' && spring.position === model.catGo && !spring.dragging;
-  if (idle && !playing() && ms < 64) return;
+  if (motion.matches && idle && !playing() && ms < 64) return;
   prev = now;
   const t = motion.matches ? 0 : (elapsed += dt);
 
@@ -114,14 +120,11 @@ function frame() {
   spkMat.uniforms.time.value = t;
   spkMat.uniforms.col.value.copy(cur.spark);
   updatePlanets(t);
-  if (!idle) quality(ms);
+  if (!motion.matches) quality(Math.min(ms, 80));
   updateWheel(dt, t, R, iconScale);
   updateBeads(t);
-  if (motion.matches) par.set(0, 0);
-  camP.set(par.x * 0.4, -par.y * 0.4, 10);
-  camera.position.lerp(camP, 0.04);
-  camera.lookAt(par.x * 0.4, -par.y * 0.15, 0);
-  renderOrb(renderer, now);
+  stage(now, t, dt, par, iconScale);
+  renderOrb(renderer, now, previewOrb);
   renderer.render(scene, camera);
   if (debug && ++count && now - since > 1000) {
     const info = renderer.info;

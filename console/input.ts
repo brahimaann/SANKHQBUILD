@@ -198,7 +198,7 @@ addEventListener(
 // pointer parallax
 const par = new THREE.Vector2();
 addEventListener('pointermove', (e) => {
-  par.set(e.clientX / W - 0.5, e.clientY / H - 0.5);
+  if (e.pointerType === 'mouse') par.set(e.clientX / W - 0.5, e.clientY / H - 0.5);
 });
 
 // gamepad

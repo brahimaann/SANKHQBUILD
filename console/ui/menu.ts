@@ -1,3 +1,4 @@
+import { installPreview } from './preview';
 import { directory } from '../feeds';
 import * as THREE from 'three';
 import { sfx } from '../audio';
@@ -32,7 +33,7 @@ const labels = CATS.map((c, i) => {
   catLabel.appendChild(e);
   return e;
 });
-const rail = document.createElement('div');
+export const rail = document.createElement('div');
 rail.id = 'rail';
 rail.innerHTML = '<i></i>';
 ui.insertBefore(rail, ui.firstChild);
@@ -95,7 +96,7 @@ function describe() {
       (model.focus === 'items' ? it.t + ' ' + it.s : c.blurb);
   }, 180);
   descB.textContent = model.focus === 'cats' ? (c.id === 'hq' ? 'HQ · Members' : c.label) : it.t;
-  descS.textContent = model.focus === 'cats' ? c.blurb : (it.body ?? it.s);
+  descS.textContent = model.focus === 'cats' ? c.blurb : W < H ? it.s : (it.body ?? it.s);
 }
 function open() {
   if (CATS[model.cat].items[model.sel[model.cat]].kind === 'shortcut') {
@@ -109,7 +110,7 @@ function open() {
 function renderList() {
   list.scrollTop = 0;
   list.innerHTML = '';
-  if (motion.matches) list.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 180 });
+
   CATS[model.cat].items.forEach((it, i) => {
     const r = document.createElement('button');
     r.className = 'row';
@@ -139,6 +140,7 @@ function placeList() {
   [...list.children].forEach((el, i) => {
     const e = el as HTMLElement,
       d = i - model.sel[model.cat];
+    e.classList.toggle('current', d === 0);
     e.classList.toggle('sel', d === 0 && model.focus === 'items');
 
     e.setAttribute('aria-current', String(d === 0 && model.focus === 'items'));
@@ -280,5 +282,12 @@ function rove() {
 watch('cat', rove);
 rove();
 ui.insertBefore(mirror, list);
+installPreview(bar);
+let previous = model.catGo;
+watch('catGo', () => {
+  const arrow = model.catGo > previous ? chevDn : chevUp;
+  previous = model.catGo;
+  if (!motion.matches) arrow.animate([{ scale: 1 }, { scale: 1.15 }, { scale: 1 }], 120);
+});
 renderList();
 export { goCat, nav, placeDom, setFocus };

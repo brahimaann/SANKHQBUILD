@@ -30,6 +30,7 @@ const shell = [
   ...assets,
   'dist/index.html',
   'dist/content.json',
+  'dist/cities-cover.webp',
   'dist/manifest.webmanifest',
   'dist/favicon.svg',
   'dist/fonts/body.woff2',
