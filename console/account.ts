@@ -33,6 +33,7 @@ let clerk: Clerk | undefined,
   mounted = false,
   leaving = false;
 let failed = false;
+export let member = '';
 let lastId: string | null = null,
   checking = Promise.resolve();
 
@@ -141,6 +142,8 @@ function sync() {
   const user = clerk.user;
   if (lastId === (user?.id ?? '')) return;
   failed = false;
+  member = '';
+  $<HTMLDialogElement>('songs').close();
   lastId = user?.id ?? '';
   button.textContent = 'Sign in';
   if (!user) {
@@ -162,6 +165,7 @@ function sync() {
       img.src = user.imageUrl;
       img.onerror = () => img.remove();
       label.textContent = user.fullName || username;
+      member = username;
       button.replaceChildren(img, label);
       message('Signed in as ' + label.textContent, 'Sign out', signOut);
     } catch {

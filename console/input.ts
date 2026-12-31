@@ -6,7 +6,7 @@ import { camera } from './scene/sky';
 import { icons } from './scene/wheel';
 import { model, motion, moveCat, read, save, spring } from './state';
 import { goCat, nav, setFocus } from './ui/menu';
-const identity = document.querySelector<HTMLDialogElement>('#identity')!;
+const modal = () => !!document.querySelector('dialog[open]');
 function confirm() {
   if (model.state === 'gate') return start();
   if (model.state === 'boot') return skipBoot();
@@ -26,7 +26,7 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', release);
 addEventListener('keydown', (e) => {
-  if (identity.open || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+  if (modal() || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
   if (model.state === 'menu' && /^[1-9]$/.test(e.key) && Number(e.key) <= icons.length) {
     goCat(Number(e.key) - 1);
     return;
@@ -119,7 +119,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
-  if (identity.open || (e.target as Element).closest('#list,.catalogue,#hud')) return;
+  if (modal() || (e.target as Element).closest('#list,.catalogue,#hud')) return;
   unlock();
   blockClick = false;
   // A new gesture starts from the committed detent, even mid-spring.
@@ -180,7 +180,7 @@ addEventListener(
   'wheel',
   (e) => {
     const now = performance.now();
-    if (identity.open || model.state !== 'menu' || now < wheelLock || e.ctrlKey) return;
+    if (modal() || model.state !== 'menu' || now < wheelLock || e.ctrlKey) return;
     const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     const delta =
       (horizontal ? e.deltaX : e.deltaY) *
@@ -205,7 +205,7 @@ addEventListener('pointermove', (e) => {
 let padLock = 0,
   padPrev: boolean[] = [];
 function pollPad(now: number) {
-  if (identity.open) return;
+  if (modal()) return;
   let p;
   try {
     p = navigator.getGamepads?.()[0];

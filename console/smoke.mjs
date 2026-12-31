@@ -161,6 +161,10 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith('/console/'))
       return route.fulfill({ path: 'dist/' + (url.pathname.slice(9) || 'index.html') });
+    if (url.pathname.startsWith('/api/tracks/songs')) {
+      if (route.request().method() === 'GET') return route.fulfill({json:[]});
+      return route.fulfill({json:{...route.request().postDataJSON(),id:'1',editable:true}});
+    }
     if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew' } });
     if (url.pathname === '/api/logout') {
       loggedOut = route.request().method() === 'POST';
@@ -191,7 +195,12 @@ try {
     await account.goto('https://sanktuary.studio/console/?skip&theme=' + theme);
     await account.waitForSelector('#ui.on');
     const hud = account.locator('#account');
-    await hud.click();
+    await account.keyboard.press('2');
+    await account.keyboard.press('ArrowRight');
+    await account.keyboard.press('ArrowDown');
+    await account.keyboard.press('Enter');
+    await account.waitForSelector('#si-name');
+    assert.equal(await account.locator('#songs[open]').count(), 0);
     // Our own form, not Clerk's widget: no Clerk branding anywhere
     assert.equal(await account.locator('#identity').getByText(/clerk/i).count(), 0);
     await account.locator('#si-name').pressSequentially('crew');
@@ -201,6 +210,28 @@ try {
     await account.waitForSelector('#account img');
     assert.equal(await hud.textContent(), 'Test Member');
     await account.keyboard.press('Escape');
+    await account.keyboard.press('1');
+    await account.keyboard.press('2');
+    await account.keyboard.press('ArrowRight');
+    await account.keyboard.press('ArrowDown');
+    await account.keyboard.press('Enter');
+    const songs = account.locator('#songs');
+    await songs.getByText('New song').click();
+    await songs.locator('#song-title').fill('Midnight');
+    await songs.getByLabel('Role').fill('Artist');
+    await songs.locator('#mentions').fill('@carol');
+    await songs.getByText('Create song').click();
+    await songs.getByText('Midnight').click();
+    await songs.locator('#song-status').selectOption('Mixing');
+    await songs.getByText('Save changes').click();
+    await songs.getByLabel('Filter by status').selectOption('Idea');
+    await songs.getByText('No songs match these filters.').waitFor();
+    await songs.getByLabel('Filter by status').selectOption('Mixing');
+    await songs.getByLabel('Filter by artist').selectOption('crew');
+    await songs.getByText('Midnight').waitFor();
+    if (process.argv.includes('--songs')) await account.screenshot({path:'screens/songs-'+theme+'.png'});
+    await account.keyboard.press('Escape');
+    await account.keyboard.press('1');
     await hud.click();
     loggedOut = false;
     await account.getByRole('button', { name: 'Sign out', exact: true }).click();

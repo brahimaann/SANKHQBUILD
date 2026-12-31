@@ -13,4 +13,9 @@ Start with the matching tree at `archive/full-2026-12-31` for a runnable histori
 | Previous runbook and static export | `archive/README.md`, `archive/snapshot.mjs` | The Console will run on the same origin as its API. |
 | Pool, Ledger, Darkroom, video editor, Nodes, Canvas, ops board, People's Story, games and emulator | Existing OS and historical repos, unchanged | No current core job needs these in the Console. |
 
-Next up are song projects and albums, Open Verses, files, and finally Cities and Gallery.
+Song projects currently cover creation, status and artist filters, credits and edit access. Versions, timestamped notes, uploads, covers, albums, playback, chosen takes and public releases follow at separate review checkpoints.
+
+- Songs · Campaigns, shot lists, lyric timing, splits, Ledger, release calendar, Foundry, A/B comparison, loudness, promo cuts, streaming links and private listening links are outside this pass.
+- Open Verses · Due dates, slot claiming, notifications and voting stay parked.
+- Files · Editors, moodboards, notes, share links and RAW pairing stay parked.
+- Gallery and CITIES · Likes, comments, photo albums, newsletter and new magazine issues stay parked.

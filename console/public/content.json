@@ -34,12 +34,17 @@
     {
       "id": "library",
       "label": "LIBRARY",
-      "blurb": "Listen to Renaissance Radio.",
+      "blurb": "Song projects and Renaissance Radio.",
       "items": [
         {
           "t": "Renaissance Radio",
           "s": "Listen while you browse.",
           "kind": "radio"
+        },
+        {
+          "t": "Song Projects",
+          "s": "Browse and credit crew songs.",
+          "kind": "songs"
         }
       ]
     },

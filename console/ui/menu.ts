@@ -1,3 +1,4 @@
+import { openSongs } from './songs';
 import { installPreview } from './preview';
 import { directory } from '../feeds';
 import * as THREE from 'three';
@@ -101,6 +102,7 @@ function describe() {
   descS.textContent = model.focus === 'cats' ? c.blurb : W < H ? it.s : (it.body ?? it.s);
 }
 function open() {
+  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'songs') return void openSongs();
   showPanel();
 }
 function renderList() {

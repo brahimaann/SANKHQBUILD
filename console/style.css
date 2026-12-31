@@ -2297,3 +2297,24 @@ body.mercury { --ink: #e6ecff; }
 #si-go {justify-self:center;min-width:60%}
 #identity-close {margin-left:auto}
 #identity .grip {background:repeating-linear-gradient(90deg,var(--sk-aqua) 0 2px,transparent 2px 5px)}
+
+#songs {width:min(560px,96vw);max-height:90dvh;overflow:auto;touch-action:pan-y;padding:10px;border-radius:28px;border:1px solid #bbcdec;box-shadow:0 12px 48px #00123280;background:linear-gradient(#fff,#cedfff);color:#122d5b;font:500 15px/1.5 Jakarta,sans-serif}
+.mercury #songs {background:linear-gradient(#394675,#101735);color:white;color-scheme:dark}
+#songs::backdrop {background:#03103790}
+#songs .shell-top {background:linear-gradient(#244378,#04102e);color:white;padding:3px 6px 3px 18px;border-radius:20px 20px 7px 7px;font:10px var(--disp);border-bottom:2px solid var(--sk-aqua)}
+#songs-close {margin-left:auto}
+#songs-body {padding:14px 9px}
+#songs h2 {font:700 21px var(--wide);margin:0}
+#songs fieldset {padding:0;margin:0;border:none;min-width:0}
+#songs input,#songs select,#songs-body button:not(.pill) {font:inherit;font-size:16px;color:inherit;background:#839bd02a;border:1px solid #7890bc;border-radius:14px;min-width:0;min-height:44px;padding:8px 10px}
+#songs input,#songs select {display:block;width:100%;user-select:text;-webkit-user-select:text}
+#songs :disabled {opacity:1;-webkit-text-fill-color:currentColor}
+#songs label,#songs small {display:block;margin:12px 0}
+#songs .pill {min-height:44px;letter-spacing:.06em}
+.song-heading,.song-line {display:flex;align-items:center;gap:6px;justify-content:space-between;margin:10px 0}
+#songs #credits button {min-width:44px}
+#songs #song-list button {width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;margin-top:8px;background:linear-gradient(120deg,#14316a,#061230);color:white;overflow-wrap:anywhere}
+#song-list span {color:#83e9ff;font-size:12px}
+#songs #song-list small {grid-column:1/-1;margin:2px 0;color:#c8dcff}
+#songs-body button:focus-visible {outline:3px solid #4a9fff}
+#songs fieldset:disabled button, #songs fieldset:disabled small {display:none}
