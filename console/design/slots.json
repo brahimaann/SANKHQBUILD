@@ -77,7 +77,7 @@
   },
   {
     "id": "copy-cities-2",
-    "title": "Field Notes & Grants copy",
+    "title": "Field Notes copy",
     "kind": "copy",
     "files": [
       "content.ts",
@@ -85,7 +85,7 @@
     ],
     "area": "CITIES",
     "default": {
-      "t": "Field Notes & Grants",
+      "t": "Field Notes",
       "s": "Reports from sessions, shoots and shows."
     },
     "format": "json · t, s, body",
@@ -97,7 +97,7 @@
   },
   {
     "id": "copy-cities-3",
-    "title": "35mm Lookbook copy",
+    "title": "Moodboard copy",
     "kind": "copy",
     "files": [
       "content.ts",
@@ -105,8 +105,8 @@
     ],
     "area": "CITIES",
     "default": {
-      "t": "35mm Lookbook",
-      "s": "Browse the photo archive."
+      "t": "Moodboard",
+      "s": "Browse the photo moodboard."
     },
     "format": "json · t, s, body",
     "description": "Item name, summary and panel text in CITIES. Keep titles short.",
@@ -194,69 +194,6 @@
   },
   {
     "id": "copy-mrnd-1",
-    "title": "stsu copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "MRND",
-    "default": {
-      "t": "stsu",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-1",
-    "path": "design/drop/copy-mrnd-1.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-mrnd-2",
-    "title": "fawty flo copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "MRND",
-    "default": {
-      "t": "fawty flo",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-2",
-    "path": "design/drop/copy-mrnd-2.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-mrnd-3",
-    "title": "prettiest still copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "MRND",
-    "default": {
-      "t": "prettiest still",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-3",
-    "path": "design/drop/copy-mrnd-3.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-mrnd-4",
     "title": "Talent directory copy",
     "kind": "copy",
     "files": [
@@ -271,28 +208,8 @@
     "format": "json · t, s, body",
     "description": "Item name, summary and panel text in MRND. Keep titles short.",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-4",
-    "path": "design/drop/copy-mrnd-4.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-mrnd-5",
-    "title": "Streaming links copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "MRND",
-    "default": {
-      "t": "Streaming links",
-      "s": "Open albums and tracks in Library."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-5",
-    "path": "design/drop/copy-mrnd-5.json",
+    "shot": "mrnd-1",
+    "path": "design/drop/copy-mrnd-1.json",
     "status": "built"
   },
   {
@@ -353,26 +270,6 @@
   },
   {
     "id": "copy-library-1",
-    "title": "Streaming links copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "LIBRARY",
-    "default": {
-      "t": "Streaming links",
-      "s": "Albums and tracks by platform."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "library-1",
-    "path": "design/drop/copy-library-1.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-library-2",
     "title": "Shelves copy",
     "kind": "copy",
     "files": [
@@ -387,8 +284,8 @@
     "format": "json · t, s, body",
     "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "library-2",
-    "path": "design/drop/copy-library-2.json",
+    "shot": "library-1",
+    "path": "design/drop/copy-library-1.json",
     "status": "built"
   },
   {
@@ -469,7 +366,7 @@
   },
   {
     "id": "copy-shop-2",
-    "title": "Drop alerts copy",
+    "title": "Get updates copy",
     "kind": "copy",
     "files": [
       "content.ts",
@@ -477,8 +374,8 @@
     ],
     "area": "SHOP",
     "default": {
-      "t": "Drop alerts",
-      "s": "Join the list on Sanktuary’s site."
+      "t": "Get updates",
+      "s": "Join the Sanktuary list."
     },
     "format": "json · t, s, body",
     "description": "Item name, summary and panel text in SHOP. Keep titles short.",
@@ -525,7 +422,7 @@
   },
   {
     "id": "copy-hq-0",
-    "title": "Files copy",
+    "title": "Open the desktop copy",
     "kind": "copy",
     "files": [
       "content.ts",
@@ -533,134 +430,14 @@
     ],
     "area": "HQ",
     "default": {
-      "t": "Files",
-      "s": "Shared files and storage."
+      "t": "Open the desktop",
+      "s": "Sign in to the Studio OS."
     },
     "format": "json · t, s, body",
     "description": "Item name, summary and panel text in HQ. Keep titles short.",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
     "shot": "hq-0",
     "path": "design/drop/copy-hq-0.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-1",
-    "title": "Studio copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Studio",
-      "s": "Tracks and releases."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-1",
-    "path": "design/drop/copy-hq-1.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-2",
-    "title": "Producer copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Producer",
-      "s": "Audio tools and reference mixes."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-2",
-    "path": "design/drop/copy-hq-2.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-3",
-    "title": "Darkroom copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Darkroom",
-      "s": "Edit photos and film scans."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-3",
-    "path": "design/drop/copy-hq-3.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-4",
-    "title": "Video copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Video",
-      "s": "Cut and edit footage."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-4",
-    "path": "design/drop/copy-hq-4.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-5",
-    "title": "Comms copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Comms",
-      "s": "Messages and outreach."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-5",
-    "path": "design/drop/copy-hq-5.json",
-    "status": "built"
-  },
-  {
-    "id": "copy-hq-6",
-    "title": "Label office copy",
-    "kind": "copy",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "area": "HQ",
-    "default": {
-      "t": "Label office",
-      "s": "Plan releases and campaigns."
-    },
-    "format": "json · t, s, body",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-6",
-    "path": "design/drop/copy-hq-6.json",
     "status": "built"
   },
   {
