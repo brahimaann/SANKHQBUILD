@@ -7,7 +7,14 @@ const { sections } = JSON.parse(read('public/content.json'));
 const tokens = JSON.parse(read('design/tokens.json'));
 const slots = [],
   cards = [];
-const menu = ['scene/wheel.ts', 'scene/layout.ts', 'ui/menu.ts', 'style.css'];
+const menu = [
+  'scene/wheel.ts',
+  'scene/layout.ts',
+  'ui/menu.ts',
+  'ui/preview.ts',
+  'style.css',
+  'energy.css',
+];
 const player = ['player.ts', 'audio.ts', 'radio/orb.ts', 'radio/listen.ts'];
 function card(tab, id, title, description, files, meta = {}) {
   cards.push({
@@ -60,17 +67,17 @@ for (const [id, title, desc] of [
   ['wordmark', 'Wordmark', 'The chrome title resolves over the menu.'],
   ['repeat', 'Return visit', 'Short intro after the first session.'],
 ])
-  screen(id, title, desc, ['index.html', 'input.ts', 'scene/boot.ts', 'style.css'], {
+  screen(id, title, desc, ['index.html', 'input.ts', 'scene/boot.ts', 'style.css', 'energy.css'], {
     key: 'skc-seen · ?boot / ?skip',
     kind: 'Boot',
   });
 const shapes = {
-  cities: 'Ringed planet',
-  mrnd: 'Disc',
-  library: 'Pocket player',
-  shop: 'Heart',
-  hq: 'Rounded cube',
-  system: 'Gear',
+  cities: 'Ringed skyline planet',
+  mrnd: 'Equalizer disc',
+  library: 'Pocket spectrum player',
+  shop: 'Inset heart',
+  hq: 'Portal cube',
+  system: 'Lens gear',
 };
 for (const [index, c] of sections.entries()) {
   const area = c.label,
@@ -135,6 +142,7 @@ for (const [index, c] of sections.entries()) {
       'ui/panel.ts',
       'public/content.json',
       'style.css',
+      'energy.css',
       ...(it.kind === 'radio' ? player : []),
     ];
     const desc = [
@@ -187,7 +195,7 @@ for (const [id, title, shot, description] of [
     id,
     title,
     glyph ? 'icon-2d' : 'texture',
-    ['style.css', 'design/runtime.ts', ...(id === 'boot' ? ['scene/boot.ts'] : [])],
+    ['style.css', 'energy.css', 'design/runtime.ts', ...(id === 'boot' ? ['scene/boot.ts'] : [])],
     title,
     glyph
       ? 'svg/png · transparent ' + (id === 'orb' ? '128 × 128' : '1024 × 256')
@@ -214,7 +222,7 @@ for (const key of ['colors', 'ice', 'mercury', 'layout', 'motion']) {
       ...({
         layout: ['scene/layout.ts', 'scene/beads.ts'],
         motion: ['scene/wheel.ts', 'input.ts'],
-        colors: ['scene/beads.ts', 'style.css'],
+        colors: ['scene/beads.ts', 'style.css', 'energy.css'],
       }[key] || ['scene/sky.ts']),
     ],
     value,
@@ -231,7 +239,7 @@ for (const [key, family] of Object.entries(tokens.fonts)) {
     'font-' + key,
     family === 'Jakarta' ? 'Plus Jakarta Sans' : family,
     'font',
-    ['style.css', 'design/tokens.json'],
+    ['style.css', 'energy.css', 'design/tokens.json'],
     family,
     'woff2 · Latin subset under 60 KB',
     key + ' typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.',
@@ -456,7 +464,7 @@ card(
   'Dimensions and effects',
   'Wheel pitch 360° / ' +
     sections.length +
-    ' sections. Portrait uses a 2.3 unit radius cap and a 14% vertical shift. Landscape caps at 3.2 units. Bead loop radius is 60% with offsets of 55% and 80% of the wheel radius respectively. Flash starts at 2.7 s. First intro ends at 5.2 s. Return intro lasts 1 s.',
+    ' sections. Portrait uses a 2.3 unit radius cap and a 14% vertical shift. Landscape caps at 3.2 units. Bead radius and offset are 49% and 35% of the wheel radius in portrait, 60% and 80% in landscape. Flash starts at 2.7 s. First intro ends at 5.2 s. Return intro lasts 1 s.',
   ['scene/layout.ts', 'input.ts', 'design/tokens.json'],
   { kind: 'Layout', default: { radii: tokens.radii, glow: tokens.glow, blur: tokens.blur } },
 );

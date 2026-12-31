@@ -162,7 +162,7 @@ export function updateWheel(dt: number, t: number, R: number, iconScale: number,
       -side * R * 1.08 + prominence * 0.035 * Math.sin(t * 1.7),
       R * (1 - depth * (1 - front)),
     );
-    ic.scale.setScalar((0.25 + 0.95 * prominence) * iconScale);
+    ic.scale.setScalar((0.25 + 1.05 * prominence) * iconScale);
     const on = front > 0.86;
     const u = ic.userData as { ry?: number };
     u.ry = u.ry ?? 0;

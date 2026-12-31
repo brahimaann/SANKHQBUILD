@@ -32,7 +32,13 @@ function layout() {
   wheel.position.set(rowX, wheelY, -R);
   wheel.rotation.y = portrait ? 0.22 : 0.5;
   // beaded loop: smaller, just left of the menu loop and a little behind it
-  layoutBeads(rowX - R * (portrait ? 0.55 : 0.8), wheelY, -R * 1.5, R * 0.6, wheel.rotation.y + 0.75);
+  layoutBeads(
+    rowX - R * (portrait ? 0.35 : 0.8),
+    wheelY,
+    -R * 1.5,
+    R * (portrait ? 0.49 : 0.6),
+    wheel.rotation.y + 0.75,
+  );
   spkMat.uniforms.px.value = renderer.getPixelRatio() * Math.min(1, H / 800) * 1.2;
 }
 let timer = 0;

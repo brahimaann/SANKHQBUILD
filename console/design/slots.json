@@ -8,7 +8,7 @@
       "scene/wheel.ts"
     ],
     "area": "CITIES",
-    "default": "Ringed planet",
+    "default": "Ringed skyline planet",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -144,7 +144,7 @@
       "scene/wheel.ts"
     ],
     "area": "MRND",
-    "default": "Disc",
+    "default": "Equalizer disc",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -221,7 +221,7 @@
       "scene/wheel.ts"
     ],
     "area": "LIBRARY",
-    "default": "Pocket player",
+    "default": "Pocket spectrum player",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -297,7 +297,7 @@
       "scene/wheel.ts"
     ],
     "area": "SHOP",
-    "default": "Heart",
+    "default": "Inset heart",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -393,7 +393,7 @@
       "scene/wheel.ts"
     ],
     "area": "HQ",
-    "default": "Rounded cube",
+    "default": "Portal cube",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -449,7 +449,7 @@
       "scene/wheel.ts"
     ],
     "area": "SYSTEM",
-    "default": "Gear",
+    "default": "Lens gear",
     "format": "svg/png · transparent 512 × 512",
     "description": "Front of the chrome wheel, beside the section name.",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
@@ -584,6 +584,7 @@
     "kind": "texture",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -601,6 +602,7 @@
     "kind": "icon-2d",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -618,6 +620,7 @@
     "kind": "texture",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -635,6 +638,7 @@
     "kind": "texture",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -652,6 +656,7 @@
     "kind": "texture",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -669,6 +674,7 @@
     "kind": "icon-2d",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -686,6 +692,7 @@
     "kind": "texture",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "area": "Global",
@@ -703,6 +710,7 @@
     "kind": "icon-2d",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts",
       "scene/boot.ts"
     ],
@@ -722,15 +730,23 @@
     "files": [
       "design/tokens.json",
       "scene/beads.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "area": "Global",
     "default": {
       "ink": "#0b1f66",
       "nightInk": "#e6ecff",
       "glow": "#9fd4ff",
-      "chrome": "#e8f0ff",
-      "glass": "#7fb4ff"
+      "chrome": "#eff5ff",
+      "glass": "#4cbaff",
+      "pearl": "#cfd8e6",
+      "gunmetal": "#232942",
+      "indigo": "#081b4b",
+      "lcd": "#04133d",
+      "nightLcd": "#06081a",
+      "aqua": "#4ce6ff",
+      "mint": "#3bffb8"
     },
     "format": "json · matching keys only",
     "description": "Use six-digit hex. Preserve contrast against the chrome.",
@@ -749,11 +765,11 @@
     ],
     "area": "Global",
     "default": {
-      "top": "#f2f7ff",
-      "mid": "#9ebcff",
-      "bot": "#1c3cc2",
-      "ribbon": "#ffffff",
-      "arc": "#cfe4ff",
+      "top": "#d8eeff",
+      "mid": "#89b4ff",
+      "bot": "#163f9e",
+      "ribbon": "#cafaff",
+      "arc": "#a8f5ff",
       "spark": "#ffffff",
       "envHi": "#ffffff",
       "envLo": "#2a4fd6",
@@ -776,11 +792,11 @@
     ],
     "area": "Global",
     "default": {
-      "top": "#05061a",
-      "mid": "#141a63",
-      "bot": "#000006",
-      "ribbon": "#7f8cff",
-      "arc": "#9aa8ff",
+      "top": "#120e29",
+      "mid": "#231965",
+      "bot": "#050712",
+      "ribbon": "#9582ff",
+      "arc": "#c4a6ff",
       "spark": "#d6dcff",
       "envHi": "#c9d2ff",
       "envLo": "#0a0f3a",
@@ -806,7 +822,7 @@
     "default": {
       "phoneRadius": 0.28,
       "laptopRadius": 0.36,
-      "beads": 30
+      "beads": 18
     },
     "format": "json · matching keys only",
     "description": "Radius as a fraction of viewport height and bead count.",
@@ -844,6 +860,7 @@
     "kind": "font",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "area": "Global",
@@ -861,6 +878,7 @@
     "kind": "font",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "area": "Global",
@@ -878,6 +896,7 @@
     "kind": "font",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "area": "Global",

@@ -14,6 +14,7 @@ function open(fromMini = false) {
     ? CATS.find((c) => c.id === 'library')!.items.find((i) => i.kind === 'radio')!
     : CATS[model.cat].items[model.sel[model.cat]];
   sfx.ok();
+  panel.classList.toggle('reader', it.kind !== 'radio');
   model.state = 'panel';
   pKicker.textContent = fromMini ? 'LIBRARY' : CATS[model.cat].label;
   pBody.innerHTML = '';
@@ -49,6 +50,15 @@ function open(fromMini = false) {
     a.href = it.url!;
     a.target = '_blank';
     a.rel = 'noopener';
+    const art = document
+      .querySelector<HTMLElement>('#scope .scope-frame:last-child .art')
+      ?.cloneNode(true) as HTMLElement | undefined;
+    if (art) {
+      art.classList.add('reader-art');
+      art.setAttribute('aria-hidden', 'true');
+      pLcd.prepend(art);
+    }
+    pLcd.append(h('div', 'reader-route', a.hostname + a.pathname));
     a.addEventListener('click', () => sfx.ok());
     pBody.appendChild(a);
     btn('Back', close, true);
@@ -171,8 +181,8 @@ function close() {
   model.state = 'menu';
   panel.inert = true;
   ui.inert = false;
-  previous?.focus();
   panel.classList.remove('on');
+  previous?.focus();
   panel.setAttribute('aria-hidden', 'true');
 }
 $('p-close').addEventListener('click', (e) => {

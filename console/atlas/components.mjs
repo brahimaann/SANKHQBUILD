@@ -20,13 +20,13 @@ const controls = {
 const recipes = {
   rail: 'A thin horizontal light strip. Keep the moving highlight separate from the track.',
   orb: 'A raised section marker with distinct selected and resting states.',
-  menu: 'Preserve the rounded translucent list and highlight contrast.',
+  menu: 'Use translucent capsule keys and a recessed indigo selection with woven light accents.',
   panel: 'Recessed blue display inside the chrome shell. Keep text on a separate layer.',
-  bar: 'Build the rounded base behind the progress markers, title and description.',
+  bar: 'Wrap the progress lights and telemetry in brushed metal with a dark inset display.',
   boot: 'Center the stamp over the transition flash. Keep surrounding pixels transparent.',
   wordmark: 'Rebuild the tracked chrome letters with a narrow reflected highlight.',
   'live-beads':
-    'Alternate the two bead finishes around a foreshortened vertical loop. Enlarge the nearest bead.',
+    'Shape elongated shells with raised lips and a recessed groove. Mix pearl, chrome and blue along the visible arc.',
   'live-ribbons': 'Layer three translucent waves with independent phase offsets.',
   'live-arcs': 'Use fine moving curved highlights and preserve the open sky.',
   'live-stars': 'Use sparse points with staggered brightness and size.',

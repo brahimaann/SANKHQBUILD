@@ -95,6 +95,7 @@ function describe() {
       '. ' +
       (model.focus === 'items' ? it.t + ' ' + it.s : c.blurb);
   }, 180);
+  descB.dataset.index = String(model.cat + 1).padStart(2, '0') + '/06';
   descB.textContent = model.focus === 'cats' ? (c.id === 'hq' ? 'HQ · Members' : c.label) : it.t;
   descS.textContent = model.focus === 'cats' ? c.blurb : W < H ? it.s : (it.body ?? it.s);
 }

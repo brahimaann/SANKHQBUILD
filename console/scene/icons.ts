@@ -22,6 +22,32 @@ function heartGeo() {
   g.center();
   return g;
 }
+// Small raised features share a draw call on each icon.
+const pearl = new THREE.MeshStandardMaterial({ color: 0xe2edff, metalness: 0.78, roughness: 0.27 });
+const enamel = new THREE.MeshStandardMaterial({
+  color: 0x6bffff,
+  metalness: 0.44,
+  roughness: 0.2,
+  emissive: 0x1377af,
+});
+function bars(
+  heights: number[],
+  width: number,
+  step: number,
+  z: number,
+  material: THREE.Material = enamel,
+  skyline = false,
+) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(width, 1, 0.019), material, heights.length);
+  const bar = new THREE.Object3D();
+  heights.forEach((h, i) => {
+    bar.position.set((i - (heights.length - 1) / 2) * step, skyline ? h / 2 : 0, z);
+    bar.scale.y = h;
+    bar.updateMatrix();
+    mesh.setMatrixAt(i, bar.matrix);
+  });
+  return mesh;
+}
 const MAKE: Record<string, () => THREE.Object3D> = {
   mrnd() {
     // a disc
@@ -39,6 +65,9 @@ const MAKE: Record<string, () => THREE.Object3D> = {
     }
     const lens = new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 12), glass);
     g.add(lens);
+    const equalizer = bars([0.04, 0.09, 0.16, 0.09, 0.13, 0.065, 0.03], 0.018, 0.034, 0.055);
+    equalizer.position.y = -0.29;
+    g.add(equalizer);
     return g;
   },
   hq() {
@@ -48,6 +77,12 @@ const MAKE: Record<string, () => THREE.Object3D> = {
       inset.position.z = side * 0.31;
       core.add(inset);
     }
+    const arch = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.34, 0.035, 3, 0.015), pearl);
+    arch.position.set(0, -0.065, 0.348);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.285, 0.015), chromeBlue);
+    door.position.set(0, -0.09, 0.37);
+    core.add(arch, door);
+    core.rotation.z = 0.06;
     return core;
   },
   cities() {
@@ -59,6 +94,9 @@ const MAKE: Record<string, () => THREE.Object3D> = {
     ring.rotation.x = 1.2;
     ring.rotation.y = 0.3;
     g.add(ring);
+    const skyline = bars([0.08, 0.16, 0.1, 0.26, 0.14, 0.22, 0.08], 0.035, 0.054, 0.352, pearl, true);
+    skyline.position.y = -0.07;
+    g.add(skyline);
     return g;
   },
   library() {
@@ -68,13 +106,22 @@ const MAKE: Record<string, () => THREE.Object3D> = {
     const scr = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.26, 0.04, 3, 0.02), glass);
     scr.position.set(0, 0.14, 0.07);
     g.add(scr);
+    const spectrum = bars([0.05, 0.12, 0.09, 0.17, 0.08, 0.1, 0.05], 0.019, 0.037, 0.099);
+    spectrum.position.y = 0.14;
+    g.add(spectrum);
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 12, 40), chromeBlue);
     wheel.position.set(0, -0.17, 0.08);
     g.add(wheel);
     return g;
   },
   shop() {
-    return new THREE.Mesh(heartGeo(), chromeBlue);
+    const shape = heartGeo();
+    const frame = new THREE.Mesh(shape, chrome);
+    const inset = new THREE.Mesh(shape, glass);
+    inset.scale.set(0.82, 0.82, 0.8);
+    inset.position.z = 0.079;
+    frame.add(inset);
+    return frame;
   },
   system() {
     // a gear
@@ -83,6 +130,9 @@ const MAKE: Record<string, () => THREE.Object3D> = {
     g.add(new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.028, 10, 48), glass));
     const teeth = new THREE.InstancedMesh(new RoundedBoxGeometry(0.14, 0.16, 0.16, 2, 0.03), chrome, 8);
     g.add(teeth);
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.117, 24, 16), enamel);
+    lens.scale.z = 0.6;
+    g.add(lens);
     for (let i = 0; i < 8; i++) {
       const t = new THREE.Object3D();
       const a = (i / 8) * Math.PI * 2;

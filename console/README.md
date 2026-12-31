@@ -2,6 +2,12 @@
 
 A static front door for Sanktuary. First visits start in CITIES. Returning visitors pick up at their last section. Sign-in stays on the Studio OS.
 
+## Menu materials and artwork
+
+Ice uses brushed silver, Mercury uses gunmetal. Both share recessed indigo displays, woven light accents and a shell bead arc. Tune the palette in design/tokens.json, the hardware surfaces in energy.css and the procedural silhouettes in scene/icons.ts and scene/beads.ts. Link panels reuse the selected artwork and show the destination before navigation.
+
+Run `node energy.mjs` after building to check phone row fit and capture both themes, including the link reader. Run `node energy-motion.mjs` separately for animation and draw calls.
+
 ## Run
 
 From the repo root with Node 24, run `npm ci`, then `cd console` and `npx vite`. For a production preview, run the checks below from console and then `npx vite preview`.

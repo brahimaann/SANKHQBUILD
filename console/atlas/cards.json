@@ -8,7 +8,8 @@
       "index.html",
       "input.ts",
       "scene/boot.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Boot",
     "area": "Global",
@@ -28,7 +29,8 @@
       "index.html",
       "input.ts",
       "scene/boot.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Boot",
     "area": "Global",
@@ -48,7 +50,8 @@
       "index.html",
       "input.ts",
       "scene/boot.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Boot",
     "area": "Global",
@@ -68,7 +71,8 @@
       "index.html",
       "input.ts",
       "scene/boot.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Boot",
     "area": "Global",
@@ -88,7 +92,8 @@
       "index.html",
       "input.ts",
       "scene/boot.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Boot",
     "area": "Global",
@@ -108,7 +113,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "CITIES",
@@ -149,7 +156,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "CITIES",
@@ -224,7 +233,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "CITIES",
@@ -262,7 +272,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "CITIES",
@@ -301,7 +312,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "CITIES",
@@ -339,7 +351,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "CITIES",
@@ -378,7 +391,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "CITIES",
@@ -416,7 +430,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "CITIES",
@@ -455,7 +470,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "CITIES",
@@ -493,7 +509,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "CITIES",
@@ -532,7 +549,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "CITIES",
@@ -570,7 +588,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "CITIES",
@@ -609,7 +628,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "MRND",
@@ -650,7 +671,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "MRND",
@@ -725,7 +748,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "MRND",
@@ -763,7 +787,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "about",
     "area": "MRND",
@@ -803,7 +828,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "MRND",
@@ -841,7 +867,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "artists",
     "area": "MRND",
@@ -880,7 +907,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "LIBRARY",
@@ -921,7 +950,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "LIBRARY",
@@ -997,6 +1028,7 @@
       "ui/panel.ts",
       "public/content.json",
       "style.css",
+      "energy.css",
       "player.ts",
       "audio.ts",
       "radio/orb.ts",
@@ -1040,6 +1072,7 @@
       "ui/panel.ts",
       "public/content.json",
       "style.css",
+      "energy.css",
       "player.ts",
       "audio.ts",
       "radio/orb.ts",
@@ -1082,7 +1115,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "LIBRARY",
@@ -1120,7 +1154,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "LIBRARY",
@@ -1159,7 +1194,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "SHOP",
@@ -1200,7 +1237,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "SHOP",
@@ -1275,7 +1314,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SHOP",
@@ -1313,7 +1353,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "SHOP",
@@ -1352,7 +1393,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SHOP",
@@ -1390,7 +1432,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "SHOP",
@@ -1429,7 +1472,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SHOP",
@@ -1467,7 +1511,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "SHOP",
@@ -1506,7 +1551,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "HQ",
@@ -1547,7 +1594,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "HQ",
@@ -1622,7 +1671,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "HQ",
@@ -1660,7 +1710,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "link",
     "area": "HQ",
@@ -1699,7 +1750,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Menu",
     "area": "SYSTEM",
@@ -1740,7 +1793,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "List",
     "area": "SYSTEM",
@@ -1815,7 +1870,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SYSTEM",
@@ -1854,7 +1910,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "theme",
     "area": "SYSTEM",
@@ -1893,7 +1950,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SYSTEM",
@@ -1932,7 +1990,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "sound",
     "area": "SYSTEM",
@@ -1971,7 +2030,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SYSTEM",
@@ -2010,7 +2070,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "motion",
     "area": "SYSTEM",
@@ -2049,7 +2110,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SYSTEM",
@@ -2087,7 +2149,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "about",
     "area": "SYSTEM",
@@ -2127,7 +2190,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Panel",
     "area": "SYSTEM",
@@ -2165,7 +2229,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "about",
     "area": "SYSTEM",
@@ -2285,7 +2350,8 @@
     "files": [
       "design/tokens.json",
       "scene/beads.ts",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "color",
     "area": "Global",
@@ -2294,8 +2360,15 @@
       "ink": "#0b1f66",
       "nightInk": "#e6ecff",
       "glow": "#9fd4ff",
-      "chrome": "#e8f0ff",
-      "glass": "#7fb4ff"
+      "chrome": "#eff5ff",
+      "glass": "#4cbaff",
+      "pearl": "#cfd8e6",
+      "gunmetal": "#232942",
+      "indigo": "#081b4b",
+      "lcd": "#04133d",
+      "nightLcd": "#06081a",
+      "aqua": "#4ce6ff",
+      "mint": "#3bffb8"
     },
     "format": "json · matching keys only",
     "rule": "Keep text legible in both themes. Use hex for colors and a positive number for exposure.",
@@ -2316,11 +2389,11 @@
     "area": "Global",
     "status": "built",
     "default": {
-      "top": "#f2f7ff",
-      "mid": "#9ebcff",
-      "bot": "#1c3cc2",
-      "ribbon": "#ffffff",
-      "arc": "#cfe4ff",
+      "top": "#d8eeff",
+      "mid": "#89b4ff",
+      "bot": "#163f9e",
+      "ribbon": "#cafaff",
+      "arc": "#a8f5ff",
       "spark": "#ffffff",
       "envHi": "#ffffff",
       "envLo": "#2a4fd6",
@@ -2345,11 +2418,11 @@
     "area": "Global",
     "status": "built",
     "default": {
-      "top": "#05061a",
-      "mid": "#141a63",
-      "bot": "#000006",
-      "ribbon": "#7f8cff",
-      "arc": "#9aa8ff",
+      "top": "#120e29",
+      "mid": "#231965",
+      "bot": "#050712",
+      "ribbon": "#9582ff",
+      "arc": "#c4a6ff",
       "spark": "#d6dcff",
       "envHi": "#c9d2ff",
       "envLo": "#0a0f3a",
@@ -2377,7 +2450,7 @@
     "default": {
       "phoneRadius": 0.28,
       "laptopRadius": 0.36,
-      "beads": 30
+      "beads": 18
     },
     "format": "json · matching keys only",
     "rule": "Keep controls reachable on small screens. Test short landscape and portrait views.",
@@ -2417,6 +2490,7 @@
     "description": "display typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "kind": "font",
@@ -2436,6 +2510,7 @@
     "description": "wide typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "kind": "font",
@@ -2455,6 +2530,7 @@
     "description": "body typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
     "files": [
       "style.css",
+      "energy.css",
       "design/tokens.json"
     ],
     "kind": "font",
@@ -2764,7 +2840,7 @@
     "kind": "Scene",
     "area": "Global",
     "status": "built",
-    "fn": "heartGeo · mrnd · hq · cities · library · shop · system"
+    "fn": "heartGeo · bars · mrnd · hq · cities · library · shop · system"
   },
   {
     "tab": "Functions",
@@ -3130,7 +3206,7 @@
     "tab": "Design",
     "id": "values",
     "title": "Dimensions and effects",
-    "description": "Wheel pitch 360° / 6 sections. Portrait uses a 2.3 unit radius cap and a 14% vertical shift. Landscape caps at 3.2 units. Bead loop radius is 60% with offsets of 55% and 80% of the wheel radius respectively. Flash starts at 2.7 s. First intro ends at 5.2 s. Return intro lasts 1 s.",
+    "description": "Wheel pitch 360° / 6 sections. Portrait uses a 2.3 unit radius cap and a 14% vertical shift. Landscape caps at 3.2 units. Bead radius and offset are 49% and 35% of the wheel radius in portrait, 60% and 80% in landscape. Flash starts at 2.7 s. First intro ends at 5.2 s. Return intro lasts 1 s.",
     "files": [
       "scene/layout.ts",
       "input.ts",
@@ -3156,6 +3232,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "Gap",
@@ -3209,7 +3286,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Gap",
     "area": "HQ",
@@ -3246,7 +3325,9 @@
       "scene/wheel.ts",
       "scene/layout.ts",
       "ui/menu.ts",
-      "style.css"
+      "ui/preview.ts",
+      "style.css",
+      "energy.css"
     ],
     "kind": "Gap",
     "area": "Global",
@@ -3301,7 +3382,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Gap",
     "area": "MRND",
@@ -3320,7 +3402,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Gap",
     "area": "CITIES",
@@ -3339,7 +3422,8 @@
       "DEEP-LINKS.md",
       "ui/panel.ts",
       "public/content.json",
-      "style.css"
+      "style.css",
+      "energy.css"
     ],
     "kind": "Gap",
     "area": "SHOP",
@@ -3371,6 +3455,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "Concept",
@@ -3386,6 +3471,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "Concept",
@@ -3401,6 +3487,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "Concept",
@@ -3431,6 +3518,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "Concept",
@@ -3446,6 +3534,7 @@
     "files": [
       "handoff/CODEX-ATLAS.md",
       "style.css",
+      "energy.css",
       "design/runtime.ts",
       "scene/boot.ts"
     ],
@@ -3516,7 +3605,7 @@
       "playing",
       "mini"
     ],
-    "recipe": "Alternate the two bead finishes around a foreshortened vertical loop. Enlarge the nearest bead.",
+    "recipe": "Shape elongated shells with raised lips and a recessed groove. Mix pearl, chrome and blue along the visible arc.",
     "shot": "cities",
     "format": "Procedural 3D · Three.js"
   },
@@ -3608,7 +3697,7 @@
     "kind": "icon-2d",
     "area": "CITIES",
     "status": "built",
-    "default": "Ringed planet",
+    "default": "Ringed skyline planet",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "cities",
@@ -3625,7 +3714,7 @@
       "cities-3",
       "cities-4"
     ],
-    "recipe": "Rebuild the ringed planet silhouette from MAKE.cities(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the ringed skyline planet silhouette from MAKE.cities(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3639,7 +3728,7 @@
     "kind": "icon-2d",
     "area": "MRND",
     "status": "built",
-    "default": "Disc",
+    "default": "Equalizer disc",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "mrnd",
@@ -3653,7 +3742,7 @@
       "mrnd-0",
       "mrnd-1"
     ],
-    "recipe": "Rebuild the disc silhouette from MAKE.mrnd(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the equalizer disc silhouette from MAKE.mrnd(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3667,7 +3756,7 @@
     "kind": "icon-2d",
     "area": "LIBRARY",
     "status": "built",
-    "default": "Pocket player",
+    "default": "Pocket spectrum player",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "library",
@@ -3683,7 +3772,7 @@
       "playing",
       "mini"
     ],
-    "recipe": "Rebuild the pocket player silhouette from MAKE.library(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the pocket spectrum player silhouette from MAKE.library(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3697,7 +3786,7 @@
     "kind": "icon-2d",
     "area": "SHOP",
     "status": "built",
-    "default": "Heart",
+    "default": "Inset heart",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "shop",
@@ -3712,7 +3801,7 @@
       "shop-1",
       "shop-2"
     ],
-    "recipe": "Rebuild the heart silhouette from MAKE.shop(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the inset heart silhouette from MAKE.shop(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3726,7 +3815,7 @@
     "kind": "icon-2d",
     "area": "HQ",
     "status": "built",
-    "default": "Rounded cube",
+    "default": "Portal cube",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "hq",
@@ -3739,7 +3828,7 @@
       "hq-list",
       "hq-0"
     ],
-    "recipe": "Rebuild the rounded cube silhouette from MAKE.hq(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the portal cube silhouette from MAKE.hq(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3753,7 +3842,7 @@
     "kind": "icon-2d",
     "area": "SYSTEM",
     "status": "built",
-    "default": "Gear",
+    "default": "Lens gear",
     "format": "svg/png · transparent 512 × 512",
     "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
     "shot": "system",
@@ -3770,7 +3859,7 @@
       "system-3",
       "system-4"
     ],
-    "recipe": "Rebuild the gear silhouette from MAKE.system(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
+    "recipe": "Rebuild the lens gear silhouette from MAKE.system(). Keep the original pivot, reflections and front-facing proportions. The drop slot accepts a flat glyph on a chrome disc."
   },
   {
     "tab": "Components",
@@ -3779,6 +3868,7 @@
     "description": "Horizontal light strip behind the active icon.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "texture",
@@ -3816,6 +3906,7 @@
     "description": "Six progress buttons along the lower bar.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "icon-2d",
@@ -3853,6 +3944,7 @@
     "description": "LCD background beneath panel text.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "texture",
@@ -3896,6 +3988,7 @@
     "description": "Glass footer under the wheel.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "texture",
@@ -3924,7 +4017,7 @@
       "system-list",
       "mini"
     ],
-    "recipe": "Build the rounded base behind the progress markers, title and description."
+    "recipe": "Wrap the progress lights and telemetry in brushed metal with a dark inset display."
   },
   {
     "tab": "Components",
@@ -3933,6 +4026,7 @@
     "description": "Text surface beside the selected section.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "texture",
@@ -3961,7 +4055,7 @@
       "system-list",
       "mini"
     ],
-    "recipe": "Preserve the rounded translucent list and highlight contrast."
+    "recipe": "Use translucent capsule keys and a recessed indigo selection with woven light accents."
   },
   {
     "id": "gate-light",
@@ -4313,6 +4407,7 @@
     "description": "Full-screen atmospheric texture above the canvas at 32% opacity.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts",
       "scene/sky.ts"
     ],
@@ -4778,6 +4873,7 @@
     "description": "Wide title in the corner and boot sequence.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts"
     ],
     "kind": "icon-2d",
@@ -4834,6 +4930,7 @@
     "description": "Graphic replacing the boot wordmark after the city.",
     "files": [
       "style.css",
+      "energy.css",
       "design/runtime.ts",
       "scene/boot.ts"
     ],

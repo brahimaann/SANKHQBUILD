@@ -11,6 +11,20 @@ try {
     viewport: { width: 1280, height: 760 },
     reducedMotion: 'reduce',
   });
+  page.setDefaultTimeout(90000);
+  // Render one settled frame per reduced-motion shot, including on software WebGL.
+  await page.addInitScript(() => {
+    let queued = [],
+      time = 0;
+    window.requestAnimationFrame = (fn) => queued.push(fn);
+    performance.now = () => time;
+    window.drawFrame = () => {
+      const batch = queued;
+      queued = [];
+      time += 100;
+      for (const fn of batch) fn(time);
+    };
+  });
   page.on('pageerror', (e) => {
     console.error(e);
     errors.push(e.message);
@@ -20,7 +34,7 @@ try {
   });
   for (const theme of ['ice', 'mercury']) {
     await page.goto(server.resolvedUrls.local[0] + '?skip&theme=' + theme);
-    await page.waitForSelector('#deck .row');
+    await page.waitForFunction(() => document.querySelector('#deck .row'), null, { polling: 100 });
     await page.evaluate(() => document.fonts.ready);
     for (const [name, width, height] of [
       ['laptop', 1280, 760],
@@ -39,10 +53,20 @@ try {
         await page.keyboard.press(String(n));
         await page.keyboard.press('ArrowRight');
         await page.waitForTimeout(390);
+        await page.evaluate(() => window.drawFrame());
         if (name !== 'landscape' || n === 1)
           await page.screenshot({
             path: 'screens/' + name + '-' + theme + (n === 1 ? '' : '-' + id) + '.png',
           });
+        if (n === 1 && name !== 'landscape') {
+          await page.keyboard.press('Enter');
+          await page.waitForFunction(() => document.querySelector('#panel.on.reader'), null, {
+            polling: 100,
+          });
+          await page.waitForTimeout(280);
+          await page.screenshot({ path: 'screens/' + name + '-' + theme + '-reader.png' });
+          await page.keyboard.press('Escape');
+        }
         if (name === 'phone') {
           const count = await page.locator('.row').count();
           for (let j = 0; j < count; j++) {

@@ -80,7 +80,7 @@ export function refresh() {
 export function installPreview(bar: HTMLElement) {
   ui.append(deck);
   deck.append(list);
-  document.querySelector('#top')!.append(telemetry);
+  bar.append(telemetry);
   function adapt() {
     if (narrow.matches) bar.append(screen);
     else deck.prepend(screen);

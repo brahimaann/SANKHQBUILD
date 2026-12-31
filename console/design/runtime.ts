@@ -36,6 +36,7 @@ export function applyDesign() {
   const style = document.createElement('style');
   const { colors: c, radii, fonts } = tokens;
   let css = ':root{--ink:' + c.ink + ';--glow:' + c.glow + '}body.mercury{--ink:' + c.nightInk + '}';
+  for (const [name, value] of Object.entries(c)) css += ':root{--sk-' + name + ':' + value + '}';
   const fontNames = { display: 'Michroma', wide: 'Syncopate', body: 'Jakarta' };
   for (const role of ['display', 'wide', 'body'] as const) {
     const file = drop['font-' + role],
