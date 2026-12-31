@@ -100,7 +100,7 @@
     "status": "built",
     "shot": "cities",
     "key": "sections[0]",
-    "link": "Heart of the Cities · Essays & Manifestos · Field Notes & Grants · 35mm Lookbook · Write"
+    "link": "Heart of the Cities · Essays & Manifestos · Field Notes · Moodboard · Write"
   },
   {
     "tab": "Screens",
@@ -290,7 +290,7 @@
   {
     "tab": "Screens",
     "id": "screen-cities-2",
-    "title": "Field Notes & Grants",
+    "title": "Field Notes",
     "description": "Reports from sessions, shoots and shows.",
     "files": [
       "DEEP-LINKS.md",
@@ -300,16 +300,15 @@
     ],
     "kind": "Panel",
     "area": "CITIES",
-    "status": "placeholder",
+    "status": "built",
     "shot": "cities-2",
     "key": "sections[0].items[2]",
-    "issue": "Confirm the Minnesota grants directory.",
     "link": "https://sanktuary.studio/cities/field-notes"
   },
   {
     "tab": "Content",
     "id": "item-cities-2",
-    "title": "Field Notes & Grants",
+    "title": "Field Notes",
     "description": "Reports from sessions, shoots and shows.",
     "files": [
       "DEEP-LINKS.md",
@@ -319,15 +318,14 @@
     ],
     "kind": "link",
     "area": "CITIES",
-    "status": "placeholder",
+    "status": "built",
     "key": "sections[0].items[2]",
-    "issue": "Confirm the Minnesota grants directory.",
     "link": "https://sanktuary.studio/cities/field-notes"
   },
   {
     "tab": "Design",
     "id": "copy-cities-2",
-    "title": "Field Notes & Grants copy",
+    "title": "Field Notes copy",
     "description": "Item name, summary and panel text in CITIES. Keep titles short.",
     "files": [
       "content.ts",
@@ -337,7 +335,7 @@
     "area": "CITIES",
     "status": "built",
     "default": {
-      "t": "Field Notes & Grants",
+      "t": "Field Notes",
       "s": "Reports from sessions, shoots and shows."
     },
     "format": "json · t, s, body",
@@ -349,8 +347,8 @@
   {
     "tab": "Screens",
     "id": "screen-cities-3",
-    "title": "35mm Lookbook",
-    "description": "Browse the photo archive.",
+    "title": "Moodboard",
+    "description": "Browse the photo moodboard.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -359,17 +357,16 @@
     ],
     "kind": "Panel",
     "area": "CITIES",
-    "status": "placeholder",
+    "status": "built",
     "shot": "cities-3",
     "key": "sections[0].items[3]",
-    "issue": "Confirm a dedicated 35mm collection.",
     "link": "https://sanktuary.studio/cities/moodboard"
   },
   {
     "tab": "Content",
     "id": "item-cities-3",
-    "title": "35mm Lookbook",
-    "description": "Browse the photo archive.",
+    "title": "Moodboard",
+    "description": "Browse the photo moodboard.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -378,15 +375,14 @@
     ],
     "kind": "link",
     "area": "CITIES",
-    "status": "placeholder",
+    "status": "built",
     "key": "sections[0].items[3]",
-    "issue": "Confirm a dedicated 35mm collection.",
     "link": "https://sanktuary.studio/cities/moodboard"
   },
   {
     "tab": "Design",
     "id": "copy-cities-3",
-    "title": "35mm Lookbook copy",
+    "title": "Moodboard copy",
     "description": "Item name, summary and panel text in CITIES. Keep titles short.",
     "files": [
       "content.ts",
@@ -396,8 +392,8 @@
     "area": "CITIES",
     "status": "built",
     "default": {
-      "t": "35mm Lookbook",
-      "s": "Browse the photo archive."
+      "t": "Moodboard",
+      "s": "Browse the photo moodboard."
     },
     "format": "json · t, s, body",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
@@ -478,7 +474,7 @@
     "status": "built",
     "shot": "mrnd",
     "key": "sections[1]",
-    "link": "The Summer I Missed You · stsu · fawty flo · prettiest still · Talent directory · Streaming links"
+    "link": "The Summer I Missed You · Talent directory"
   },
   {
     "tab": "Screens",
@@ -496,7 +492,7 @@
     "status": "built",
     "shot": "mrnd-list",
     "key": "sections[1]",
-    "link": "about · about · about · about · https://sanktuary.studio/welcome/mrnd · shortcut"
+    "link": "about · https://sanktuary.studio/welcome/mrnd"
   },
   {
     "tab": "Content",
@@ -612,186 +608,6 @@
   {
     "tab": "Screens",
     "id": "screen-mrnd-1",
-    "title": "stsu",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "MRND",
-    "status": "placeholder",
-    "shot": "mrnd-1",
-    "key": "sections[1].items[1]",
-    "issue": "Add the approved visual URL for stsu",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Content",
-    "id": "item-mrnd-1",
-    "title": "stsu",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "about",
-    "area": "MRND",
-    "status": "placeholder",
-    "key": "sections[1].items[1]",
-    "issue": "Add the approved visual URL for stsu",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-mrnd-1",
-    "title": "stsu copy",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "MRND",
-    "status": "built",
-    "default": {
-      "t": "stsu",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-1",
-    "path": "design/drop/copy-mrnd-1.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-mrnd-2",
-    "title": "fawty flo",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "MRND",
-    "status": "placeholder",
-    "shot": "mrnd-2",
-    "key": "sections[1].items[2]",
-    "issue": "Add the approved visual URL for fawty flo",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Content",
-    "id": "item-mrnd-2",
-    "title": "fawty flo",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "about",
-    "area": "MRND",
-    "status": "placeholder",
-    "key": "sections[1].items[2]",
-    "issue": "Add the approved visual URL for fawty flo",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-mrnd-2",
-    "title": "fawty flo copy",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "MRND",
-    "status": "built",
-    "default": {
-      "t": "fawty flo",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-2",
-    "path": "design/drop/copy-mrnd-2.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-mrnd-3",
-    "title": "prettiest still",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "MRND",
-    "status": "placeholder",
-    "shot": "mrnd-3",
-    "key": "sections[1].items[3]",
-    "issue": "Add the approved visual URL for prettiest still",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Content",
-    "id": "item-mrnd-3",
-    "title": "prettiest still",
-    "description": "The Summer I Missed You One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "about",
-    "area": "MRND",
-    "status": "placeholder",
-    "key": "sections[1].items[3]",
-    "issue": "Add the approved visual URL for prettiest still",
-    "link": "Local panel"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-mrnd-3",
-    "title": "prettiest still copy",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "MRND",
-    "status": "built",
-    "default": {
-      "t": "prettiest still",
-      "s": "The Summer I Missed You",
-      "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-3",
-    "path": "design/drop/copy-mrnd-3.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-mrnd-4",
     "title": "Talent directory",
     "description": "Meet the roster. boroma · https://sanktuary.studio/welcome/mrnd#p-boroma Malik · https://sanktuary.studio/welcome/mrnd#p-malik",
     "files": [
@@ -802,15 +618,14 @@
     ],
     "kind": "Panel",
     "area": "MRND",
-    "status": "placeholder",
-    "shot": "mrnd-4",
-    "key": "sections[1].items[4]",
-    "issue": "Add verified Book [Artist] destinations when published.",
+    "status": "built",
+    "shot": "mrnd-1",
+    "key": "sections[1].items[1]",
     "link": "https://sanktuary.studio/welcome/mrnd"
   },
   {
     "tab": "Content",
-    "id": "item-mrnd-4",
+    "id": "item-mrnd-1",
     "title": "Talent directory",
     "description": "Meet the roster. boroma · https://sanktuary.studio/welcome/mrnd#p-boroma Malik · https://sanktuary.studio/welcome/mrnd#p-malik",
     "files": [
@@ -821,14 +636,13 @@
     ],
     "kind": "artists",
     "area": "MRND",
-    "status": "placeholder",
-    "key": "sections[1].items[4]",
-    "issue": "Add verified Book [Artist] destinations when published.",
+    "status": "built",
+    "key": "sections[1].items[1]",
     "link": "https://sanktuary.studio/welcome/mrnd"
   },
   {
     "tab": "Design",
-    "id": "copy-mrnd-4",
+    "id": "copy-mrnd-1",
     "title": "Talent directory copy",
     "description": "Item name, summary and panel text in MRND. Keep titles short.",
     "files": [
@@ -844,65 +658,8 @@
     },
     "format": "json · t, s, body",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-4",
-    "path": "design/drop/copy-mrnd-4.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-mrnd-5",
-    "title": "Streaming links",
-    "description": "Open albums and tracks in Library.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "MRND",
-    "status": "built",
-    "shot": "mrnd-5",
-    "key": "sections[1].items[5]",
-    "link": "LIBRARY → Streaming links"
-  },
-  {
-    "tab": "Content",
-    "id": "item-mrnd-5",
-    "title": "Streaming links",
-    "description": "Open albums and tracks in Library.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "shortcut",
-    "area": "MRND",
-    "status": "built",
-    "key": "sections[1].items[5]",
-    "link": "LIBRARY → Streaming links"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-mrnd-5",
-    "title": "Streaming links copy",
-    "description": "Item name, summary and panel text in MRND. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "MRND",
-    "status": "built",
-    "default": {
-      "t": "Streaming links",
-      "s": "Open albums and tracks in Library."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "mrnd-5",
-    "path": "design/drop/copy-mrnd-5.json",
+    "shot": "mrnd-1",
+    "path": "design/drop/copy-mrnd-1.json",
     "slot": true
   },
   {
@@ -921,7 +678,7 @@
     "status": "built",
     "shot": "library",
     "key": "sections[2]",
-    "link": "Renaissance Radio · Streaming links · Shelves"
+    "link": "Renaissance Radio · Shelves"
   },
   {
     "tab": "Screens",
@@ -939,7 +696,7 @@
     "status": "built",
     "shot": "library-list",
     "key": "sections[2]",
-    "link": "radio · streams · https://sanktuary.studio/cities/library"
+    "link": "radio · https://sanktuary.studio/cities/library"
   },
   {
     "tab": "Content",
@@ -1011,10 +768,9 @@
     ],
     "kind": "Panel",
     "area": "LIBRARY",
-    "status": "placeholder",
+    "status": "built",
     "shot": "library-0",
     "key": "sections[2].items[0]",
-    "issue": "Publish tracks and cover art to the public Library.",
     "link": "/api/public/library"
   },
   {
@@ -1034,9 +790,8 @@
     ],
     "kind": "radio",
     "area": "LIBRARY",
-    "status": "placeholder",
+    "status": "built",
     "key": "sections[2].items[0]",
-    "issue": "Publish tracks and cover art to the public Library.",
     "link": "/api/public/library"
   },
   {
@@ -1064,65 +819,6 @@
   {
     "tab": "Screens",
     "id": "screen-library-1",
-    "title": "Streaming links",
-    "description": "Albums and tracks by platform.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "LIBRARY",
-    "status": "placeholder",
-    "shot": "library-1",
-    "key": "sections[2].items[1]",
-    "issue": "Publish release slugs and platform links.",
-    "link": "/api/public/directory"
-  },
-  {
-    "tab": "Content",
-    "id": "item-library-1",
-    "title": "Streaming links",
-    "description": "Albums and tracks by platform.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "streams",
-    "area": "LIBRARY",
-    "status": "placeholder",
-    "key": "sections[2].items[1]",
-    "issue": "Publish release slugs and platform links.",
-    "link": "/api/public/directory"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-library-1",
-    "title": "Streaming links copy",
-    "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "LIBRARY",
-    "status": "built",
-    "default": {
-      "t": "Streaming links",
-      "s": "Albums and tracks by platform."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "library-1",
-    "path": "design/drop/copy-library-1.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-library-2",
     "title": "Shelves",
     "description": "Books the crew recommends.",
     "files": [
@@ -1134,13 +830,13 @@
     "kind": "Panel",
     "area": "LIBRARY",
     "status": "built",
-    "shot": "library-2",
-    "key": "sections[2].items[2]",
+    "shot": "library-1",
+    "key": "sections[2].items[1]",
     "link": "https://sanktuary.studio/cities/library"
   },
   {
     "tab": "Content",
-    "id": "item-library-2",
+    "id": "item-library-1",
     "title": "Shelves",
     "description": "Books the crew recommends.",
     "files": [
@@ -1152,12 +848,12 @@
     "kind": "link",
     "area": "LIBRARY",
     "status": "built",
-    "key": "sections[2].items[2]",
+    "key": "sections[2].items[1]",
     "link": "https://sanktuary.studio/cities/library"
   },
   {
     "tab": "Design",
-    "id": "copy-library-2",
+    "id": "copy-library-1",
     "title": "Shelves copy",
     "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
     "files": [
@@ -1173,8 +869,8 @@
     },
     "format": "json · t, s, body",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "library-2",
-    "path": "design/drop/copy-library-2.json",
+    "shot": "library-1",
+    "path": "design/drop/copy-library-1.json",
     "slot": true
   },
   {
@@ -1193,7 +889,7 @@
     "status": "built",
     "shot": "shop",
     "key": "sections[3]",
-    "link": "Capsule drops · The Vault · Drop alerts"
+    "link": "Capsule drops · The Vault · Get updates"
   },
   {
     "tab": "Screens",
@@ -1383,8 +1079,8 @@
   {
     "tab": "Screens",
     "id": "screen-shop-2",
-    "title": "Drop alerts",
-    "description": "Join the list on Sanktuary’s site.",
+    "title": "Get updates",
+    "description": "Join the Sanktuary list.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -1393,17 +1089,16 @@
     ],
     "kind": "Panel",
     "area": "SHOP",
-    "status": "placeholder",
+    "status": "built",
     "shot": "shop-2",
     "key": "sections[3].items[2]",
-    "issue": "Confirm a dedicated drop list. The current signup is for Sanktuary updates.",
     "link": "https://sanktuary.studio/welcome#join"
   },
   {
     "tab": "Content",
     "id": "item-shop-2",
-    "title": "Drop alerts",
-    "description": "Join the list on Sanktuary’s site.",
+    "title": "Get updates",
+    "description": "Join the Sanktuary list.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -1412,15 +1107,14 @@
     ],
     "kind": "link",
     "area": "SHOP",
-    "status": "placeholder",
+    "status": "built",
     "key": "sections[3].items[2]",
-    "issue": "Confirm a dedicated drop list. The current signup is for Sanktuary updates.",
     "link": "https://sanktuary.studio/welcome#join"
   },
   {
     "tab": "Design",
     "id": "copy-shop-2",
-    "title": "Drop alerts copy",
+    "title": "Get updates copy",
     "description": "Item name, summary and panel text in SHOP. Keep titles short.",
     "files": [
       "content.ts",
@@ -1430,8 +1124,8 @@
     "area": "SHOP",
     "status": "built",
     "default": {
-      "t": "Drop alerts",
-      "s": "Join the list on Sanktuary’s site."
+      "t": "Get updates",
+      "s": "Join the Sanktuary list."
     },
     "format": "json · t, s, body",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
@@ -1455,7 +1149,7 @@
     "status": "built",
     "shot": "hq",
     "key": "sections[4]",
-    "link": "Files · Studio · Producer · Darkroom · Video · Comms · Label office"
+    "link": "Open the desktop"
   },
   {
     "tab": "Screens",
@@ -1473,7 +1167,7 @@
     "status": "built",
     "shot": "hq-list",
     "key": "sections[4]",
-    "link": "https://sanktuary.studio/ · https://sanktuary.studio/ · https://sanktuary.studio/ · https://sanktuary.studio/ · https://sanktuary.studio/ · https://sanktuary.studio/ · https://sanktuary.studio/"
+    "link": "https://sanktuary.studio/"
   },
   {
     "tab": "Content",
@@ -1531,8 +1225,8 @@
   {
     "tab": "Screens",
     "id": "screen-hq-0",
-    "title": "Files",
-    "description": "Shared files and storage.",
+    "title": "Open the desktop",
+    "description": "Sign in to the Studio OS.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -1541,17 +1235,16 @@
     ],
     "kind": "Panel",
     "area": "HQ",
-    "status": "placeholder",
+    "status": "built",
     "shot": "hq-0",
     "key": "sections[4].items[0]",
-    "issue": "Confirm the OS launcher for Files.",
     "link": "https://sanktuary.studio/"
   },
   {
     "tab": "Content",
     "id": "item-hq-0",
-    "title": "Files",
-    "description": "Shared files and storage.",
+    "title": "Open the desktop",
+    "description": "Sign in to the Studio OS.",
     "files": [
       "DEEP-LINKS.md",
       "ui/panel.ts",
@@ -1560,15 +1253,14 @@
     ],
     "kind": "link",
     "area": "HQ",
-    "status": "placeholder",
+    "status": "built",
     "key": "sections[4].items[0]",
-    "issue": "Confirm the OS launcher for Files.",
     "link": "https://sanktuary.studio/"
   },
   {
     "tab": "Design",
     "id": "copy-hq-0",
-    "title": "Files copy",
+    "title": "Open the desktop copy",
     "description": "Item name, summary and panel text in HQ. Keep titles short.",
     "files": [
       "content.ts",
@@ -1578,367 +1270,13 @@
     "area": "HQ",
     "status": "built",
     "default": {
-      "t": "Files",
-      "s": "Shared files and storage."
+      "t": "Open the desktop",
+      "s": "Sign in to the Studio OS."
     },
     "format": "json · t, s, body",
     "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
     "shot": "hq-0",
     "path": "design/drop/copy-hq-0.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-1",
-    "title": "Studio",
-    "description": "Tracks and releases.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-1",
-    "key": "sections[4].items[1]",
-    "issue": "Confirm the OS launcher for Studio.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-1",
-    "title": "Studio",
-    "description": "Tracks and releases.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[1]",
-    "issue": "Confirm the OS launcher for Studio.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-1",
-    "title": "Studio copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Studio",
-      "s": "Tracks and releases."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-1",
-    "path": "design/drop/copy-hq-1.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-2",
-    "title": "Producer",
-    "description": "Audio tools and reference mixes.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-2",
-    "key": "sections[4].items[2]",
-    "issue": "Confirm the OS launcher for Producer.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-2",
-    "title": "Producer",
-    "description": "Audio tools and reference mixes.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[2]",
-    "issue": "Confirm the OS launcher for Producer.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-2",
-    "title": "Producer copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Producer",
-      "s": "Audio tools and reference mixes."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-2",
-    "path": "design/drop/copy-hq-2.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-3",
-    "title": "Darkroom",
-    "description": "Edit photos and film scans.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-3",
-    "key": "sections[4].items[3]",
-    "issue": "Confirm the OS launcher for Darkroom.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-3",
-    "title": "Darkroom",
-    "description": "Edit photos and film scans.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[3]",
-    "issue": "Confirm the OS launcher for Darkroom.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-3",
-    "title": "Darkroom copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Darkroom",
-      "s": "Edit photos and film scans."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-3",
-    "path": "design/drop/copy-hq-3.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-4",
-    "title": "Video",
-    "description": "Cut and edit footage.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-4",
-    "key": "sections[4].items[4]",
-    "issue": "Confirm the OS launcher for Video.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-4",
-    "title": "Video",
-    "description": "Cut and edit footage.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[4]",
-    "issue": "Confirm the OS launcher for Video.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-4",
-    "title": "Video copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Video",
-      "s": "Cut and edit footage."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-4",
-    "path": "design/drop/copy-hq-4.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-5",
-    "title": "Comms",
-    "description": "Messages and outreach.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-5",
-    "key": "sections[4].items[5]",
-    "issue": "Confirm the OS launcher for Comms.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-5",
-    "title": "Comms",
-    "description": "Messages and outreach.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[5]",
-    "issue": "Confirm the OS launcher for Comms.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-5",
-    "title": "Comms copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Comms",
-      "s": "Messages and outreach."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-5",
-    "path": "design/drop/copy-hq-5.json",
-    "slot": true
-  },
-  {
-    "tab": "Screens",
-    "id": "screen-hq-6",
-    "title": "Label office",
-    "description": "Plan releases and campaigns.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "Panel",
-    "area": "HQ",
-    "status": "placeholder",
-    "shot": "hq-6",
-    "key": "sections[4].items[6]",
-    "issue": "Confirm the OS launcher for Label office.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Content",
-    "id": "item-hq-6",
-    "title": "Label office",
-    "description": "Plan releases and campaigns.",
-    "files": [
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
-    ],
-    "kind": "link",
-    "area": "HQ",
-    "status": "placeholder",
-    "key": "sections[4].items[6]",
-    "issue": "Confirm the OS launcher for Label office.",
-    "link": "https://sanktuary.studio/"
-  },
-  {
-    "tab": "Design",
-    "id": "copy-hq-6",
-    "title": "Label office copy",
-    "description": "Item name, summary and panel text in HQ. Keep titles short.",
-    "files": [
-      "content.ts",
-      "public/content.json"
-    ],
-    "kind": "copy",
-    "area": "HQ",
-    "status": "built",
-    "default": {
-      "t": "Label office",
-      "s": "Plan releases and campaigns."
-    },
-    "format": "json · t, s, body",
-    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
-    "shot": "hq-6",
-    "path": "design/drop/copy-hq-6.json",
     "slot": true
   },
   {
@@ -3681,11 +3019,7 @@
     "title": "Publish artist links",
     "description": "Confirm booking, visual destinations and platform links.",
     "files": [
-      "handoff/CODEX-ROUND-2.md",
-      "DEEP-LINKS.md",
-      "ui/panel.ts",
-      "public/content.json",
-      "style.css"
+      "handoff/CODEX-ROUND-2.md"
     ],
     "kind": "Gap",
     "area": "MRND",

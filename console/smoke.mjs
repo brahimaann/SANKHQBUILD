@@ -117,7 +117,7 @@ try {
   await page.waitForSelector('#mini[data-playing="false"]');
   await key('5');
   await page.waitForSelector('.orb[aria-label="HQ"].on');
-  assert.equal(await page.locator('#list .row').count(), 7);
+  assert.equal(await page.locator('#list .row').count(), 1);
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator('#gate').click();
   await page.waitForSelector('#ui.on');
@@ -139,13 +139,8 @@ try {
   await page.reload();
   await page.locator('#gate').click();
   await page.waitForSelector('body.reduced #ui.on');
-  await page.locator('#list .row').filter({ hasText: 'Streaming links' }).focus();
-  await key('Enter');
-  await page.waitForSelector('#panel.on .catalogue');
-  assert.equal(await page.locator('#p-kicker').innerText(), 'LIBRARY');
-  await key('Escape');
   await key('4');
-  await page.locator('#list .row').filter({ hasText: 'Drop alerts' }).focus();
+  await page.locator('#list .row').filter({ hasText: 'Get updates' }).focus();
   await key('Enter');
   assert.equal(
     await page.locator('#panel.on a').getAttribute('href'),

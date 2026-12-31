@@ -18,18 +18,16 @@
           "url": "https://sanktuary.studio/cities/essays"
         },
         {
-          "t": "Field Notes & Grants",
+          "t": "Field Notes",
           "s": "Reports from sessions, shoots and shows.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/field-notes",
-          "todo": "Confirm the Minnesota grants directory."
+          "url": "https://sanktuary.studio/cities/field-notes"
         },
         {
-          "t": "35mm Lookbook",
-          "s": "Browse the photo archive.",
+          "t": "Moodboard",
+          "s": "Browse the photo moodboard.",
           "kind": "link",
-          "url": "https://sanktuary.studio/cities/moodboard",
-          "todo": "Confirm a dedicated 35mm collection."
+          "url": "https://sanktuary.studio/cities/moodboard"
         },
         {
           "t": "Write",
@@ -51,32 +49,10 @@
           "body": "An eight-song album by HIMA × PRODBYMALIK. A Modern Renaissance Production."
         },
         {
-          "t": "stsu",
-          "s": "The Summer I Missed You",
-          "kind": "about",
-          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-          "todo": "Add the approved visual URL for stsu"
-        },
-        {
-          "t": "fawty flo",
-          "s": "The Summer I Missed You",
-          "kind": "about",
-          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-          "todo": "Add the approved visual URL for fawty flo"
-        },
-        {
-          "t": "prettiest still",
-          "s": "The Summer I Missed You",
-          "kind": "about",
-          "body": "One of three visuals for The Summer I Missed You by HIMA × PRODBYMALIK.",
-          "todo": "Add the approved visual URL for prettiest still"
-        },
-        {
           "t": "Talent directory",
           "s": "Meet the roster.",
           "kind": "artists",
           "url": "https://sanktuary.studio/welcome/mrnd",
-          "todo": "Add verified Book [Artist] destinations when published.",
           "artists": [
             {
               "username": "boroma",
@@ -87,11 +63,6 @@
               "displayName": "Malik"
             }
           ]
-        },
-        {
-          "kind": "shortcut",
-          "t": "Streaming links",
-          "s": "Open albums and tracks in Library."
         }
       ]
     },
@@ -103,14 +74,7 @@
         {
           "t": "Renaissance Radio",
           "s": "Listen while you browse.",
-          "kind": "radio",
-          "todo": "Publish tracks and cover art to the public Library."
-        },
-        {
-          "t": "Streaming links",
-          "s": "Albums and tracks by platform.",
-          "kind": "streams",
-          "todo": "Publish release slugs and platform links."
+          "kind": "radio"
         },
         {
           "t": "Shelves",
@@ -139,10 +103,9 @@
         },
         {
           "kind": "link",
-          "t": "Drop alerts",
-          "s": "Join the list on Sanktuary’s site.",
-          "url": "https://sanktuary.studio/welcome#join",
-          "todo": "Confirm a dedicated drop list. The current signup is for Sanktuary updates."
+          "t": "Get updates",
+          "s": "Join the Sanktuary list.",
+          "url": "https://sanktuary.studio/welcome#join"
         }
       ]
     },
@@ -152,53 +115,10 @@
       "blurb": "Members · Sign in to the Studio OS.",
       "items": [
         {
-          "t": "Files",
-          "s": "Shared files and storage.",
+          "t": "Open the desktop",
+          "s": "Sign in to the Studio OS.",
           "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Files."
-        },
-        {
-          "t": "Studio",
-          "s": "Tracks and releases.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Studio."
-        },
-        {
-          "t": "Producer",
-          "s": "Audio tools and reference mixes.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Producer."
-        },
-        {
-          "t": "Darkroom",
-          "s": "Edit photos and film scans.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Darkroom."
-        },
-        {
-          "t": "Video",
-          "s": "Cut and edit footage.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Video."
-        },
-        {
-          "t": "Comms",
-          "s": "Messages and outreach.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Comms."
-        },
-        {
-          "t": "Label office",
-          "s": "Plan releases and campaigns.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/",
-          "todo": "Confirm the OS launcher for Label office."
+          "url": "https://sanktuary.studio/"
         }
       ]
     },
