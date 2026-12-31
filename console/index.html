@@ -40,7 +40,7 @@
 
     <!-- menu chrome -->
     <div id="ui" inert>
-      <div id="hud"><button id="mute">Mute</button><button hidden id="mini"></button></div>
+      <div id="hud"><button id="mute">Mute</button><button id="account">Sign in</button><button hidden id="mini"></button></div>
       <div id="top">
         <div class="top-l"><span class="led"></span>Online <span class="origin">· Twin Cities</span> <b>&middot;</b> <span id="clock"></span></div>
         <div class="top-r wm">SANKTUARY</div>
@@ -54,6 +54,13 @@
         <span class="touch-only">Swipe to spin &middot; Tap to open</span>
       </div>
     </div>
+
+    <dialog id="identity" aria-label="Sanktuary account">
+      <div class="shell-top"><span class="grip"></span>ACCOUNT<button id="identity-close" class="x" aria-label="Close account">×</button></div>
+      <div role="status" id="identity-status"></div>
+      <div id="clerk-form"></div>
+      <button id="identity-action" class="pill" hidden></button>
+    </dialog>
 
     <!-- opened item -->
     <div id="panel" inert role="dialog" aria-modal="true" aria-labelledby="p-lcd" aria-hidden="true">

@@ -6,6 +6,7 @@ import { camera } from './scene/sky';
 import { icons } from './scene/wheel';
 import { model, motion, moveCat, read, save, spring } from './state';
 import { goCat, nav, setFocus } from './ui/menu';
+const identity = document.querySelector<HTMLDialogElement>('#identity')!;
 function confirm() {
   if (model.state === 'gate') return start();
   if (model.state === 'boot') return skipBoot();
@@ -25,7 +26,7 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', release);
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+  if (identity.open || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
   if (model.state === 'menu' && /^[1-9]$/.test(e.key) && Number(e.key) <= icons.length) {
     goCat(Number(e.key) - 1);
     return;
@@ -118,7 +119,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
-  if ((e.target as Element).closest('#list,.catalogue')) return;
+  if (identity.open || (e.target as Element).closest('#list,.catalogue,#hud')) return;
   unlock();
   blockClick = false;
   // A new gesture starts from the committed detent, even mid-spring.
@@ -179,7 +180,7 @@ addEventListener(
   'wheel',
   (e) => {
     const now = performance.now();
-    if (model.state !== 'menu' || now < wheelLock || e.ctrlKey) return;
+    if (identity.open || model.state !== 'menu' || now < wheelLock || e.ctrlKey) return;
     const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     const delta =
       (horizontal ? e.deltaX : e.deltaY) *
@@ -204,6 +205,7 @@ addEventListener('pointermove', (e) => {
 let padLock = 0,
   padPrev: boolean[] = [];
 function pollPad(now: number) {
+  if (identity.open) return;
   let p;
   try {
     p = navigator.getGamepads?.()[0];

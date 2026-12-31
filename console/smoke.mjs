@@ -151,6 +151,67 @@ try {
     await key('2');
     await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
   }
+  await page.close();
+  // Serve this build at the production origin in an isolated context. No real credentials or requests.
+  const account = await browser.newPage({ reducedMotion: 'reduce' });
+  account.setDefaultTimeout(60000);
+  account.on('pageerror', (e) => errors.push(e));
+  let loggedOut = false;
+  await account.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.startsWith('/console/'))
+      return route.fulfill({ path: 'dist/' + (url.pathname.slice(9) || 'index.html') });
+    if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew' } });
+    if (url.pathname === '/api/logout') {
+      loggedOut = route.request().method() === 'POST';
+      return route.fulfill({ json: { ok: loggedOut } });
+    }
+    if (url.hostname === 'clerk.sanktuary.studio')
+      return route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: 'application/javascript',
+        body: url.pathname.includes('clerk-js')
+          ? `
+        window.Clerk = {
+          user:null, load(){},addListener(fn){this.notify=fn},
+          mountSignIn(node){
+            const field=document.createElement('input');
+            field.onchange=()=>{this.user={id:'1',fullName:'Test Member',imageUrl:'/console/favicon.svg'};this.notify()};
+            node.append(field);
+          },
+          unmountSignIn(node){node.replaceChildren()},
+          signOut(){this.user=null;this.notify()}
+        }
+      `
+          : '',
+      });
+    return route.fulfill({ json: {} });
+  });
+  for (const [theme, width, height] of [
+    ['ice', 1280, 760],
+    ['mercury', 390, 844],
+  ]) {
+    await account.setViewportSize({ width, height });
+    await account.goto('https://sanktuary.studio/console/?skip&theme=' + theme);
+    await account.waitForSelector('#ui.on');
+    const hud = account.locator('#account');
+    await hud.click();
+    await account.locator('#clerk-form input').pressSequentially('123');
+    assert.equal(await account.locator('#clerk-form input').inputValue(), '123');
+    await account.keyboard.press('Tab');
+    await account.waitForSelector('#account img');
+    assert.equal(await hud.textContent(), 'Test Member');
+    await account.keyboard.press('Escape');
+    await hud.click();
+    loggedOut = false;
+    await account.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await account.waitForSelector('#clerk-form input');
+    assert.ok(loggedOut);
+    assert.equal(await hud.textContent(), 'Sign in');
+    await account.locator('#identity-close').click();
+    await account.waitForSelector('.orb[aria-label="CITIES"].on');
+  }
+  await account.close();
   assert.deepEqual(errors, []);
   console.log('Passed');
 } finally {

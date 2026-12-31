@@ -13,4 +13,4 @@ Start with the matching tree at `archive/full-2026-12-31` for a runnable histori
 | Previous runbook and static export | `archive/README.md`, `archive/snapshot.mjs` | The Console will run on the same origin as its API. |
 | Pool, Ledger, Darkroom, video editor, Nodes, Canvas, ops board, People's Story, games and emulator | Existing OS and historical repos, unchanged | No current core job needs these in the Console. |
 
-Next up is the shared Clerk session, then song projects and albums, Open Verses, files, and finally Cities and Gallery.
+Next up are song projects and albums, Open Verses, files, and finally Cities and Gallery.

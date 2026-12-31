@@ -1,3 +1,4 @@
+import './account';
 import { previewOrb } from './ui/preview';
 import { stage, trimEffects } from './scene/stage';
 import { actx } from './audio';

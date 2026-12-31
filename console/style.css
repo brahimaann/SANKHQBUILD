@@ -2273,3 +2273,20 @@ body:has(#panel.reader.on) #ui :is(#deck, #cat-label, .chev, #rail, #bar) {
   --sk-mint: #3bffb8;
 }
 body.mercury { --ink: #e6ecff; }
+
+#hud #account {display:flex;align-items:center;gap:7px;font:650 13px Jakarta,sans-serif;min-height:44px;max-width:min(34vw,210px)}
+#account span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#account img {width:30px;height:30px;border-radius:50%;margin-left:-7px}
+#ui #hud {max-width:calc(100vw - 40px)}
+#hud #mini {min-width:0}
+#identity {width:min(424px,96vw);max-height:94dvh;overflow:auto;touch-action:pan-y;padding:10px;border-radius:28px;border:1px solid #a1b5d4;box-shadow:inset 0 2px white,0 12px 48px #00123280;background:linear-gradient(#f2f8ff,#b4c9e9 38%,#e6efff);color:#122d5b;text-align:center}
+.mercury #identity {background:linear-gradient(#38426c,#0c1230);color:white}
+#identity::backdrop {background:#03103780}
+#identity .shell-top {padding:3px 6px 3px 18px;position:sticky;top:0;z-index:2;color:white;background:linear-gradient(#143468,#040d2d);border-radius:19px 19px 7px 7px;border-bottom:2px solid var(--sk-aqua)}
+#identity-status:not(:empty) {margin:28px 14px;font:600 16px/1.6 Jakarta,sans-serif;overflow-wrap:anywhere}
+#identity-action[hidden] {display:none}
+#identity-action {margin-bottom:16px}
+#clerk-form:not(:empty) {margin-top:8px}
+#clerk-form input {user-select:text;-webkit-user-select:text}
+#identity-close {margin-left:auto}
+#identity .grip {background:repeating-linear-gradient(90deg,var(--sk-aqua) 0 2px,transparent 2px 5px)}
