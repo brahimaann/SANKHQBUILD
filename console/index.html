@@ -58,7 +58,14 @@
     <dialog id="identity" aria-label="Sanktuary account">
       <div class="shell-top"><span class="grip"></span>ACCOUNT<button id="identity-close" class="x" aria-label="Close account">×</button></div>
       <div role="status" id="identity-status"></div>
-      <div id="clerk-form"></div>
+      <form id="signin" hidden autocomplete="on">
+        <div class="si-mark">SANKTUARY</div>
+        <label>Nickname<input id="si-name" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
+        <label>Access code<input id="si-pass" name="password" type="password" autocomplete="current-password" required /></label>
+        <label id="si-code-row" hidden>Code<input id="si-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" /></label>
+        <p id="si-note" role="alert"></p>
+        <button class="pill" id="si-go" type="submit">Sign in</button>
+      </form>
       <button id="identity-action" class="pill" hidden></button>
     </dialog>
 

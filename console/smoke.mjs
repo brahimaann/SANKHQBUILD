@@ -174,12 +174,8 @@ try {
           ? `
         window.Clerk = {
           user:null, load(){},addListener(fn){this.notify=fn},
-          mountSignIn(node){
-            const field=document.createElement('input');
-            field.onchange=()=>{this.user={id:'1',fullName:'Test Member',imageUrl:'/console/favicon.svg'};this.notify()};
-            node.append(field);
-          },
-          unmountSignIn(node){node.replaceChildren()},
+          client:{signIn:{create:async(p)=>({status:p.password==='secret'?'complete':'needs_identifier',createdSessionId:'s1'})}},
+          setActive(){this.user={id:'1',fullName:'Test Member',imageUrl:'/console/favicon.svg'};this.notify()},
           signOut(){this.user=null;this.notify()}
         }
       `
@@ -196,16 +192,19 @@ try {
     await account.waitForSelector('#ui.on');
     const hud = account.locator('#account');
     await hud.click();
-    await account.locator('#clerk-form input').pressSequentially('123');
-    assert.equal(await account.locator('#clerk-form input').inputValue(), '123');
-    await account.keyboard.press('Tab');
+    // Our own form, not Clerk's widget: no Clerk branding anywhere
+    assert.equal(await account.locator('#identity').getByText(/clerk/i).count(), 0);
+    await account.locator('#si-name').pressSequentially('crew');
+    assert.equal(await account.locator('#si-name').inputValue(), 'crew');
+    await account.locator('#si-pass').fill('secret');
+    await account.locator('#si-go').click();
     await account.waitForSelector('#account img');
     assert.equal(await hud.textContent(), 'Test Member');
     await account.keyboard.press('Escape');
     await hud.click();
     loggedOut = false;
     await account.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await account.waitForSelector('#clerk-form input');
+    await account.waitForSelector('#si-name');
     assert.ok(loggedOut);
     assert.equal(await hud.textContent(), 'Sign in');
     await account.locator('#identity-close').click();

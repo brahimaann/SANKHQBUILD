@@ -5,15 +5,25 @@ type Clerk = {
   load(options: object): Promise<void>;
   user: { id: string; fullName: string | null; imageUrl: string } | null;
   addListener(fn: () => void): void;
-  mountSignIn(node: HTMLElement, options: object): void;
-  unmountSignIn(node: HTMLElement): void;
-  signOut(options: object): Promise<void>;
+  client: { signIn: SignIn };
+  setActive(options: { session: string | null }): Promise<void>;
+  signOut(options?: object): Promise<void>;
 };
-const sdk = window as unknown as { Clerk: Clerk; __internal_ClerkUICtor: unknown };
+// Clerk runs only as the engine: its UI package is never loaded, so no Clerk widget or badge can show.
+type Factor = { strategy: string; safeIdentifier?: string };
+type SignIn = {
+  status: string | null;
+  createdSessionId: string | null;
+  supportedSecondFactors: Factor[] | null;
+  create(params: { identifier: string; password: string; strategy: 'password' }): Promise<SignIn>;
+  prepareSecondFactor(params: { strategy: string }): Promise<SignIn>;
+  attemptSecondFactor(params: { strategy: string; code: string }): Promise<SignIn>;
+};
+const sdk = window as unknown as { Clerk: Clerk };
 const button = $('account'),
   dialog = $<HTMLDialogElement>('identity');
 const status = $('identity-status'),
-  form = $('clerk-form'),
+  form = $<HTMLFormElement>('signin'),
   action = $<HTMLButtonElement>('identity-action');
 const home = location.origin + location.pathname + '?skip';
 const key =
@@ -37,10 +47,66 @@ function script(src: string, publishableKey?: string) {
     document.head.append(tag);
   });
 }
+const nameIn = $<HTMLInputElement>('si-name'),
+  passIn = $<HTMLInputElement>('si-pass'),
+  codeIn = $<HTMLInputElement>('si-code'),
+  codeRow = $('si-code-row'),
+  note = $('si-note'),
+  go = $<HTMLButtonElement>('si-go');
+let pending: { attempt: SignIn; strategy: string } | null = null;
 function unmount() {
-  if (mounted) clerk?.unmountSignIn(form);
+  form.hidden = true;
   mounted = false;
 }
+// Clerk's errors come as { errors: [{ longMessage, message, code }] }
+function why(e: unknown) {
+  const first = (e as { errors?: { longMessage?: string; message?: string; code?: string }[] })?.errors?.[0];
+  if (first?.code === 'form_password_incorrect' || first?.code === 'form_identifier_not_found')
+    return 'That nickname and access code don’t match.';
+  return first?.longMessage || first?.message || 'Sign-in didn’t go through. Try again.';
+}
+async function finish(attempt: SignIn) {
+  if (attempt.status !== 'complete' || !attempt.createdSessionId)
+    throw { errors: [{ message: 'Sign-in needs another step (' + attempt.status + '). Ask an admin.' }] };
+  await clerk!.setActive({ session: attempt.createdSessionId });
+}
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!clerk || go.disabled) return;
+  go.disabled = true;
+  note.textContent = '';
+  try {
+    if (pending) {
+      const done = await pending.attempt.attemptSecondFactor({ strategy: pending.strategy, code: codeIn.value.trim() });
+      pending = null;
+      await finish(done);
+    } else {
+      const attempt = await clerk.client.signIn.create({
+        strategy: 'password',
+        identifier: nameIn.value.trim(),
+        password: passIn.value,
+      });
+      if (attempt.status === 'needs_second_factor' || attempt.status === 'needs_client_trust') {
+        // A new device: Clerk asks for a code by email or text.
+        const f = (attempt.supportedSecondFactors || []).find((x) => /^(email|phone)_code$|^totp$/.test(x.strategy));
+        if (!f) throw { errors: [{ message: 'This account has no email to confirm a new device. Ask an admin.' }] };
+        if (f.strategy !== 'totp') await attempt.prepareSecondFactor({ strategy: f.strategy });
+        pending = { attempt, strategy: f.strategy };
+        codeRow.hidden = false;
+        codeIn.required = true;
+        go.textContent = 'Confirm';
+        note.textContent =
+          f.strategy === 'totp'
+            ? 'Enter the code from your authenticator app.'
+            : 'New device: we sent a code to ' + (f.safeIdentifier || 'your email') + '.';
+        codeIn.focus();
+      } else await finish(attempt);
+    }
+  } catch (err) {
+    note.textContent = why(err);
+  }
+  go.disabled = false;
+};
 function message(text: string, label = '', run?: () => void) {
   unmount();
   status.textContent = text;
@@ -62,7 +128,7 @@ async function signOut() {
       !(await res.json()).ok
     )
       throw Error();
-    await clerk!.signOut({ redirectUrl: home });
+    await clerk!.signOut();
     leaving = false;
     sync();
   } catch {
@@ -109,35 +175,15 @@ function sync() {
 function showForm() {
   if (!clerk || clerk.user || mounted || leaving) return;
   mounted = true;
-  const dark = document.body.classList.contains('mercury');
-  clerk.mountSignIn(form, {
-    routing: 'hash',
-    forceRedirectUrl: home,
-    signUpForceRedirectUrl: home,
-    appearance: {
-      variables: {
-        colorPrimary: dark ? '#80ceff' : '#235ada',
-        ...(dark
-          ? {
-              colorBackground: '#0a1737',
-              colorForeground: '#f3f7ff',
-              colorMutedForeground: '#becded',
-              colorInput: '#142957',
-              colorInputForeground: '#ffffff',
-              colorNeutral: '#ffffff',
-              colorPrimaryForeground: '#061436',
-            }
-          : {}),
-        fontFamily: 'Jakarta, sans-serif',
-        borderRadius: '16px',
-      },
-      elements: {
-        rootBox: { width: '100%' },
-        cardBox: { width: '100%', boxShadow: 'none' },
-        formFieldInput: { fontSize: '16px' },
-      },
-    },
-  });
+  status.textContent = '';
+  form.hidden = false;
+  pending = null;
+  codeRow.hidden = true;
+  codeIn.required = false;
+  codeIn.value = '';
+  go.textContent = 'Sign in';
+  note.textContent = '';
+  window.setTimeout(() => nameIn.focus(), 50);
 }
 button.onclick = () => {
   dialog.showModal();
@@ -158,15 +204,8 @@ async function start() {
   message('Connecting to Sanktuary…');
   try {
     const cdn = 'https://' + atob(key.split('_')[2]).slice(0, -1) + '/npm/@clerk/';
-    await Promise.all([
-      script(cdn + 'ui@1/dist/ui.browser.js'),
-      script(cdn + 'clerk-js@6/dist/clerk.browser.js', key),
-    ]);
-    await sdk.Clerk.load({
-      ui: { ClerkUI: sdk.__internal_ClerkUICtor },
-      signInUrl: home + '&account',
-      afterSignOutUrl: home,
-    });
+    await script(cdn + 'clerk-js@6/dist/clerk.browser.js', key);
+    await sdk.Clerk.load({ afterSignOutUrl: home });
     clerk = sdk.Clerk;
     clerk.addListener(sync);
     sync();
