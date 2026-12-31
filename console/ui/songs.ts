@@ -1,9 +1,10 @@
+import { published } from '../feeds';
 import { media, playSongs, previewing, seekBar } from '../player';
 import { $ } from '../dom';
 import { member } from '../account';
 
 type Credit = { name: string; role: string };
-type Song = { assets?:Asset[]; cover?:string; id: string; title: string; status: string; credits: Credit[]; mentions: string[]; editable: boolean };
+type Song = { publishedBounce?:string; assets?:Asset[]; cover?:string; id: string; title: string; status: string; credits: Credit[]; mentions: string[]; editable: boolean };
 const statuses = ['Idea', 'Recording', 'Mixing', 'Mastered', 'Out'];
 const dialog = $<HTMLDialogElement>('songs'), body = $('songs-body');
 const api = '/api/tracks/songs';
@@ -43,7 +44,7 @@ function options(select: HTMLSelectElement, choices: string[], value: string) {
   select.value = value;
 }
 function list() {
-  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-albums">Albums</button><button class="pill">New song</button></div>
+  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-takes">Open Verses</button><button id="to-albums">Albums</button><button class="pill">New song</button></div>
     <div class="song-line"><select aria-label="Filter by status"><option value="">All statuses</option></select>
     <select aria-label="Filter by artist"><option value="">All artists</option></select></div><div id="song-list"></div>`;
   const [stage, person] = body.querySelectorAll('select');
@@ -51,6 +52,7 @@ function list() {
   if (!names.has(artist)) artist = '';
   options(stage, statuses, status);
   options(person, [...names].sort(), artist);
+  $('to-takes').onclick=picks;
   $('to-albums').onclick=albumsList;
   body.querySelector<HTMLButtonElement>('.pill')!.onclick = () => edit();
   function filter() {
@@ -78,6 +80,7 @@ function edit(song?: Song) {
   body.innerHTML = `<button id="songs-back">‹ Songs</button><form>
     <fieldset><label>Song title<input required maxlength="80" id="song-title"></label>
     <label>Status<select id="song-status"></select></label>
+    <small id="publish-info"></small><label id="replace-out" hidden><input type="checkbox" id="publish-latest">Publish newest bounce</label>
     <div class="song-heading"><b>Credits</b><button type="button" id="add-credit">+ Credit</button></div>
     <div id="credits"></div><label>Mentions<input id="mentions" placeholder="@nickname @nickname"></label>
     <small>Use account nicknames for credits. Credited and @mentioned members can edit.</small></fieldset>
@@ -87,6 +90,15 @@ function edit(song?: Song) {
   const stage = $<HTMLSelectElement>('song-status'), mentions = $<HTMLInputElement>('mentions');
   title.value = song?.title || '';
   options(stage, statuses, song?.status || 'Idea');
+  const info=()=>{
+    const latest=song?.assets?.find(a=>a.kind==='Versions');
+    const pending=stage.value==='Out' && song?.status==='Out' && latest && latest.id!==song.publishedBounce;
+    $('replace-out').hidden=!pending||!!locked;
+    $('publish-info').textContent=stage.value!=='Out'?'':!latest?'Out makes the title and credits public.':
+      latest.id===song?.publishedBounce?'Public · '+latest.name:pending?'New bounce stays private until published.':'Save to publish '+latest.name+' with cover and credits.';
+  };
+  stage.onchange=info;
+  info();
   mentions.value = song?.mentions.join(' ') || '';
   function credit(c?: Credit) {
     const line = document.createElement('div');
@@ -117,7 +129,8 @@ function edit(song?: Song) {
       const [name, role] = line.querySelectorAll('input');
       return { name: name.value, role: role.value };
     });
-    const data = { title: title.value, status: stage.value, credits, mentions: mentions.value.split(/[\s,]+/).filter(Boolean) };
+    const publishLatest=stage.value==='Out' && (song?.status!=='Out'||$<HTMLInputElement>('publish-latest').checked) ? song?.assets?.find(a=>a.kind==='Versions')?.id ?? null : undefined;
+    const data = { publishLatest, title: title.value, status: stage.value, credits, mentions: mentions.value.split(/[\s,]+/).filter(Boolean) };
     const { signal } = session;
     save.disabled = true;
     $<HTMLButtonElement>('songs-back').disabled = true;
@@ -168,6 +181,7 @@ function materials(song: Song) {
     if (result.assets && box.isConnected && !signal.aborted) {
       if (method==='PUT' && path.includes('&bounce')) selected='';
       Object.assign(song,result);
+      $('song-status').dispatchEvent(new Event('change'));
       render();
     }
   }
@@ -353,4 +367,80 @@ function albumPage(album?:Album){
       if(!signal.aborted){albums=result;albumsList()}
     }catch(e){save.disabled=false;error.textContent=String(e)}
   };
+}
+
+export async function releases(){
+  dialog.showModal();
+  session = new AbortController();
+  const {signal} = session;
+  body.innerHTML='<h2>Out now</h2><div id="song-list">Loading releases…</div>';
+  const rows=$('song-list');
+  try {
+    const items=await published(signal);
+    if(signal.aborted) return;
+    rows.textContent=items.length?'':'No releases yet.';
+    const queue=items.filter(t=>t.audio);
+    for(const track of items){
+      const row=document.createElement('button');
+      row.innerHTML='<b></b><span></span><small></small>';
+      row.children[0].textContent=track.title;
+      row.children[1].textContent=track.audio?'▶ Play':'Out';
+      row.children[2].textContent=track.by;
+      if(track.art){
+        const img=new Image();img.alt='';img.src=track.art;row.prepend(img);
+      }
+      row.disabled=!track.audio;
+      row.onclick=()=>{playSongs(queue,queue.indexOf(track));dialog.close()};
+      rows.append(row);
+    }
+  } catch { rows.textContent='Releases are unavailable right now.'; }
+}
+type Ref={space:string;path:string};
+type Verse={canPick:boolean;id:string;title:string;by:string;picked:string|null;slots:{id:string;by:string;take:Ref|null}[]};
+async function picks(){
+  body.innerHTML='<button id="back-songs">‹ Songs</button><h2>Open Verse takes</h2><div id="picks">Loading…</div>';
+  $('back-songs').onclick=list;
+  const rows=$('picks'), signal=session.signal;
+  try{
+    const res=await fetch('/api/verses',{signal,cache:'no-store'});
+    const {items}:{items:Verse[]}=await res.json();
+    if(!res.ok || !Array.isArray(items)) throw Error();
+    rows.replaceChildren();
+    for(const v of items){
+      if(v.picked) continue;
+      for(const slot of v.slots){
+        if(!slot.take) continue;
+        const row=document.createElement('div');
+        row.innerHTML='<b></b><small></small><button>Listen</button> <button>Pick take</button><output></output>';
+        row.children[0].textContent=v.title;
+        row.children[1].textContent=v.by+' · Verse by '+slot.by;
+        const [listen,pick]=row.querySelectorAll('button');
+        if(!v.canPick) pick.remove();
+        const {space,path}=slot.take;
+        const audio='/api/files/'+[space,...path.split('/')].map(encodeURIComponent).join('/');
+        listen.onclick=()=>{
+          if(previewing(audio)&&!media.paused){media.pause();listen.textContent='Listen';return}
+          playSongs([{title:v.title,by:slot.by,station:'Open Verses',kind:'Take',audio}]);
+          listen.textContent='Pause';
+        };
+        pick.onclick=async()=>{
+          pick.disabled=true;
+          try{
+            const response=await fetch('/api/verses/'+encodeURIComponent(v.id),{method:'PATCH',signal,
+              headers:{'Content-Type':'application/json'},body:JSON.stringify({promote:slot.id})});
+            const result=await response.json();
+            if(!response.ok) throw Error(result.error||'Could not pick this take.');
+            const updated=await fetch(api,{signal,cache:'no-store'}).then(r=>r.json());
+            if(signal.aborted || !rows.isConnected) return;
+            if(!Array.isArray(updated)) throw Error('Picked. Reopen Songs to view.');
+            songs=updated;
+            const created=songs.find(s=>s.id===result.id);
+            if(created) edit(created); else list();
+          }catch(e){pick.disabled=false;row.querySelector('output')!.textContent=String(e)}
+        };
+        rows.append(row);
+      }
+    }
+    if(!rows.childElementCount) rows.textContent='No takes waiting for a pick.';
+  }catch{rows.textContent='Takes are unavailable right now.'}
 }

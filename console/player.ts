@@ -110,8 +110,11 @@ export function prepare(render: () => void, fromMini=false) {
   radio.ensure();
   duck(true);
   notify = render;
+  if (!fromMini && !playing()) loading=undefined;
   loading ??= uploads().then((items) => {
+    const last=tracks[index]?.audio;
     tracks = items;
+    index=Math.max(0,items.findIndex(t=>t.audio===last));
     sync();
   });
   return loading;

@@ -161,6 +161,12 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith('/console/'))
       return route.fulfill({ path: 'dist/' + (url.pathname.slice(9) || 'index.html') });
+    if(url.pathname==='/api/public/songs') return route.fulfill({json:{items:[{title:'Daylight',by:'crew',kind:'Song',station:'Out'}]}});
+    if(url.pathname==='/api/verses') return route.fulfill({json:{items:[{id:'v',canPick:true,title:'First Light',by:'crew',slots:[{id:'s',by:'Ray',take:{space:'view',path:'ray.wav'}}]}]}});
+    if(url.pathname==='/api/verses/v'){
+      assert.equal(route.request().postDataJSON().promote,'s');
+      return route.fulfill({json:{id:'a'}});
+    }
     if (url.pathname === '/api/tracks/songs/albums') {
       const list = route.request().method()==='GET' ? [] : [{...route.request().postDataJSON(),editable:true,id:'night'}];
       return route.fulfill({json:list});
@@ -220,7 +226,7 @@ try {
     await account.keyboard.press('1');
     await account.keyboard.press('2');
     await account.keyboard.press('ArrowRight');
-    await account.keyboard.press('ArrowDown');
+    // Library remembers Song Projects after sign-in.
     await account.keyboard.press('Enter');
     const songs = account.locator('#songs');
     await songs.getByText('New song').click();
@@ -239,6 +245,11 @@ try {
     await songs.getByLabel('Filter by artist').selectOption('crew');
     await songs.getByText('Midnight').waitFor();
     if (process.argv.includes('--songs')) await account.screenshot({path:'screens/songs-'+theme+'.png'});
+    await songs.locator('#to-takes').click();
+    await songs.getByText('Pick take').click();
+    await songs.locator('#song-title').waitFor();
+    assert.equal(await songs.locator('#song-title').inputValue(),'First Light');
+    await songs.locator('#songs-back').click();
     await songs.locator('#to-albums').click();
     await songs.getByText('New album').click();
     await songs.getByLabel('Album title').fill('Night Lines');
@@ -261,6 +272,8 @@ try {
     assert.equal(await hud.textContent(), 'Sign in');
     await account.locator('#identity-close').click();
     await account.waitForSelector('.orb[aria-label="CITIES"].on');
+    for(const key of ['2','ArrowRight','ArrowDown','ArrowDown','Enter']) await account.keyboard.press(key);
+    await songs.getByText('Daylight').waitFor();
   }
   await account.close();
   assert.deepEqual(errors, []);

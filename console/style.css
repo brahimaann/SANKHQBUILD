@@ -2349,3 +2349,12 @@ body.mercury { --ink: #e6ecff; }
 #songs #take input[type=range],#p-lcd input[type=range] {width:100%;accent-color:#78dfff;touch-action:pan-y}
 @media(max-width:450px){#songs .song-heading {flex-wrap:wrap}#songs .song-heading .pill{padding-inline:12px}#album input{flex:1}}
 #album .pill {margin:4px 6px 4px 0}
+
+#songs .song-heading {flex-wrap:wrap}
+#songs #song-list img {height:54px;width:54px;border-radius:10px;object-fit:cover;grid-row:1/3}
+#songs #song-list button:has(img) {grid-template-columns:auto 1fr auto;gap:0 12px;align-items:center}
+#songs #song-list button:has(img) small {grid-column:2/-1}
+#picks>div {padding:14px 0;border-bottom:1px solid #6588bd80;overflow-wrap:anywhere}
+#songs #replace-out[hidden]{display:none}
+#songs #publish-latest{width:20px;display:inline-block;vertical-align:middle}
+#picks output {display:block}

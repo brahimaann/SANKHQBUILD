@@ -45,6 +45,11 @@
           "t": "Song Projects",
           "s": "Browse and credit crew songs.",
           "kind": "songs"
+        },
+        {
+          "t": "Out now",
+          "s": "Play the latest releases.",
+          "kind": "releases"
         }
       ]
     },
