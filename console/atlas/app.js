@@ -293,7 +293,13 @@ function contextView(screen, play = false) {
   d.showModal();
   if (play) big.click();
 }
+function referenceReady(cv) {
+  if (cv.getContext('2d').getImageData(Math.floor(cv.width/2), Math.floor(cv.height/2), 1, 1).data[3]) return true;
+  message('The reference is still loading. Try again in a moment.');
+  return false;
+}
 function downloadKit(c, cv) {
+  if (!referenceReady(cv)) return;
   const name = c.id + '-' + $('theme').value + '-' + $('device').value;
   const kit = {
     component: c,
@@ -301,7 +307,7 @@ function downloadKit(c, cv) {
     device: $('device').value,
     reference: cv.toDataURL('image/png'),
     referenceType: c.selector ? 'Screen detail including backdrop' : 'Rendered sample',
-    dimensions: c.selector
+    measurements: c.selector
       ? Object.fromEntries(Object.entries(bounds).map(([k, v]) => [k, v[c.id]]))
       : undefined,
     screens: c.uses.map((id) => ({
@@ -367,6 +373,7 @@ function reference(c, block) {
       a.download = c.image
         ? c.image.split('/').pop()
         : c.id + '-' + $('theme').value + '-' + $('device').value + '.png';
+      if (!c.image && !referenceReady(cv)) return;
       a.href = c.image || cv.toDataURL('image/png');
       a.click();
     }),
