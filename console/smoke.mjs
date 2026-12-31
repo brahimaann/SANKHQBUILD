@@ -161,8 +161,15 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith('/console/'))
       return route.fulfill({ path: 'dist/' + (url.pathname.slice(9) || 'index.html') });
+    if (url.pathname === '/api/tracks/songs/albums') {
+      const list = route.request().method()==='GET' ? [] : [{...route.request().postDataJSON(),editable:true,id:'night'}];
+      return route.fulfill({json:list});
+    }
     if (url.pathname.startsWith('/api/tracks/songs')) {
-      if (route.request().method() === 'GET') return route.fulfill({json:[]});
+      if (route.request().method() === 'GET') return route.fulfill({json:['a','b'].map((id,i)=>({
+        id,title:i?'Blue Hour':'First Light',status:'Mastered',credits:[{name:'crew',role:'Artist'}],mentions:[],
+        assets:[{id,kind:'Art',name:'cover.webp'}]
+      }))});
       return route.fulfill({json:{...route.request().postDataJSON(),id:'1',editable:true}});
     }
     if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew' } });
@@ -232,6 +239,18 @@ try {
     await songs.getByLabel('Filter by artist').selectOption('crew');
     await songs.getByText('Midnight').waitFor();
     if (process.argv.includes('--songs')) await account.screenshot({path:'screens/songs-'+theme+'.png'});
+    await songs.locator('#to-albums').click();
+    await songs.getByText('New album').click();
+    await songs.getByLabel('Album title').fill('Night Lines');
+    const add = songs.getByLabel('Add song');
+    assert.equal(await add.locator('option').count(), 3);
+    await add.selectOption('a');
+    await add.selectOption('b');
+    await songs.getByText('↑',{exact:true}).last().click();
+    await songs.getByText('Save album').click();
+    await songs.getByText(/Night Lines/).click();
+    assert.match(await songs.locator('#sequence button').first().innerText(),/Blue Hour/);
+
     await account.keyboard.press('Escape');
     await account.keyboard.press('1');
     await hud.click();

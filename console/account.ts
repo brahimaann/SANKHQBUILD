@@ -1,3 +1,4 @@
+import { clearSongs } from './player';
 import { $, Q } from './dom';
 import { origin } from './feeds';
 
@@ -142,6 +143,7 @@ function sync() {
   const user = clerk.user;
   if (lastId === (user?.id ?? '')) return;
   failed = false;
+  clearSongs();
   member = '';
   $<HTMLDialogElement>('songs').close();
   lastId = user?.id ?? '';

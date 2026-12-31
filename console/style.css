@@ -2338,3 +2338,14 @@ body.mercury { --ink: #e6ecff; }
 #attachments details div {margin:6px 0}
 #songs #attachments button {font-size:13px;overflow-wrap:anywhere}
 #take button {margin:3px 4px 3px 0;overflow-wrap:anywhere}
+
+#album img {flex:none;width:84px;height:84px;object-fit:cover;border-radius:12px}
+#album .song-line button:first-child {flex:1;text-align:left;overflow-wrap:anywhere}
+#album .song-line button:not(:first-child) {width:44px}
+#album .song-line button:disabled,#album .pill:disabled {opacity:.5}
+#album p {margin:12px 0}
+#album select {margin:12px 0}
+#songs #album [hidden], #songs #take [hidden] {display:none}
+#songs #take input[type=range],#p-lcd input[type=range] {width:100%;accent-color:#78dfff;touch-action:pan-y}
+@media(max-width:450px){#songs .song-heading {flex-wrap:wrap}#songs .song-heading .pill{padding-inline:12px}#album input{flex:1}}
+#album .pill {margin:4px 6px 4px 0}

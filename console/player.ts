@@ -4,30 +4,45 @@ import { model, motion, watch } from './state';
 import { $ } from './dom';
 
 export const media = new Audio();
-let preview = '';
-export const previewing = (src:string) => preview===src;
-export function previewTake(src:string, parent:HTMLElement, at?:number) {
-  if (!preview) { pause(); mini.hidden=true; }
-  if (preview!==src) media.src=preview=src;
-  media.controls=true;
-  parent.append(media);
+let queue:Upload[] = [], position = 0;
+export const project = () => queue[position];
+export const previewing = (src:string) => project()?.audio === src;
+export function playSongs(items:Upload[], start=0, at?:number) {
+  if (!items.length) return;
+  if (radio.on) radio.stop();
+  queue=items;
+  position=start;
+  radio.ensure();
   media.onloadedmetadata=null;
+  play();
   if (at!==undefined) {
     if (media.readyState) media.currentTime=at;
-    else media.onloadedmetadata=()=>{media.currentTime=at;};
+    else media.onloadedmetadata=()=>{media.currentTime=at;media.onloadedmetadata=null};
   }
-  session('playback');
-  void media.play().catch(()=>{});
 }
-export function stopPreview(){
-  if (!preview) return;
+export function clearSongs(){
+  if (!queue.length) return;
   media.pause();
   media.onloadedmetadata=null;
   media.removeAttribute('src');
   media.load();
-  media.remove();
-  preview='';
+  queue=[];
+  started=false;
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata=null;
   sync();
+}
+export function seekBar(parent:HTMLElement, src?:string) {
+  const bar=document.createElement('input');
+  bar.type='range'; bar.min='0'; bar.step='0.1'; bar.setAttribute('aria-label','Playback position');
+  bar.oninput=()=>{media.currentTime=Number(bar.value)};
+  const update=()=>{
+    bar.hidden=src!==undefined && !previewing(src);
+    bar.max=String(media.duration || 0);
+    bar.value=String(media.currentTime || 0);
+  };
+  media.ontimeupdate=update;
+  update();
+  parent.append(bar);
 }
 media.preload = 'none';
 const mute = $('mute'),
@@ -41,7 +56,7 @@ export const miniOrb = document.createElement('canvas');
 miniOrb.width = miniOrb.height = 96;
 miniOrb.setAttribute('aria-hidden', 'true');
 export function current() {
-  return tracks[index];
+  return project() ?? tracks[index];
 }
 export function playing() {
   return current() ? !media.paused : radio.on;
@@ -53,11 +68,11 @@ export function title() {
   return current()?.title ?? STATIONS[radio.st].name + ' · Synthesized preview';
 }
 function sync() {
-  if (preview) return;
+
   const active = playing();
   mini.hidden = !started;
   mini.textContent = (active ? 'Playing · ' : 'Paused · ') + title();
-  mini.setAttribute('aria-label', 'Open radio. ' + mini.textContent);
+  mini.setAttribute('aria-label', 'Open player. ' + mini.textContent);
   if (active) mini.prepend(miniOrb);
   mini.dataset.playing = String(active);
   duck(active);
@@ -88,7 +103,9 @@ mute.onclick = () => {
 watch('muted', applyMute);
 applyMute();
 
-export function prepare(render: () => void) {
+export function prepare(render: () => void, fromMini=false) {
+  if (queue.length && fromMini) { notify=render; return Promise.resolve(); }
+  clearSongs();
   session('playback');
   radio.ensure();
   duck(true);
@@ -105,13 +122,14 @@ export function minimize() {
   if (!playing()) session('ambient');
 }
 export function play(step = 0) {
-  if (preview) return void media.play().catch(()=>{});
+
   session('playback');
   if (!started) registerMediaControls();
   started = true;
-  if (tracks.length) {
-    index = (index + step + tracks.length) % tracks.length;
-    const url = origin + current().audio;
+  if (queue.length || tracks.length) {
+    if (queue.length) position=(position+step+queue.length)%queue.length;
+    else index = (index + step + tracks.length) % tracks.length;
+    const url = new URL(current().audio,project()?location.origin:origin).href;
     if (media.src !== url) media.src = url;
     void media.play().catch(() => {
       if (media.paused) sync();
@@ -142,10 +160,14 @@ media.addEventListener('playing', () => {
     }
   } catch {}
 });
-media.onended = () => { if (!preview) play(1); };
+media.onended = () => {
+  if(queue.length && position===queue.length-1) return sync();
+  play(1);
+};
 media.onplay = media.onpause = sync;
 media.onerror = () => {
-  if (preview || !tracks.length) return;
+  if (queue.length) { mini.textContent='Playback unavailable · '+title(); return; }
+  if (!tracks.length) return;
   tracks.splice(index, 1);
   index = 0;
   play();

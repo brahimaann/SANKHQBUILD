@@ -57,7 +57,9 @@ function open(fromMini = false) {
       name = document.createElement('span'),
       cv = document.createElement('canvas');
     mq.appendChild(name);
-    pLcd.append(h('h2', '', 'RENAISSANCE RADIO'), big, mq, cv);
+    const entry = fromMini && player.project();
+    pLcd.append(h('h2', '', entry ? entry.station : 'RENAISSANCE RADIO'), big, mq, cv);
+    if (entry) player.seekBar(pLcd);
     const pp = btn('Play', () => (player.playing() ? player.pause() : player.play()));
     const prev = btn('Previous', () => player.play(-1), true);
     const next = btn('Next', () => player.play(1), true);
@@ -67,7 +69,7 @@ function open(fromMini = false) {
       pp.textContent = player.playing() ? 'Pause' : 'Play';
     };
     pp.disabled = prev.disabled = next.disabled = true;
-    void player.prepare(refresh).then(() => {
+    void player.prepare(refresh,fromMini).then(() => {
       pp.disabled = prev.disabled = next.disabled = false;
       refresh();
       if (

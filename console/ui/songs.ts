@@ -1,4 +1,4 @@
-import { media, previewTake, previewing, stopPreview } from '../player';
+import { media, playSongs, previewing, seekBar } from '../player';
 import { $ } from '../dom';
 import { member } from '../account';
 
@@ -11,8 +11,8 @@ let songs: Song[] = [], status = '', artist = '';
 let session: AbortController;
 $('songs-close').onclick = () => dialog.close();
 dialog.onclose = () => {
-  stopPreview();
   session.abort();
+  albums = [];
   songs = [];
   status = artist = '';
   body.replaceChildren();
@@ -29,6 +29,9 @@ export async function openSongs() {
     const data = await res.json();
     if (!Array.isArray(data)) throw Error();
     if (signal.aborted) return;
+    const saved=await fetch(albumsApi,{signal,cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+    if(signal.aborted) return;
+    albums=Array.isArray(saved)?saved:[];
     songs = data;
     list();
   } catch {
@@ -40,8 +43,7 @@ function options(select: HTMLSelectElement, choices: string[], value: string) {
   select.value = value;
 }
 function list() {
-  stopPreview();
-  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button class="pill">New song</button></div>
+  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-albums">Albums</button><button class="pill">New song</button></div>
     <div class="song-line"><select aria-label="Filter by status"><option value="">All statuses</option></select>
     <select aria-label="Filter by artist"><option value="">All artists</option></select></div><div id="song-list"></div>`;
   const [stage, person] = body.querySelectorAll('select');
@@ -49,7 +51,8 @@ function list() {
   if (!names.has(artist)) artist = '';
   options(stage, statuses, status);
   options(person, [...names].sort(), artist);
-  body.querySelector('button')!.onclick = () => edit();
+  $('to-albums').onclick=albumsList;
+  body.querySelector<HTMLButtonElement>('.pill')!.onclick = () => edit();
   function filter() {
     status = stage.value;
     artist = person.value;
@@ -205,12 +208,13 @@ function materials(song: Song) {
       const name=document.createElement('b');
       name.textContent='V'+(versions.length-versions.indexOf(active))+' · '+active.name;
       take.append(name);
-      button(take,'Play',()=>previewTake(src,take));
-      if (previewing(src)) take.append(media); else stopPreview();
+      const listen=(at?:number)=>playSongs([entry(song,src)],0,at);
+      button(take,'Play / Pause',()=>previewing(src)&&!media.paused?media.pause():listen());
+      seekBar(take,src);
       let noteId = '';
       for(const n of active.notes) {
         const line = document.createElement('div');
-        button(line,clock(n.seconds)+' · '+n.text+' — '+n.by,()=>previewTake(src,take,n.seconds));
+        button(line,clock(n.seconds)+' · '+n.text+' — '+n.by,()=>listen(n.seconds));
         if(song.editable) button(line,'Edit',()=>{
           const [time,text]=take.querySelectorAll('input');
           time.value=clock(n.seconds); text.value=n.text; text.focus(); noteId=n.id;
@@ -231,7 +235,7 @@ function materials(song: Song) {
         take.append(notes);
       }
     }
-    if (!active) stopPreview();
+
     for(const kind of ['Versions','Stems','Sessions','Lyrics','Art']){
       const group=all.filter(a=>a.kind===kind);
       if(!group.length) continue;
@@ -239,7 +243,7 @@ function materials(song: Song) {
       d.innerHTML='<summary>'+kind+' · '+group.length+'</summary>';
       for(const a of group){
         const row=document.createElement('div'),path='file='+a.id;
-        if(kind==='Versions') button(row,'V'+(group.length-group.indexOf(a))+' · '+a.name,()=>{stopPreview();selected=a.id;render()});
+        if(kind==='Versions') button(row,'V'+(group.length-group.indexOf(a))+' · '+a.name,()=>{selected=a.id;render()});
         else {
           const link=document.createElement('a');
           link.href=url+'?'+path+'&download';link.textContent=a.name;row.append(link);
@@ -254,4 +258,99 @@ function materials(song: Song) {
     }
   }
   render();
+}
+
+type Album = {id:string;title:string;items:string[];cover:string;editable:boolean};
+const albumsApi=api+'/albums';
+let albums:Album[]=[];
+const fileUrl=(s:Song,id:string)=>api+'/'+s.id+'/assets?file='+id;
+function entry(s:Song, audio:string, station='Song Projects', art=s.cover && fileUrl(s,s.cover)){
+  return {kind:'Song', title:s.title, audio, station, art, by:s.credits.map(c=>c.name).join(', ')};
+}
+function albumsList(){
+  body.innerHTML='<button id="to-songs">‹ Songs</button><div class="song-heading"><h2>Albums</h2><button class="pill">New album</button></div><div id="song-list"></div>';
+  $('to-songs').onclick=list;
+  body.querySelector<HTMLButtonElement>('.pill')!.onclick=()=>albumPage();
+  if(!albums.length) $('song-list').textContent='Add Mastered or Out songs and choose artwork from their files.';
+  for(const a of albums){
+    const row=document.createElement('button');
+    row.textContent=a.title+' · '+a.items.length;
+    row.onclick=()=>albumPage(a);
+    $('song-list').append(row);
+  }
+}
+function albumPage(album?:Album){
+  const allowed=songs.filter(s=>['Mastered','Out'].includes(s.status));
+  const items=(album?.items||[]).flatMap(id=>allowed.filter(s=>s.id===id));
+  const editable=!album||album.editable;
+  body.innerHTML=`<button id="back-albums">‹ Albums</button>
+    <form id="album"><div class="song-heading"><img alt="Album cover" hidden>
+    <input required maxlength="80" placeholder="Album title" aria-label="Album title"></div>
+    <select aria-label="Choose cover"></select><div id="sequence"></div>
+    <select aria-label="Add song"></select><p role="status"></p>
+    <button type="button" id="play-all" class="pill">Play album</button>
+    <button class="pill" type="submit">Save album</button></form>`;
+  $('back-albums').onclick=albumsList;
+  const form=$<HTMLFormElement>('album'), name=form.querySelector('input')!, img=form.querySelector('img')!;
+  const [cover,add]=form.querySelectorAll('select'), error=form.querySelector('p')!;
+  const save=form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  name.value=album?.title||'';
+  name.readOnly=add.hidden=cover.hidden=save.hidden=!editable;
+  let artwork=album?.cover||'';
+  function render(){
+    const arts=items.flatMap(s=>(s.assets||[]).filter(f=>f.kind==='Art').map(f=>({s,f})));
+    const chosen=arts.find(x=>x.f.id===artwork)||arts[0];
+    artwork=chosen?.f.id||'';
+    cover.replaceChildren(new Option('Add artwork to a song first',''));
+    for(const {s,f} of arts) cover.add(new Option(s.title+' · '+f.name,f.id));
+    if(chosen) cover.options[0].remove();
+    cover.value=artwork;
+    img.hidden=!chosen;
+    if(chosen) img.src=fileUrl(chosen.s,artwork);
+    cover.onchange=()=>{artwork=cover.value;render()};
+    add.replaceChildren(new Option('＋ Add a finished song',''));
+    for(const s of allowed) if(!items.includes(s)) add.add(new Option(s.title,s.id));
+    add.onchange=()=>{const s=allowed.find(x=>x.id===add.value);if(s) items.push(s);render()};
+    error.textContent=!allowed.length?'Mark a song Mastered or Out first.':!chosen && items.length?'Upload artwork to an included song.':'';
+    save.disabled=!chosen;
+    const queue=items.flatMap(s=>{
+      const bounce=s.assets?.find(f=>f.kind==='Versions');
+      return bounce?[entry(s,fileUrl(s,bounce.id),name.value||'Album',chosen?img.src:undefined)]:[];
+    });
+    const start=$<HTMLButtonElement>('play-all');
+    start.disabled=!queue.length;
+    start.onclick=()=>playSongs(queue);
+    $('sequence').replaceChildren();
+    items.forEach((s,i)=>{
+      const row=document.createElement('div');
+      row.className='song-line';
+      const index=queue.findIndex(t=>t.audio.startsWith(api+'/'+s.id+'/'));
+      const control=(label:string,run:()=>void,disabled=false)=>{
+        const b=document.createElement('button');
+        b.type='button'; b.textContent=label; b.onclick=run; b.disabled=disabled; row.append(b);
+        const action=label==='↑'?'Move up':label==='↓'?'Move down':label==='×'?'Remove':'';
+        if(action) b.setAttribute('aria-label', action+' '+s.title);
+      };
+      control((i+1)+' · '+s.title+(index<0?' · No bounce':' ▶'),()=>playSongs(queue,index),index<0);
+      if(editable){
+        for(const d of [-1,1]) control(d<0?'↑':'↓',()=>{items.splice(i+d,0,...items.splice(i,1));render()},!items[i+d]);
+        control('×',()=>{items.splice(i,1);render()});
+      }
+      $('sequence').append(row);
+    });
+  }
+  render();
+  const signal=session.signal;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(!editable) return;
+    save.disabled=true;
+    try{
+      const res=await fetch(albumsApi,{method:'POST',headers:{'Content-Type':'application/json'},signal,
+        body:JSON.stringify({id:album?.id,title:name.value,items:items.map(s=>s.id),cover:artwork})});
+      const result=await res.json();
+      if(!res.ok || !Array.isArray(result)) throw Error(result.error||'Album unavailable');
+      if(!signal.aborted){albums=result;albumsList()}
+    }catch(e){save.disabled=false;error.textContent=String(e)}
+  };
 }
