@@ -2488,3 +2488,25 @@ body:not(.in-items) #scope {visibility:hidden}
 #cities nav button {text-transform:capitalize}
 #ui #deck #list .row .t {text-shadow:0 1px 4px #071646,0 0 12px #061142}
 body:not(.in-items) #ui #list {opacity:1}
+
+/* Loop mode, minimized further (Brahima, 2027-01-01): while spinning the main loop the item words shrink to a
+   small, faint column tucked against the right edge; they come back to full size when you step into the items. */
+body:not(.in-items) #ui #deck #list {
+  opacity: 0.38;
+  transform: scale(0.72);
+  transform-origin: right center;
+  transition: opacity 0.25s, transform 0.25s;
+}
+body:not(.in-items) #ui #deck #list .row {
+  min-height: 30px !important;
+}
+body:not(.in-items) #ui #deck #list .row .t {
+  font-size: 11px !important;
+  letter-spacing: 0.16em;
+}
+body:not(.in-items) #ui #deck #list .bead {
+  opacity: 0 !important;
+}
+body.in-items #ui #deck #list {
+  transition: opacity 0.25s, transform 0.25s;
+}
