@@ -180,7 +180,25 @@ try {
       }))});
       return route.fulfill({json:{...route.request().postDataJSON(),id:'1',editable:true}});
     }
-    if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew' } });
+    if(url.pathname.startsWith('/api/files/crew/')){
+      const base='/api/files/crew/Session%20%231/';
+      if(url.pathname==='/api/files/crew/') return route.fulfill({json:{rights:'view',entries:[{name:'Session #1',isDir:true}]}});
+      if(url.pathname===base.slice(0,-1)||url.pathname.startsWith(base)){
+        if(url.searchParams.has('list')) return route.fulfill({json:{rights:'upload',entries:
+          ['Cover.jpg','Mix.wav','Reel.mp4','Notes.pdf'].map((name,i)=>({name,size:324000*(i+1)}))}});
+        if(route.request().method()==='PUT'){
+          assert.equal(url.pathname,base+'Cover.jpg');
+          assert.equal(url.searchParams.get('chunk'),'0');
+          assert.equal(url.searchParams.has('replace'),false);
+          assert.equal(route.request().postData(),'sample');
+          return route.fulfill({json:{ok:true,name:'Cover (2).jpg'}});
+        }
+        if(url.searchParams.has('download')) return route.fulfill({headers:{'content-disposition':'attachment; filename="Cover.jpg"'},body:'image'});
+        if(url.pathname.endsWith('.jpg')) return route.fulfill({path:'dist/favicon.svg',contentType:'image/svg+xml'});
+        return route.fulfill({contentType:'text/plain',body:'preview'});
+      }
+    }
+    if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew',spaces:[{id:'crew',name:'Studio',online:true}] } });
     if (url.pathname === '/api/logout') {
       loggedOut = route.request().method() === 'POST';
       return route.fulfill({ json: { ok: loggedOut } });
@@ -265,6 +283,29 @@ try {
     assert.match(await songs.locator('#sequence button').first().innerText(),/Blue Hour/);
 
     await account.keyboard.press('Escape');
+    await account.keyboard.press('Enter');
+    await songs.locator('#to-files').click();
+    const files=songs.locator('#team-files');
+    await files.getByText('Studio').click();
+    await files.getByText('View only').waitFor();
+    assert.equal(await files.locator('.pill').isVisible(),false);
+    await files.getByText('Session #1').click();
+    await files.getByText('Cover.jpg').waitFor();
+    if(process.argv.includes('--files')) await account.screenshot({path:'screens/files-'+theme+'.png'});
+    for(const [name,tag] of [['Cover.jpg','img'],['Mix.wav','audio'],['Reel.mp4','video'],['Notes.pdf','iframe']]){
+      await files.getByText(name).click();
+      await files.locator(tag).waitFor();
+      assert.equal(await files.locator(tag).getAttribute('src'),'/api/files/crew/Session%20%231/'+name);
+      if(tag==='img'){
+        const [download]=await Promise.all([account.waitForEvent('download'),files.locator('a').click()]);
+        assert.equal(download.suggestedFilename(),'Cover.jpg');
+      }
+      await files.getByText('‹ Back').click();
+    }
+    await files.getByText('Upload',{exact:true}).waitFor();
+    await files.locator('input').setInputFiles({name:'Cover.jpg',mimeType:'image/jpeg',buffer:Buffer.from('sample')});
+    await files.getByText('Uploaded Cover (2).jpg').waitFor();
+    await account.keyboard.press('Escape');
     await account.keyboard.press('1');
     await hud.click();
     loggedOut = false;
@@ -285,6 +326,7 @@ try {
     await songs.getByText('Cancel').click();
     await songs.getByText('+ Post').click();
     await songs.getByLabel('Title').waitFor();
+
   }
   await account.close();
   assert.deepEqual(errors, []);

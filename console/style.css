@@ -2423,3 +2423,18 @@ body:not(.in-items) #deck {
 #deck {
   transition: opacity 0.25s;
 }
+
+#songs #team-files [hidden] {display:none}
+#team-files {overflow-wrap:anywhere}
+#team-files nav {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#team-files nav button+button:before {content:'›  ';opacity:.7}
+#songs #team-files nav button {border:none;background:none;padding:4px;text-decoration:underline}
+#songs #team-files nav button:last-child {text-decoration:none;font-weight:700}
+#team-files output {margin-bottom:8px;font-size:14px}
+#songs #file-list>button {display:grid;align-items:center;text-align:left;grid-template-columns:46px 1fr auto;gap:10px;width:100%;margin-top:6px;background:linear-gradient(120deg,#153673,#071631);color:white}
+#file-list span {background:#74c6f12e;color:#9deaff;text-align:center;font:700 12px/36px Jakarta;border-radius:9px}
+#songs #file-list small {color:#c2ddff;margin:0}
+#file-list a {background:#133470;color:white;padding:11px 16px;border-radius:16px;text-decoration:none}
+#file-list :is(img,video,audio,iframe) {display:block;width:100%;margin:14px auto;max-height:50dvh;object-fit:contain;border:none;border-radius:12px}
+#file-list iframe {height:50dvh;background:white}
+#file-list img {touch-action:pinch-zoom pan-y}

@@ -1,3 +1,4 @@
+import { files } from './files';
 import { published } from '../feeds';
 import { media, playSongs, previewing, seekBar } from '../player';
 import { $ } from '../dom';
@@ -47,7 +48,7 @@ function options(select: HTMLSelectElement, choices: string[], value: string) {
   select.value = value;
 }
 function list() {
-  body.innerHTML = `<div class="song-heading"><h2>Songs</h2><button id="to-takes">Crew takes</button><button id="to-albums">Albums</button><button class="pill">New song</button></div>
+  body.innerHTML = `<div class="song-heading"><h2>Projects</h2><button id="to-files">Files</button><button id="to-takes">Crew takes</button><button id="to-albums">Albums</button><button class="pill">New song</button></div>
     <div class="song-line"><select aria-label="Filter by status"><option value="">All statuses</option></select>
     <select aria-label="Filter by artist"><option value="">All artists</option></select></div><div id="song-list"></div>`;
   const [stage, person] = body.querySelectorAll('select');
@@ -55,6 +56,7 @@ function list() {
   if (!names.has(artist)) artist = '';
   options(stage, statuses, status);
   options(person, [...names].sort(), artist);
+  $('to-files').onclick=()=>files(body,session.signal,list);
   $('to-takes').onclick=picks;
   $('to-albums').onclick=albumsList;
   body.querySelector<HTMLButtonElement>('.pill')!.onclick = () => edit();
