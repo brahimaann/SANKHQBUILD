@@ -7,7 +7,6 @@ export type Upload = {
   by: string;
   art?: string;
 };
-type Directory = { posts: { title: string }[] };
 async function get<T>(path: string): Promise<T | null> {
   if (location.origin !== origin) return null;
   const controller = new AbortController();
@@ -21,7 +20,6 @@ async function get<T>(path: string): Promise<T | null> {
     clearTimeout(timer);
   }
 }
-export const directory = get<Directory>('/api/public/directory');
 export async function published(signal?:AbortSignal):Promise<Upload[]> {
   const res=await fetch('/api/public/songs',{signal,cache:'no-store'});
   if(!res.ok) throw Error('Unavailable');

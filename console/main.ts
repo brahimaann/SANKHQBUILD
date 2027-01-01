@@ -1,3 +1,4 @@
+import { cities } from './ui/cities';
 import { board } from './ui/songs';
 import './account';
 import { previewOrb } from './ui/preview';
@@ -56,8 +57,10 @@ function quality(ms: number) {
   }
   frames = sample = 0;
 }
-if (Q.has('skip') || Q.has('verses')) {
-  if(Q.has('verses')) board();
+const journal = /^#cities(\/|$)/.test(location.hash);
+if (Q.has('skip') || Q.has('verses') || journal) {
+  if(journal) void cities();
+  else if(Q.has('verses')) board();
   gate.classList.add('gone');
   model.state = 'menu';
   ui.classList.add('on');

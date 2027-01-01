@@ -1,9 +1,8 @@
-type Kind = 'verses' | 'releases' | 'songs' | 'motion' | 'link' | 'radio' | 'theme' | 'sound';
+type Kind = 'verses' | 'releases' | 'songs' | 'motion' | 'blog' | 'writers' | 'account' | 'radio' | 'theme' | 'sound';
 interface Item {
   t: string;
   s: string;
   kind: Kind;
-  url?: string;
   body?: string;
 }
 interface Cat {
@@ -31,8 +30,7 @@ async function load(): Promise<Cat[]> {
           (i: Item) =>
             typeof i.t === 'string' &&
             typeof i.s === 'string' &&
-            ['verses', 'releases', 'songs', 'motion', 'radio', 'theme', 'sound', 'link'].includes(i.kind) &&
-            (i.kind !== 'link' || i.url?.startsWith('https://')),
+            ['verses', 'releases', 'songs', 'motion', 'radio', 'theme', 'sound', 'blog', 'writers', 'account'].includes(i.kind),
         ),
     )
   )

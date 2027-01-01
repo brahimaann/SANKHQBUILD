@@ -1,6 +1,6 @@
 import { board, openSongs, releases } from './songs';
 import { installPreview } from './preview';
-import { directory } from '../feeds';
+import { cities } from './cities';
 import * as THREE from 'three';
 import { sfx } from '../audio';
 import { CATS } from '../content';
@@ -72,13 +72,7 @@ CATS.forEach((_, i) => {
   orbs.appendChild(o);
 });
 let announceTimer = 0;
-directory.then((data) => {
-  const title = data?.posts?.[0]?.title;
-  if (title) {
-    CATS[0].blurb = 'Latest · ' + title;
-    describe();
-  }
-});
+
 function describe() {
   const c = CATS[model.cat],
     it = c.items[model.sel[model.cat]];
@@ -102,9 +96,12 @@ function describe() {
   descS.textContent = model.focus === 'cats' ? c.blurb : W < H ? it.s : (it.body ?? it.s);
 }
 function open() {
-  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'verses') return board();
-  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'releases') return void releases();
-  if (CATS[model.cat].items[model.sel[model.cat]].kind === 'songs') return void openSongs();
+  const kind=CATS[model.cat].items[model.sel[model.cat]].kind;
+  if(kind==='blog'||kind==='writers') return void cities(kind==='writers');
+  if(kind==='account') return $('account').click();
+  if(kind==='verses') return board();
+  if(kind==='releases') return void releases();
+  if(kind==='songs') return void openSongs();
   showPanel();
 }
 function renderList() {

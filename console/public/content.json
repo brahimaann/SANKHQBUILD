@@ -3,48 +3,29 @@
     {
       "id": "cities",
       "label": "CITIES",
-      "blurb": "Latest · Viper",
+      "blurb": "New writing from the crew.",
       "items": [
         {
-          "t": "Heart of the Cities",
-          "s": "Profiles from the Twin Cities.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/cities"
+          "t": "Latest",
+          "s": "Read the newest posts.",
+          "kind": "blog"
         },
         {
-          "t": "Essays & Manifestos",
-          "s": "Read the latest essays.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/cities/essays"
-        },
-        {
-          "t": "Field Notes",
-          "s": "Reports from sessions, shoots and shows.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/cities/field-notes"
-        },
-        {
-          "t": "Moodboard",
-          "s": "Browse the photo moodboard.",
-          "kind": "link",
-          "url": "https://sanktuary.studio/cities/moodboard"
+          "t": "Writers",
+          "s": "Browse by author.",
+          "kind": "writers"
         }
       ]
     },
     {
       "id": "library",
       "label": "LIBRARY",
-      "blurb": "Song projects and Renaissance Radio.",
+      "blurb": "Radio, releases and projects.",
       "items": [
         {
-          "t": "Renaissance Radio",
+          "t": "Radio",
           "s": "Listen while you browse.",
           "kind": "radio"
-        },
-        {
-          "t": "Song Projects",
-          "s": "Browse and credit crew songs.",
-          "kind": "songs"
         },
         {
           "t": "Out now",
@@ -55,6 +36,11 @@
           "t": "Open Verses",
           "s": "Post a beat or hop on a hook.",
           "kind": "verses"
+        },
+        {
+          "t": "Projects",
+          "s": "Songs, albums and team files.",
+          "kind": "songs"
         }
       ]
     },
@@ -63,6 +49,11 @@
       "label": "SYSTEM",
       "blurb": "Set up your console.",
       "items": [
+        {
+          "t": "Account",
+          "s": "Sign in or manage your session.",
+          "kind": "account"
+        },
         {
           "t": "Theme",
           "s": "Ice or Mercury",

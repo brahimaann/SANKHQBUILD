@@ -13,7 +13,7 @@ export function save(key: string, value: string) {
     localStorage.setItem('skc-' + key, value);
   } catch {}
 }
-const initial = Math.max(
+const initial = location.hash.startsWith('#cities') ? 0 : Math.max(
   0,
   CATS.findIndex((c) => c.id === read('section')),
 );

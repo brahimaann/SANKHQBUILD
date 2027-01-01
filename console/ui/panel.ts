@@ -32,25 +32,7 @@ function open(fromMini = false) {
     pBody.appendChild(b);
     return b as HTMLButtonElement;
   };
-  if (it.kind === 'link') {
-    pLcd.append(h('h2', '', it.t), h('p', '', it.body ?? it.s));
-    const a = h('a', 'pill', 'Enter  \u203A') as HTMLAnchorElement;
-    a.href = it.url!;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    const art = document
-      .querySelector<HTMLElement>('#scope .scope-frame:last-child .art')
-      ?.cloneNode(true) as HTMLElement | undefined;
-    if (art) {
-      art.classList.add('reader-art');
-      art.setAttribute('aria-hidden', 'true');
-      pLcd.prepend(art);
-    }
-    pLcd.append(h('div', 'reader-route', a.hostname + a.pathname));
-    a.addEventListener('click', () => sfx.ok());
-    pBody.appendChild(a);
-    btn('Back', close, true);
-  } else if (it.kind === 'radio') {
+  if (it.kind === 'radio') {
     radio.ensure();
     const big = h('div', 'big', '00:00'),
       mq = h('div', 'marquee', ''),

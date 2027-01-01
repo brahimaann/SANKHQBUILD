@@ -91,7 +91,8 @@ export function files(body: HTMLElement, signal: AbortSignal, back: ()=>void) {
     list.innerHTML = '<section><div class="song-heading"><button>‹ Back</button><a download>Download ↓</a></div><b></b></section>';
     const panel = list.querySelector('section')!, src = url(name);
     panel.querySelector('button')!.onclick = ()=>void browse();
-    panel.querySelector('a')!.href = src+'?download';
+    const download=panel.querySelector('a')!;
+    download.href=src+'?download'; download.download=name;
     panel.querySelector('b')!.textContent = name;
     status.textContent = size(bytes);
     const kind = /\.(png|jpe?g|gif|webp|avif|heic|tiff?|bmp)$/i.test(name)?'img':

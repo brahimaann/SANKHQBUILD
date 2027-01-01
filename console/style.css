@@ -2438,3 +2438,53 @@ body:not(.in-items) #deck {
 #file-list :is(img,video,audio,iframe) {display:block;width:100%;margin:14px auto;max-height:50dvh;object-fit:contain;border:none;border-radius:12px}
 #file-list iframe {height:50dvh;background:white}
 #file-list img {touch-action:pinch-zoom pan-y}
+
+/* Keep the word list visible when the preview fades out. */
+body:not(.in-items) #ui #deck {opacity:1;pointer-events:none}
+body:not(.in-items) #scope {visibility:hidden}
+#ui #deck #list {width:min(100%,230px);align-self:flex-end;pointer-events:auto;padding:0}
+#ui #deck #list .row {min-height:44px!important;justify-content:flex-end;text-align:right;margin:0;transform:none}
+#ui #deck #list .row .t {font:600 13px var(--disp)!important;letter-spacing:.09em;text-transform:uppercase}
+#ui #deck #list .current .t {opacity:1}
+#ui #deck #list .current .bead {opacity:1}
+@media(orientation:portrait){#ui #deck {top:49%;right:6%;width:80%;bottom:calc(135px + env(safe-area-inset-bottom))}}
+#cities {width:min(980px,96vw);max-height:92dvh;padding:0 0 36px;border:1px solid #c6deff;border-radius:24px;background:#eff5ff;color:#112657;font:500 16px/1.55 Jakarta,sans-serif;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;overflow-wrap:anywhere}
+#cities::backdrop {background:#030e28a8}
+.mercury #cities {background:#0b1736;color:#f1f6ff}
+#cities [hidden]{display:none}
+#cities header {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;background:linear-gradient(#234883,#071a40);color:white;padding:5px 16px;border-bottom:2px solid #6df4ff;font:700 17px var(--wide);letter-spacing:.1em}
+#cities button {background:none;color:inherit;font:inherit;min-height:44px;border:0;cursor:pointer}
+#cities #city-close {margin-left:auto;font:28px Jakarta;min-width:44px}
+#cities #city-back {font:600 15px Jakarta}
+#cities :focus-visible {outline:3px solid #53bfff;outline-offset:-3px}
+#journal,#article {padding:0 clamp(14px,3vw,34px)}
+#cities nav {display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+#cities .chips button,#article button {border-radius:26px;padding:6px 15px;background:#7895cb29;font-size:14px}
+#cities .chips [aria-pressed=true] {color:white;background:#2259c6}
+#cities .writers {flex-direction:column}
+#cities .writers button {display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #7495bf66;font-size:22px}
+.city-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+#cities .city-grid button {text-align:left;align-self:start;padding:0}
+.city-art {position:relative;display:grid;place-content:center;overflow:hidden;aspect-ratio:2.2;border-radius:16px;color:#ffffffbf;font:700 70px var(--wide);background:repeating-radial-gradient(ellipse at 80% 110%,transparent 0 10px,#fff3 11px 12px),linear-gradient(138deg,#07153a,hsl(var(--h) 66% 44%),#8edde6)}
+.city-art img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cities :is(h1,h2,h3) {font:800 23px/1.2 Jakarta;margin:14px 0 7px}
+#cities small {opacity:.8;font-size:14px}
+#cities .city-grid p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:8px 0 0}
+#cities .city-grid button:first-child {grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:24px;padding-bottom:22px;border-bottom:1px solid #859bc466}
+#cities .city-grid button:first-child p {-webkit-line-clamp:3}
+#cities .city-grid button:first-child .city-art {aspect-ratio:1.6}
+#cities .city-grid button:first-child h2,#cities h1 {font-size:clamp(28px,3.4vw,41px);letter-spacing:-.035em}
+#article {max-width:calc(65ch + 6vw);margin:22px auto;font-size:18px;line-height:1.75;user-select:text;-webkit-user-select:text}
+#article p {white-space:pre-wrap}
+#article button {margin-left:10px}
+#article a {color:inherit;text-decoration:underline}
+@media(max-width:680px){
+  #cities .city-grid,#cities .city-grid button:first-child {display:block}
+  #cities .city-grid button {width:100%;margin-bottom:24px}
+  #article {font-size:17px}
+  #cities .chips button {padding-inline:10px}
+}
+
+#cities nav button {text-transform:capitalize}
+#ui #deck #list .row .t {text-shadow:0 1px 4px #071646,0 0 12px #061142}
+body:not(.in-items) #ui #list {opacity:1}

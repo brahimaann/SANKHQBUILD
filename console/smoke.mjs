@@ -36,8 +36,8 @@ try {
     await city.waitForFunction(() => document.querySelector('.orb'));
     await city.locator('#gate').click();
     for (const [name, width, height, ms] of [
-      ['city', 960, 540, 900],
-      ['city-phone', 390, 844, 1500],
+      ['intro-city', 960, 540, 900],
+      ['intro-city-phone', 390, 844, 1500],
       ['skyline', 960, 540, 2550],
     ]) {
       await city.setViewportSize({ width, height });
@@ -60,10 +60,52 @@ try {
     await page.locator('.orb').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label'))),
     ['CITIES', 'LIBRARY', 'SYSTEM'],
   );
+  const tabs=()=>page.locator('#list .row .t').allTextContents();
+  assert.deepEqual(await tabs(),['Latest','Writers']);
+  const sample=[
+    {id:'viper',title:'Viper',author:'Stoet',date:'2026-12-31',image:'/cities-cover.webp',excerpt:'The night train draws a silver line across the city. I follow it home.'},
+    {id:'light',title:'Last Light',author:'Baba',date:'2026-12-30',excerpt:'Two windows still lit on the other side of the river.',external:'https://example.substack.com/p/light'},
+    {id:'day',title:'Daybreak',author:'Princess Babygirl',date:'2026-12-29',excerpt:'Morning arrives in the studio.'}
+  ];
+  let empty=false;
+  await page.route('**/api/blog',route=>route.fulfill({json:{posts:empty?[]:sample}}));
+  await page.route('**/api/blog/post/viper',route=>route.fulfill({json:{...sample[0],body:'### I\nLine one\nLine two\n\n<em>Plain text</em>'}}));
   await key('ArrowRight');
   await key('Enter');
-  await page.waitForSelector('#panel.on a[href="https://sanktuary.studio/cities"]');
+  const cards=page.locator('.city-grid button');
+  await cards.first().waitFor();
+  assert.ok(await cards.count()>=1);
+  if(process.argv.includes('--screens')||process.argv.includes('--cities')){
+    for(const [name,width,height] of [['city-phone',390,844],['city',1100,780]]){
+      await page.setViewportSize({width,height});
+      await page.waitForTimeout(600);
+      await page.screenshot({path:'screens/'+name+'.png'});
+    }
+    await page.setViewportSize({width:960,height:540});
+  }
+  await cards.first().click();
+  await page.locator('#article h1').getByText('Viper').waitFor();
+  assert.equal(await page.locator('#article p').first().textContent(),'Line one\nLine two');
+  assert.equal(await page.locator('#article em').count(),0);
+  await page.locator('#city-back').click();
+  await cards.first().waitFor();
+  await page.locator('.chips').getByText('Baba').click();
+  assert.equal(await cards.count(),1);
+  await cards.first().click();
+  await page.locator('#article a').waitFor();
+  await page.locator('#city-close').click();
+  await page.waitForURL(url=>!url.hash);
+  await key('ArrowDown');
+  await key('Enter');
+  await page.locator('.writers').getByText('Stoet').click();
+  await cards.first().waitFor();
   await key('Escape');
+  await key('ArrowUp');
+  empty=true;
+  await key('Enter');
+  await page.getByText('No posts yet').waitFor();
+  await key('Escape');
+  empty=false;
   await key('ArrowLeft');
   if (process.argv.includes('--screens')) {
     for (const theme of ['ice', 'mercury']) {
@@ -90,6 +132,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
+  assert.deepEqual(await tabs(),['Radio','Out now','Open Verses','Projects']);
   await page.locator('.orb[aria-label="LIBRARY"]').click();
   await page.locator('.row').first().focus();
   await key('Enter');
@@ -120,6 +163,8 @@ try {
   await page.waitForSelector('#ui.on');
   await page.locator('.orb[aria-label="SYSTEM"]').click();
   await key('ArrowRight');
+  assert.deepEqual(await tabs(),['Account','Theme','Sound','Reduced motion']);
+  await key('ArrowDown');
   await key('Enter');
   await page.locator('#panel').getByRole('button', { name: 'Mercury', exact: true }).click();
   await key('Escape');
@@ -127,7 +172,7 @@ try {
   await page.waitForSelector('body.mercury');
   await page.locator('#gate').click();
   await page.waitForSelector('#ui.on');
-  await page.locator('#list .row').nth(2).focus();
+  await page.locator('#list .row').nth(3).focus();
   await key('Enter');
   await page.locator('#panel').getByText('On', { exact: true }).click();
   await key('2');
@@ -152,6 +197,8 @@ try {
     await key('2');
     await page.waitForSelector('.orb[aria-label="LIBRARY"].on');
   }
+  await page.goto(server.resolvedUrls.local[0]+'?skip&reader#cities/viper');
+  await page.locator('#article h1').getByText('Viper').waitFor();
   await page.close();
   // Serve this build at the production origin in an isolated context. No real credentials or requests.
   const account = await browser.newPage({ reducedMotion: 'reduce' });
@@ -185,16 +232,18 @@ try {
       if(url.pathname==='/api/files/crew/') return route.fulfill({json:{rights:'view',entries:[{name:'Session #1',isDir:true}]}});
       if(url.pathname===base.slice(0,-1)||url.pathname.startsWith(base)){
         if(url.searchParams.has('list')) return route.fulfill({json:{rights:'upload',entries:
-          ['Cover.jpg','Mix.wav','Reel.mp4','Notes.pdf'].map((name,i)=>({name,size:324000*(i+1)}))}});
+          ['Cover.png','Mix.wav','Reel.mp4','Notes.pdf'].map((name,i)=>({name,size:324000*(i+1)}))}});
         if(route.request().method()==='PUT'){
-          assert.equal(url.pathname,base+'Cover.jpg');
+          assert.equal(url.pathname,base+'Cover.png');
           assert.equal(url.searchParams.get('chunk'),'0');
           assert.equal(url.searchParams.has('replace'),false);
           assert.equal(route.request().postData(),'sample');
-          return route.fulfill({json:{ok:true,name:'Cover (2).jpg'}});
+          return route.fulfill({json:{ok:true,name:'Cover (2).png'}});
         }
-        if(url.searchParams.has('download')) return route.fulfill({headers:{'content-disposition':'attachment; filename="Cover.jpg"'},body:'image'});
-        if(url.pathname.endsWith('.jpg')) return route.fulfill({path:'dist/favicon.svg',contentType:'image/svg+xml'});
+        if(url.pathname.endsWith('.png')) return route.fulfill({
+          contentType:'image/png',headers:url.searchParams.has('download')?{'content-disposition':'attachment; filename="Cover.png"'}:{},
+          body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')
+        });
         return route.fulfill({contentType:'text/plain',body:'preview'});
       }
     }
@@ -230,7 +279,7 @@ try {
     const hud = account.locator('#account');
     await account.keyboard.press('2');
     await account.keyboard.press('ArrowRight');
-    await account.keyboard.press('ArrowDown');
+    for(let i=0;i<3;i++) await account.keyboard.press('ArrowDown');
     await account.keyboard.press('Enter');
     await account.waitForSelector('#si-name');
     assert.equal(await account.locator('#songs[open]').count(), 0);
@@ -290,21 +339,22 @@ try {
     await files.getByText('View only').waitFor();
     assert.equal(await files.locator('.pill').isVisible(),false);
     await files.getByText('Session #1').click();
-    await files.getByText('Cover.jpg').waitFor();
+    await files.getByText('Cover.png').waitFor();
     if(process.argv.includes('--files')) await account.screenshot({path:'screens/files-'+theme+'.png'});
-    for(const [name,tag] of [['Cover.jpg','img'],['Mix.wav','audio'],['Reel.mp4','video'],['Notes.pdf','iframe']]){
+    for(const [name,tag] of [['Cover.png','img'],['Mix.wav','audio'],['Reel.mp4','video'],['Notes.pdf','iframe']]){
       await files.getByText(name).click();
       await files.locator(tag).waitFor();
       assert.equal(await files.locator(tag).getAttribute('src'),'/api/files/crew/Session%20%231/'+name);
       if(tag==='img'){
+        assert.match(await files.locator('a').getAttribute('href'),/\?download$/);
         const [download]=await Promise.all([account.waitForEvent('download'),files.locator('a').click()]);
-        assert.equal(download.suggestedFilename(),'Cover.jpg');
+        assert.equal(download.suggestedFilename(),'Cover.png');
       }
       await files.getByText('‹ Back').click();
     }
     await files.getByText('Upload',{exact:true}).waitFor();
-    await files.locator('input').setInputFiles({name:'Cover.jpg',mimeType:'image/jpeg',buffer:Buffer.from('sample')});
-    await files.getByText('Uploaded Cover (2).jpg').waitFor();
+    await files.locator('input').setInputFiles({name:'Cover.png',mimeType:'image/png',buffer:Buffer.from('sample')});
+    await files.getByText('Uploaded Cover (2).png').waitFor();
     await account.keyboard.press('Escape');
     await account.keyboard.press('1');
     await hud.click();
@@ -315,7 +365,7 @@ try {
     assert.equal(await hud.textContent(), 'Sign in');
     await account.locator('#identity-close').click();
     await account.waitForSelector('.orb[aria-label="CITIES"].on');
-    for(const key of ['2','ArrowRight','ArrowDown','Enter']) await account.keyboard.press(key);
+    for(const key of ['2','ArrowRight','ArrowUp','ArrowUp','Enter']) await account.keyboard.press(key);
     await songs.getByText('Daylight').waitFor();
     await account.keyboard.press('Escape');
     await account.keyboard.press('ArrowDown');
