@@ -1,0 +1,75 @@
+{
+  "sections": [
+    {
+      "id": "cities",
+      "label": "CITIES",
+      "blurb": "New writing from the crew.",
+      "items": [
+        {
+          "t": "Latest",
+          "s": "Read the newest posts.",
+          "kind": "blog"
+        },
+        {
+          "t": "Writers",
+          "s": "Browse by author.",
+          "kind": "writers"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "label": "LIBRARY",
+      "blurb": "Radio, releases and projects.",
+      "items": [
+        {
+          "t": "Radio",
+          "s": "Listen while you browse.",
+          "kind": "radio"
+        },
+        {
+          "t": "Out now",
+          "s": "Play the latest releases.",
+          "kind": "releases"
+        },
+        {
+          "t": "Open Verses",
+          "s": "Post a beat or hop on a hook.",
+          "kind": "verses"
+        },
+        {
+          "t": "Projects",
+          "s": "Songs, albums and team files.",
+          "kind": "songs"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "label": "SYSTEM",
+      "blurb": "Set up your console.",
+      "items": [
+        {
+          "t": "Account",
+          "s": "Sign in or manage your session.",
+          "kind": "account"
+        },
+        {
+          "t": "Theme",
+          "s": "Ice or Mercury",
+          "kind": "theme"
+        },
+        {
+          "t": "Sound",
+          "s": "Menu sounds",
+          "kind": "sound"
+        },
+        {
+          "t": "Reduced motion",
+          "s": "Skip the intro and turn off spinning.",
+          "kind": "motion"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "icon-cities",
+    "title": "CITIES icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "CITIES",
+    "default": "Ringed skyline planet",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "cities",
+    "path": "design/drop/icon-cities.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities",
+    "title": "CITIES introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "blurb": "Latest · Viper"
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities",
+    "path": "design/drop/copy-cities.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities-0",
+    "title": "Heart of the Cities copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "t": "Heart of the Cities",
+      "s": "Profiles from the Twin Cities."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in CITIES. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities-0",
+    "path": "design/drop/copy-cities-0.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities-1",
+    "title": "Essays & Manifestos copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "t": "Essays & Manifestos",
+      "s": "Read the latest essays."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in CITIES. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities-1",
+    "path": "design/drop/copy-cities-1.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities-2",
+    "title": "Field Notes copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "t": "Field Notes",
+      "s": "Reports from sessions, shoots and shows."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in CITIES. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities-2",
+    "path": "design/drop/copy-cities-2.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities-3",
+    "title": "Moodboard copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "t": "Moodboard",
+      "s": "Browse the photo moodboard."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in CITIES. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities-3",
+    "path": "design/drop/copy-cities-3.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-cities-4",
+    "title": "Write copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "CITIES",
+    "default": {
+      "t": "Write",
+      "s": "Open the editorial desk."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in CITIES. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "cities-4",
+    "path": "design/drop/copy-cities-4.json",
+    "status": "built"
+  },
+  {
+    "id": "icon-mrnd",
+    "title": "MRND icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "MRND",
+    "default": "Equalizer disc",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "mrnd",
+    "path": "design/drop/icon-mrnd.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-mrnd",
+    "title": "MRND introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "MRND",
+    "default": {
+      "blurb": "Music and talent · A Modern Renaissance Production."
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "mrnd",
+    "path": "design/drop/copy-mrnd.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-mrnd-0",
+    "title": "The Summer I Missed You copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "MRND",
+    "default": {
+      "t": "The Summer I Missed You",
+      "s": "Case Study #0",
+      "body": "An eight-song album by HIMA × PRODBYMALIK. A Modern Renaissance Production."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in MRND. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "mrnd-0",
+    "path": "design/drop/copy-mrnd-0.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-mrnd-1",
+    "title": "Talent directory copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "MRND",
+    "default": {
+      "t": "Talent directory",
+      "s": "Meet the roster."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in MRND. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "mrnd-1",
+    "path": "design/drop/copy-mrnd-1.json",
+    "status": "built"
+  },
+  {
+    "id": "icon-library",
+    "title": "LIBRARY icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "LIBRARY",
+    "default": "Pocket spectrum player",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "library",
+    "path": "design/drop/icon-library.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-library",
+    "title": "LIBRARY introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "LIBRARY",
+    "default": {
+      "blurb": "Listen to the crew or browse the shelves."
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "library",
+    "path": "design/drop/copy-library.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-library-0",
+    "title": "Renaissance Radio copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "LIBRARY",
+    "default": {
+      "t": "Renaissance Radio",
+      "s": "Listen while you browse."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "library-0",
+    "path": "design/drop/copy-library-0.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-library-1",
+    "title": "Shelves copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "LIBRARY",
+    "default": {
+      "t": "Shelves",
+      "s": "Books the crew recommends."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in LIBRARY. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "library-1",
+    "path": "design/drop/copy-library-1.json",
+    "status": "built"
+  },
+  {
+    "id": "icon-shop",
+    "title": "SHOP icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "SHOP",
+    "default": "Inset heart",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "shop",
+    "path": "design/drop/icon-shop.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-shop",
+    "title": "SHOP introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SHOP",
+    "default": {
+      "blurb": "Capsule drops and past collections."
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "shop",
+    "path": "design/drop/copy-shop.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-shop-0",
+    "title": "Capsule drops copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SHOP",
+    "default": {
+      "t": "Capsule drops",
+      "s": "Browse the current collection."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SHOP. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "shop-0",
+    "path": "design/drop/copy-shop-0.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-shop-1",
+    "title": "The Vault copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SHOP",
+    "default": {
+      "t": "The Vault",
+      "s": "Revisit sold-out and retired pieces."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SHOP. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "shop-1",
+    "path": "design/drop/copy-shop-1.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-shop-2",
+    "title": "Get updates copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SHOP",
+    "default": {
+      "t": "Get updates",
+      "s": "Join the Sanktuary list."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SHOP. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "shop-2",
+    "path": "design/drop/copy-shop-2.json",
+    "status": "built"
+  },
+  {
+    "id": "icon-hq",
+    "title": "HQ icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "HQ",
+    "default": "Portal cube",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "hq",
+    "path": "design/drop/icon-hq.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-hq",
+    "title": "HQ introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "HQ",
+    "default": {
+      "blurb": "Members · Sign in to the Studio OS."
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "hq",
+    "path": "design/drop/copy-hq.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-hq-0",
+    "title": "Open the desktop copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "HQ",
+    "default": {
+      "t": "Open the desktop",
+      "s": "Sign in to the Studio OS."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in HQ. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "hq-0",
+    "path": "design/drop/copy-hq-0.json",
+    "status": "built"
+  },
+  {
+    "id": "icon-system",
+    "title": "SYSTEM icon",
+    "kind": "icon-2d",
+    "files": [
+      "scene/icons.ts",
+      "scene/wheel.ts"
+    ],
+    "area": "SYSTEM",
+    "default": "Lens gear",
+    "format": "svg/png · transparent 512 × 512",
+    "description": "Front of the chrome wheel, beside the section name.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "system",
+    "path": "design/drop/icon-system.svg",
+    "status": "built"
+  },
+  {
+    "id": "copy-system",
+    "title": "SYSTEM introduction",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "blurb": "Set up your console."
+    },
+    "format": "json · blurb",
+    "description": "Bottom bar beneath the section heading.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system",
+    "path": "design/drop/copy-system.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-system-0",
+    "title": "Theme copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "t": "Theme",
+      "s": "Ice or Mercury"
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SYSTEM. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system-0",
+    "path": "design/drop/copy-system-0.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-system-1",
+    "title": "Sound copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "t": "Sound",
+      "s": "Menu sounds"
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SYSTEM. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system-1",
+    "path": "design/drop/copy-system-1.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-system-2",
+    "title": "Reduced motion copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "t": "Reduced motion",
+      "s": "Skip the intro and turn off spinning."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SYSTEM. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system-2",
+    "path": "design/drop/copy-system-2.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-system-3",
+    "title": "About copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "t": "About",
+      "s": "Sanktuary Console",
+      "body": "The chrome and light draw on our music, photography and the Twin Cities skyline. To keep this console on iPhone, open Safari’s Share menu and choose Add to Home Screen."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SYSTEM. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system-3",
+    "path": "design/drop/copy-system-3.json",
+    "status": "built"
+  },
+  {
+    "id": "copy-system-4",
+    "title": "What is Sanktuary? copy",
+    "kind": "copy",
+    "files": [
+      "content.ts",
+      "public/content.json"
+    ],
+    "area": "SYSTEM",
+    "default": {
+      "t": "What is Sanktuary?",
+      "s": "Our manifesto",
+      "body": "Sanktuary is a Twin Cities creative collective rooted in the African diaspora. Films, music and photography bring people to our gatherings. That community supports new collections and creative work. Artists keep 100% ownership of their masters."
+    },
+    "format": "json · t, s, body",
+    "description": "Item name, summary and panel text in SYSTEM. Keep titles short.",
+    "rule": "Keep the existing voice and meaning. Use the listed text keys only. Verify wrapping on phone.",
+    "shot": "system-4",
+    "path": "design/drop/copy-system-4.json",
+    "status": "built"
+  },
+  {
+    "id": "rail",
+    "title": "Selection rail",
+    "kind": "texture",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Selection rail",
+    "format": "png/jpg · 1024 × 8",
+    "description": "Horizontal light strip behind the active icon.",
+    "rule": "Use an original low-contrast texture that keeps foreground type legible.",
+    "shot": "cities",
+    "path": "design/drop/rail.png",
+    "status": "built"
+  },
+  {
+    "id": "orb",
+    "title": "Progress orb",
+    "kind": "icon-2d",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Progress orb",
+    "format": "svg/png · transparent 128 × 128",
+    "description": "Six progress buttons along the lower bar.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "cities",
+    "path": "design/drop/orb.svg",
+    "status": "built"
+  },
+  {
+    "id": "panel",
+    "title": "Panel glass",
+    "kind": "texture",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Panel glass",
+    "format": "png/jpg · 1024 × 1024",
+    "description": "LCD background beneath panel text.",
+    "rule": "Use an original low-contrast texture that keeps foreground type legible.",
+    "shot": "system-0",
+    "path": "design/drop/panel.png",
+    "status": "built"
+  },
+  {
+    "id": "bar",
+    "title": "Description bar",
+    "kind": "texture",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Description bar",
+    "format": "png/jpg · 1024 × 1024",
+    "description": "Glass footer under the wheel.",
+    "rule": "Use an original low-contrast texture that keeps foreground type legible.",
+    "shot": "cities",
+    "path": "design/drop/bar.png",
+    "status": "built"
+  },
+  {
+    "id": "menu",
+    "title": "Item glass",
+    "kind": "texture",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Item glass",
+    "format": "png/jpg · 1024 × 1024",
+    "description": "Text surface beside the selected section.",
+    "rule": "Use an original low-contrast texture that keeps foreground type legible.",
+    "shot": "cities-list",
+    "path": "design/drop/menu.png",
+    "status": "built"
+  },
+  {
+    "id": "wordmark",
+    "title": "Sanktuary wordmark",
+    "kind": "icon-2d",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Sanktuary wordmark",
+    "format": "svg/png · transparent 1024 × 256",
+    "description": "Wide title in the corner and boot sequence.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "wordmark",
+    "path": "design/drop/wordmark.svg",
+    "status": "built"
+  },
+  {
+    "id": "sky",
+    "title": "Sky overlay",
+    "kind": "texture",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts"
+    ],
+    "area": "Global",
+    "default": "Sky overlay",
+    "format": "png/jpg · 1024 × 1024",
+    "description": "Full-screen atmospheric texture above the canvas at 32% opacity.",
+    "rule": "Use an original low-contrast texture that keeps foreground type legible.",
+    "shot": "mrnd",
+    "path": "design/drop/sky.png",
+    "status": "built"
+  },
+  {
+    "id": "boot",
+    "title": "Intro stamp",
+    "kind": "icon-2d",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/runtime.ts",
+      "scene/boot.ts"
+    ],
+    "area": "Global",
+    "default": "Intro stamp",
+    "format": "svg/png · transparent 1024 × 256",
+    "description": "Graphic replacing the boot wordmark after the city.",
+    "rule": "Original work. Keep the silhouette clear at phone size. Preserve the Ice and Mercury contrast.",
+    "shot": "wordmark",
+    "path": "design/drop/boot.svg",
+    "status": "built"
+  },
+  {
+    "id": "colors",
+    "title": "Interface and bead colors",
+    "kind": "color",
+    "files": [
+      "design/tokens.json",
+      "scene/beads.ts",
+      "style.css",
+      "energy.css"
+    ],
+    "area": "Global",
+    "default": {
+      "ink": "#0b1f66",
+      "nightInk": "#e6ecff",
+      "glow": "#9fd4ff",
+      "chrome": "#eff5ff",
+      "glass": "#4cbaff",
+      "pearl": "#cfd8e6",
+      "gunmetal": "#232942",
+      "indigo": "#081b4b",
+      "lcd": "#04133d",
+      "nightLcd": "#06081a",
+      "aqua": "#4ce6ff",
+      "mint": "#3bffb8"
+    },
+    "format": "json · matching keys only",
+    "description": "Use six-digit hex. Preserve contrast against the chrome.",
+    "rule": "Keep text legible in both themes. Use hex for colors and a positive number for exposure.",
+    "shot": "cities",
+    "path": "design/drop/colors.json",
+    "status": "built"
+  },
+  {
+    "id": "ice",
+    "title": "Ice environment",
+    "kind": "color",
+    "files": [
+      "design/tokens.json",
+      "scene/sky.ts"
+    ],
+    "area": "Global",
+    "default": {
+      "top": "#d8eeff",
+      "mid": "#89b4ff",
+      "bot": "#163f9e",
+      "ribbon": "#cafaff",
+      "arc": "#a8f5ff",
+      "spark": "#ffffff",
+      "envHi": "#ffffff",
+      "envLo": "#2a4fd6",
+      "exposure": 1.05
+    },
+    "format": "json · matching keys only",
+    "description": "Use six-digit hex. Preserve contrast against the chrome.",
+    "rule": "Keep text legible in both themes. Use hex for colors and a positive number for exposure.",
+    "shot": "cities",
+    "path": "design/drop/ice.json",
+    "status": "built"
+  },
+  {
+    "id": "mercury",
+    "title": "Mercury environment",
+    "kind": "color",
+    "files": [
+      "design/tokens.json",
+      "scene/sky.ts"
+    ],
+    "area": "Global",
+    "default": {
+      "top": "#120e29",
+      "mid": "#231965",
+      "bot": "#050712",
+      "ribbon": "#9582ff",
+      "arc": "#c4a6ff",
+      "spark": "#d6dcff",
+      "envHi": "#c9d2ff",
+      "envLo": "#0a0f3a",
+      "exposure": 1.15
+    },
+    "format": "json · matching keys only",
+    "description": "Use six-digit hex. Preserve contrast against the chrome.",
+    "rule": "Keep text legible in both themes. Use hex for colors and a positive number for exposure.",
+    "shot": "cities",
+    "path": "design/drop/mercury.json",
+    "status": "built"
+  },
+  {
+    "id": "layout",
+    "title": "Wheel geometry",
+    "kind": "layout",
+    "files": [
+      "design/tokens.json",
+      "scene/layout.ts",
+      "scene/beads.ts"
+    ],
+    "area": "Global",
+    "default": {
+      "phoneRadius": 0.28,
+      "laptopRadius": 0.36,
+      "beads": 18
+    },
+    "format": "json · matching keys only",
+    "description": "Radius as a fraction of viewport height and bead count.",
+    "rule": "Keep controls reachable on small screens. Test short landscape and portrait views.",
+    "shot": "cities",
+    "path": "design/drop/layout.json",
+    "status": "built"
+  },
+  {
+    "id": "motion",
+    "title": "Spring and timing",
+    "kind": "layout",
+    "files": [
+      "design/tokens.json",
+      "scene/wheel.ts",
+      "input.ts"
+    ],
+    "area": "Global",
+    "default": {
+      "stiffness": 300,
+      "damping": 28,
+      "resize": 85,
+      "repeat": 105
+    },
+    "format": "json · matching keys only",
+    "description": "Spring coefficients and input timings in milliseconds.",
+    "rule": "Keep controls reachable on small screens. Test short landscape and portrait views.",
+    "shot": "cities",
+    "path": "design/drop/motion.json",
+    "status": "built"
+  },
+  {
+    "id": "font-display",
+    "title": "Michroma",
+    "kind": "font",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/tokens.json"
+    ],
+    "area": "Global",
+    "default": "Michroma",
+    "format": "woff2 · Latin subset under 60 KB",
+    "description": "display typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
+    "rule": "Include a web embedding licence. Check every label at 390 px.",
+    "shot": "cities",
+    "path": "design/drop/font-display.woff2",
+    "status": "built"
+  },
+  {
+    "id": "font-wide",
+    "title": "Syncopate",
+    "kind": "font",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/tokens.json"
+    ],
+    "area": "Global",
+    "default": "Syncopate",
+    "format": "woff2 · Latin subset under 60 KB",
+    "description": "wide typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
+    "rule": "Include a web embedding licence. Check every label at 390 px.",
+    "shot": "cities",
+    "path": "design/drop/font-wide.woff2",
+    "status": "built"
+  },
+  {
+    "id": "font-body",
+    "title": "Plus Jakarta Sans",
+    "kind": "font",
+    "files": [
+      "style.css",
+      "energy.css",
+      "design/tokens.json"
+    ],
+    "area": "Global",
+    "default": "Jakarta",
+    "format": "woff2 · Latin subset under 60 KB",
+    "description": "body typeface · SIL Open Font License 1.1. Keep labels legible at 390 px.",
+    "rule": "Include a web embedding licence. Check every label at 390 px.",
+    "shot": "cities",
+    "path": "design/drop/font-body.woff2",
+    "status": "built"
+  },
+  {
+    "id": "sound-tick",
+    "title": "Passing tick",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "tick",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for passing tick. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-tick.wav",
+    "status": "built"
+  },
+  {
+    "id": "sound-move",
+    "title": "Item step",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "move",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for item step. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-move.wav",
+    "status": "built"
+  },
+  {
+    "id": "sound-cat",
+    "title": "Section settle",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "cat",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for section settle. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-cat.wav",
+    "status": "built"
+  },
+  {
+    "id": "sound-ok",
+    "title": "Confirm",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "ok",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for confirm. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-ok.wav",
+    "status": "built"
+  },
+  {
+    "id": "sound-back",
+    "title": "Back",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "back",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for back. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-back.wav",
+    "status": "built"
+  },
+  {
+    "id": "sound-boot",
+    "title": "Boot swell",
+    "kind": "sound",
+    "files": [
+      "audio.ts"
+    ],
+    "area": "Global",
+    "default": "boot",
+    "format": "wav/mp3 · under 2 seconds",
+    "description": "Original synthesized cue for boot swell. Keep the attack gentle.",
+    "rule": "Use an original, short cue with a soft tail. Match the other cues in level.",
+    "shot": "cities",
+    "path": "design/drop/sound-boot.wav",
+    "status": "built"
+  }
+]

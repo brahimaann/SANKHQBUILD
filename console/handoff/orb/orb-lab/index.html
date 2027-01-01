@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Renaissance Radio orb</title>
+<meta name="claude:search" content="A test page for a music-reactive 3D liquid metal orb. A glossy ferrofluid-like ball floats in an icy blue or dark violet space and grows spikes, swells and ripples in time with a built-in demo beat or a track you load. Y2K chrome style audio visualizer.">
+<style>
+@font-face { font-family: 'Michroma'; src: url('./fonts/michroma.woff2') format('woff2'); font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0f2c; color: #0b1f66; font-family: 'Michroma', Arial, sans-serif; touch-action: none; }
+body.mercury { color: #e6ecff; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#top { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 20px; right: 20px; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .3em; }
+#bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px));
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding: 12px 14px; border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(214,226,250,.55) 48%, rgba(150,175,230,.45) 52%, rgba(235,242,255,.6));
+  box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(0,20,110,.3); }
+body.mercury #bar { background: linear-gradient(180deg, rgba(60,70,150,.55), rgba(20,24,80,.55) 50%, rgba(10,12,50,.6) 52%, rgba(40,50,130,.5)); box-shadow: inset 0 1px 0 rgba(200,210,255,.5), 0 10px 30px rgba(0,0,0,.5); }
+#now { flex: 1 1 100%; text-align: center; font-size: 10px; letter-spacing: .25em; min-height: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pill { border: 0; cursor: pointer; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 11px 'Michroma', Arial, sans-serif; letter-spacing: .2em; color: #fff;
+  background: linear-gradient(180deg, #d6ecff 0%, #6aa9ff 46%, #2156e0 52%, #3f83ff 82%, #9ccbff 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,20,90,.4), 0 4px 12px rgba(20,60,200,.35); text-shadow: 0 1px 1px rgba(0,20,90,.6); }
+.pill.ghost { color: #1a2f78; text-shadow: none; background: linear-gradient(180deg, #fff 0%, #dfe5f2 48%, #b9c3da 52%, #eef2fa 100%); }
+.pill:focus-visible { outline: 2px solid #2d6bff; outline-offset: 2px; }
+label.pill { display: inline-flex; align-items: center; }
+label.pill input { display: none; }
+#mixl { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 9px; letter-spacing: .25em; }
+#mixl input { width: min(260px, 50vw); accent-color: #2d6bff; height: 32px; }
+#hint { position: fixed; top: 46%; left: 0; right: 0; text-align: center; font-size: 10px; letter-spacing: .4em; opacity: .55; pointer-events: none; transition: opacity .6s; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="top"><span>RENAISSANCE RADIO</span><span>ORB TEST</span></div>
+<div id="hint">PRESS PLAY</div>
+<div id="bar">
+  <div id="now">Demo beat, made live in your browser</div>
+  <button class="pill" id="play">PLAY</button>
+  <label class="pill ghost">YOUR TRACK<input type="file" id="file" accept="audio/*"></label>
+  <button class="pill ghost" id="theme">MERCURY</button>
+  <label id="mixl">LIQUID <input type="range" id="mix" min="0" max="100" value="50" aria-label="Liquid to ferrofluid"> FERRO</label>
+</div>
+<script type="module" src="./orb.ts"></script>
+</body>
+</html>
