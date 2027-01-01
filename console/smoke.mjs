@@ -289,7 +289,8 @@ try {
     assert.equal(await account.locator('#si-name').inputValue(), 'crew');
     await account.locator('#si-pass').fill('secret');
     await account.locator('#si-go').click();
-    await account.waitForSelector('#account img');
+    // The avatar is optional (it's dropped if the picture fails to load), so wait for the name.
+    await account.locator('#account', { hasText: 'Test Member' }).waitFor();
     assert.equal(await hud.textContent(), 'Test Member');
     await account.keyboard.press('Escape');
     await account.keyboard.press('1');
