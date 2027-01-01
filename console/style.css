@@ -2365,3 +2365,61 @@ body.mercury { --ink: #e6ecff; }
 #board .song-heading {border-top:1px solid #719ad860;padding-top:10px;margin-bottom:0}
 #songs #board button[data-audio] {color:#90f8ff}
 #songs-body output {display:block;overflow-wrap:anywhere}
+
+/* Minimal side menu (Brahima, 2027-01-01): while spinning the loop, the items are just small words on the right
+   with no backdrops, and the preview card hides, so the loop stays the focus. Stepping into the items brings the
+   preview back and brightens the words. */
+#list,
+.mercury #list {
+  width: clamp(170px, 19vw, 240px);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#list .row,
+#list .row.sel,
+#list .row:hover {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 7px 4px !important;
+  min-height: 0 !important;
+}
+#list .row::before,
+#list .row::after {
+  display: none !important;
+}
+#list .row .t {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 6px #0b1f6699;
+  opacity: 0.62;
+  transition: opacity 0.2s;
+}
+#list .row.sel .t {
+  opacity: 1;
+  font-weight: 800 !important;
+}
+#list .row .s {
+  display: none !important;
+}
+#list .row .bead {
+  width: 7px !important;
+  height: 7px !important;
+  opacity: 0;
+}
+#list .row.sel .bead {
+  opacity: 1;
+}
+body:not(.in-items) #list {
+  opacity: 0.7;
+}
+body:not(.in-items) #deck {
+  opacity: 0;
+  pointer-events: none;
+}
+#deck {
+  transition: opacity 0.25s;
+}
