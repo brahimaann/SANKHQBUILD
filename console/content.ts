@@ -1,4 +1,4 @@
-type Kind = 'verses' | 'releases' | 'songs' | 'motion' | 'blog' | 'writers' | 'account' | 'radio' | 'theme' | 'sound';
+type Kind = 'write' | 'verses' | 'releases' | 'songs' | 'motion' | 'blog' | 'writers' | 'account' | 'radio' | 'theme' | 'sound';
 interface Item {
   t: string;
   s: string;

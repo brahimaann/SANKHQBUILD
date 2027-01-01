@@ -2510,3 +2510,31 @@ body:not(.in-items) #ui #deck #list .bead {
 body.in-items #ui #deck #list {
   transition: opacity 0.25s, transform 0.25s;
 }
+
+#write {width:min(680px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0;border:1px solid #b5d6ff;border-radius:24px;color:#102859;background:#eff5ff;font:500 16px/1.5 Jakarta,sans-serif}
+#write::backdrop {background:#030e28a8}
+.mercury #write {color:white;background:#0b1736;color-scheme:dark}
+#write header,.write-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#write header {position:sticky;top:0;z-index:1;padding:5px 16px;background:linear-gradient(#234883,#071a40);color:white;border-bottom:2px solid #6df4ff;font:700 15px var(--wide)}
+#write button {min-height:44px;padding:7px 15px;border:1px solid #7a99ce;border-radius:20px;font:inherit;font-weight:600;background:#7492c11c;color:inherit}
+#write #write-close {font:26px Jakarta;background:none;border:0}
+#write .primary {background:#2259c6;color:white}
+#drafts {padding:clamp(15px,4vw,30px);overflow-wrap:anywhere}
+#write h2 {margin:0;font:700 21px var(--wide)}
+#write h3 {margin:20px 0 8px}
+#write .draft-row {display:block;width:100%;border-radius:14px;margin-top:8px;text-align:left}
+#write :is(output,small) {display:block;font-size:14px;margin:6px 0}
+#write fieldset {min-width:0;margin:0;padding:0;border:none}
+#write label {display:block;margin-top:12px;font-weight:700}
+#write input,#write textarea {display:block;background:#829ddb1a;border:1px solid #7a99ce;border-radius:12px;color:inherit;font:500 16px/1.55 Jakarta,sans-serif;width:100%;padding:10px;user-select:text;-webkit-user-select:text;resize:vertical;touch-action:pan-y}
+#write fieldset h2 {margin-top:20px}
+#write fieldset p {white-space:pre-wrap;line-height:1.7;user-select:text;-webkit-user-select:text}
+@media(min-width:600px){
+  #write fieldset label:nth-of-type(-n+2) {display:inline-block;width:49%;vertical-align:top}
+  #write fieldset label:first-of-type {margin-right:1%}
+  #drafts {padding:16px 24px}
+  #write label {margin-top:7px}
+}
+#write img {width:100%;max-height:30dvh;object-fit:contain}
+#write form .write-bar {margin-top:18px}
+#write :focus-visible {outline:3px solid #53bfff}

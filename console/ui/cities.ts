@@ -63,7 +63,7 @@ function showFeed(writers=false) {
   feed.append(grid);
 }
 async function get(path='') {
-  const res=await fetch('/api/blog'+path);
+  const res=await fetch('/api/blog'+path,{cache:'no-store'});
   if(!res.ok) throw Error();
   return res.json();
 }

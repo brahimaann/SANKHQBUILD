@@ -204,7 +204,7 @@ try {
   const account = await browser.newPage({ reducedMotion: 'reduce' });
   account.setDefaultTimeout(60000);
   account.on('pageerror', (e) => errors.push(e));
-  let loggedOut = false;
+  let loggedOut = false, editor=false, draft;
   await account.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith('/console/'))
@@ -247,7 +247,16 @@ try {
         return route.fulfill({contentType:'text/plain',body:'preview'});
       }
     }
-    if (url.pathname === '/api/me') return route.fulfill({ json: { username: 'crew',spaces:[{id:'crew',name:'Studio',online:true}] } });
+    if(url.pathname==='/api/blog/mine') return route.fulfill({json:draft?[draft]:[]});
+    if(url.pathname==='/api/blog/admin') return route.fulfill({json:{posts:[draft]}});
+    if(url.pathname.startsWith('/api/blog/posts')){
+      const input=route.request().postDataJSON();
+      assert.equal(route.request().method(),draft?'PATCH':'POST');
+      if(input.published) assert.ok(editor);
+      draft={id:'sample',owner:'crew',...draft,...input};
+      return route.fulfill({json:draft});
+    }
+    if (url.pathname === '/api/me') return route.fulfill({ json: { username: editor?'editor':'crew',admin:editor,spaces:[{id:'crew',name:'Studio',online:true}] } });
     if (url.pathname === '/api/logout') {
       loggedOut = route.request().method() === 'POST';
       return route.fulfill({ json: { ok: loggedOut } });
@@ -273,6 +282,7 @@ try {
     ['ice', 1280, 760],
     ['mercury', 390, 844],
   ]) {
+    editor=theme==='mercury';
     await account.setViewportSize({ width, height });
     await account.goto('https://sanktuary.studio/console/?skip&theme=' + theme);
     await account.waitForSelector('#ui.on');
@@ -303,7 +313,29 @@ try {
     });
     assert.equal(await hud.textContent(), 'Test Member');
     await account.keyboard.press('Escape');
-    await account.keyboard.press('1');
+    for(const key of ['1','ArrowRight','ArrowDown','ArrowDown','Enter']) await account.keyboard.press(key);
+    const writer=account.locator('#write');
+    if(!editor){
+      await writer.getByText('New draft').click();
+      await writer.getByLabel('Title').fill('Night train');
+      await writer.getByLabel('Post',{exact:true}).fill('First line\nSecond line');
+      assert.equal(await writer.getByText('Publish').count(),0);
+      if(process.argv.includes('--write')) await account.screenshot({path:'screens/write-'+theme+'.png'});
+      await writer.getByText('Save draft').click();
+      await writer.getByText('Night train').click();
+      assert.equal(await writer.getByLabel('Post',{exact:true}).inputValue(),'First line\nSecond line');
+      await writer.getByText('Send to editors').click();
+      await writer.getByText('Sent to editors.').waitFor();
+      assert.ok(draft.submitted&&!draft.published);
+    }else{
+      await writer.getByText('Night train').click();
+      if(process.argv.includes('--write')) await account.screenshot({path:'screens/write-'+theme+'.png'});
+      account.once('dialog',d=>d.accept());
+      await writer.getByText('Publish',{exact:true}).click();
+      await writer.getByText('Published in CITIES.').waitFor();
+      assert.ok(draft.published);
+    }
+    await account.keyboard.press('Escape');
     await account.keyboard.press('2');
     await account.keyboard.press('ArrowRight');
     // Library remembers Song Projects after sign-in.
@@ -322,7 +354,7 @@ try {
     await songs.getByLabel('Filter by status').selectOption('Idea');
     await songs.getByText('No songs match these filters.').waitFor();
     await songs.getByLabel('Filter by status').selectOption('Mixing');
-    await songs.getByLabel('Filter by artist').selectOption('crew');
+    await songs.getByLabel('Filter by artist').selectOption(editor?'editor':'crew');
     await songs.getByText('Midnight').waitFor();
     if (process.argv.includes('--songs')) await account.screenshot({path:'screens/songs-'+theme+'.png'});
     await songs.locator('#to-takes').click();
@@ -376,6 +408,7 @@ try {
     assert.equal(await hud.textContent(), 'Sign in');
     await account.locator('#identity-close').click();
     await account.waitForSelector('.orb[aria-label="CITIES"].on');
+    assert.equal(await account.locator('#list .t').getByText('Write',{exact:true}).count(),0);
     for(const key of ['2','ArrowRight','ArrowUp','ArrowUp','Enter']) await account.keyboard.press(key);
     await songs.getByText('Daylight').waitFor();
     await account.keyboard.press('Escape');

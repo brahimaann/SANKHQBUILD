@@ -34,7 +34,7 @@ let clerk: Clerk | undefined,
   mounted = false,
   leaving = false;
 let failed = false;
-export let member = '';
+export let member = '', admin = false;
 let lastId: string | null = null,
   checking = Promise.resolve();
 
@@ -145,6 +145,8 @@ function sync() {
   failed = false;
   clearSongs();
   member = '';
+  admin = false;
+  dispatchEvent(new Event('membership'));
   $<HTMLDialogElement>('songs').close();
   lastId = user?.id ?? '';
   button.textContent = 'Sign in';
@@ -158,7 +160,7 @@ function sync() {
     try {
       const res = await fetch('/api/me', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
       if (!res.ok) throw Error();
-      const { username } = await res.json();
+      const { username, admin:isAdmin } = await res.json();
       if (!username || typeof username !== 'string') throw Error();
       if (leaving || lastId !== user.id) return;
       const img = new Image(),
@@ -168,6 +170,8 @@ function sync() {
       img.onerror = () => img.remove();
       label.textContent = user.fullName || username;
       member = username;
+      admin = isAdmin===true;
+      dispatchEvent(new Event('membership'));
       button.replaceChildren(img, label);
       message('Signed in as ' + label.textContent, 'Sign out', signOut);
     } catch {

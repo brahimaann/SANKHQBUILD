@@ -1,3 +1,5 @@
+import { member } from '../account';
+import { write } from './write';
 import { board, openSongs, releases } from './songs';
 import { installPreview } from './preview';
 import { cities } from './cities';
@@ -98,6 +100,7 @@ function describe() {
 function open() {
   const kind=CATS[model.cat].items[model.sel[model.cat]].kind;
   if(kind==='blog'||kind==='writers') return void cities(kind==='writers');
+  if(kind==='write') return write();
   if(kind==='account') return $('account').click();
   if(kind==='verses') return board();
   if(kind==='releases') return void releases();
@@ -242,6 +245,16 @@ function nav(k: 'up' | 'down' | 'left' | 'right' | 'ok' | 'back') {
   }
 }
 
+addEventListener('membership',()=>{
+  const index=CATS.findIndex(c=>c.id==='cities'), items=CATS[index].items;
+  const at=items.findIndex(i=>i.kind==='write');
+  if(member&&at<0) items.push({kind:'write',t:'Write',s:'Draft a post for CITIES.'});
+  if(!member&&at>=0){
+    items.splice(at,1);
+    if(model.sel[index]>=items.length) model.sel=model.sel.map((n,i)=>i===index?0:n);
+  }
+  if(model.cat===index) renderList();
+});
 watch('cat', renderList);
 watch('focus', placeList);
 watch('sel', placeList);
