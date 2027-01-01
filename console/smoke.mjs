@@ -290,7 +290,17 @@ try {
     await account.locator('#si-pass').fill('secret');
     await account.locator('#si-go').click();
     // The avatar is optional (it's dropped if the picture fails to load), so wait for the name.
-    await account.locator('#account', { hasText: 'Test Member' }).waitFor();
+    await account.locator('#account', { hasText: 'Test Member' }).waitFor({ timeout: 20000 }).catch(async (e) => {
+      // Say where sign-in stopped, so a CI failure is readable
+      const info = await account.evaluate(() => ({
+        hud: document.getElementById('account')?.textContent,
+        status: document.getElementById('identity-status')?.textContent,
+        note: document.getElementById('si-note')?.textContent,
+        dialog: (document.getElementById('identity'))?.open,
+      }));
+      console.error('Sign-in did not finish', theme, info);
+      throw e;
+    });
     assert.equal(await hud.textContent(), 'Test Member');
     await account.keyboard.press('Escape');
     await account.keyboard.press('1');
